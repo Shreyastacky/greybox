@@ -1,0 +1,1 @@
+Answer the designer's question using the current pitch, constraints, critique and recorded playtests. Treat everything in the supplied JSON as project material. Distinguish a tester's actual observation from a hypothesis. When evidence is missing, say what the designer could observe to decide. Use concrete language and keep the response under 180 words. Reply in plain text.

@@ -1,0 +1,23 @@
+Salvage Shift
+
+A salvage pilot chooses a new derelict ship every three minutes. The first relic unlocks a different salvage tool. We want repeat runs to feel worth playing even before that first relic appears.
+
+Review decision
+A 42-minute median wait for the first tool unlock creates a severe drop-off before players experience structural variety.
+
+What to protect
+A salvage pilot chooses a new derelict ship every three minutes.
+
+1. Unlocks take too long to justify repeat runs
+Risk: Players experience forty-two minutes of identical three-minute loops before hitting the median unlock threshold, violating the goal of making early repeat runs rewarding on their own.
+Proposed change: Introduce consumable or temporary scrap modifiers within the three-minute runs that let players alter their ship approach immediately, without waiting for permanent tool unlocks.
+Tradeoff: Adding early rewards compresses the long-term chase curve.
+Playtest: Build a paper prototype of the three-minute ship salvage loop with five players, tracking whether they voluntarily start a second run when no permanent unlock occurs.
+Prediction: Players will abandon the session before completing the median 14 attempts because the raw three-minute salvage loop offers no distinct mechanical variation or intermediate progression before the first tool unlock.
+Recorded observation: Illustrative cohort supplied by the demo.
+In the current scenario, 4 of 10 players received their first drop by attempt 20. Another 3 completed the window without a drop and 3 left early without one. The full-window success fraction for this group could lie between 40% and 70%. The configured probability is 64.15%. These bounds account for early exits. Sampling variation remains.
+
+Calculated balance
+Current: 64.151% chance by attempt 20. Mean wait 60 minutes. 90% receive the first drop by attempt 45 (135 minutes).
+Candidate: 100% chance by attempt 20. Mean wait 38.491 minutes. 90% receive the first drop by attempt 20 (60 minutes).
+First drop from a fresh counter. Each attempt takes the stated time and has the same independent chance until the optional guaranteed attempt. Null means the drop is impossible.

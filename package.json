@@ -1,0 +1,24 @@
+{
+  "name": "greybox",
+  "version": "0.2.0",
+  "private": true,
+  "description": "Greybox: the senior game designer you don't have. Anti-slop critique engine, review service and web studio.",
+  "type": "module",
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "scripts": {
+    "demo:balance": "node src/cli/balance.mjs",
+    "demo:review": "node src/cli/demo-review.mjs",
+    "start": "node src/cli/backend.mjs studio --open",
+    "studio:mock": "node src/cli/backend.mjs studio --provider mock --open",
+    "serve": "node src/cli/backend.mjs serve",
+    "backend": "node src/cli/backend.mjs",
+    "release:check": "node src/cli/release.mjs",
+    "roast": "node src/cli/roast.mjs",
+    "eval": "node src/cli/eval.mjs",
+    "eval:mock": "node src/cli/eval.mjs --provider mock --judge-provider mock --compare",
+    "eval:quick": "node src/cli/eval.mjs --compare --limit 5",
+    "test": "node --test \"test/*.test.mjs\""
+  }
+}

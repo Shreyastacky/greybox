@@ -1,0 +1,119 @@
+// End-to-end through the real HTTP model adapter: the worker talks to a fake
+// OpenAI-compatible provider, so the wire format, stage prompts and context
+// threading are exercised exactly as in production.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { once } from 'node:events';
+import { createServer } from 'node:http';
+import { openDatabase } from '../src/service/database.mjs';
+import { createService } from '../src/service/api.mjs';
+import { processNext } from '../src/service/worker.mjs';
+import { mockChat } from '../src/mock.mjs';
+
+const brief = { title: 'Last Light', pitch: 'A lighthouse keeper rations the beam through storms.' };
+
+async function listen(t, server) {
+  server.listen(0, '127.0.0.1');
+  await once(server, 'listening');
+  t.after(() => new Promise(r => { server.close(r); server.closeAllConnections(); }));
+  return 'http://127.0.0.1:' + server.address().port;
+}
+
+function fakeProvider(requests, { broken = () => false } = {}) {
+  return createServer(async (req, res) => {
+    const chunks = [];
+    for await (const c of req) chunks.push(c);
+    const body = JSON.parse(Buffer.concat(chunks).toString());
+    const [sys, user] = body.messages;
+    const stage = sys.content.includes('independent acceptance reader') ? 'audit' : sys.content.includes('structured design state') ? 'extract' :
+      sys.content.includes("Greybox's editor") ? 'critic' : body.response_format ? 'draft' : 'followup';
+    requests.push({ stage, user: user.content, format: body.response_format });
+    const content = broken(stage) ? '{}' : await mockChat({ stage, user: user.content });
+    res.end(JSON.stringify({ choices: [{ message: { content } }], usage: { prompt_tokens: 10, completion_tokens: 5 } }));
+  });
+}
+
+test('project lifecycle over the OpenAI-compatible wire format threads playtests into follow-ups and revisions', async t => {
+  const requests = [];
+  const cfg = { provider: 'custom', baseUrl: await listen(t, fakeProvider(requests)), apiKey: 'fixture', model: 'fixture', timeoutMs: 3000 };
+  const db = openDatabase(':memory:');
+  t.after(() => db.close());
+  const key = db.issue('studio');
+  const base = await listen(t, createService(db));
+  const api = async (path, body, nonce) => {
+    const r = await fetch(base + path, { method: body ? 'POST' : 'GET',
+      headers: { authorization: 'Bearer ' + key, 'content-type': 'application/json', ...(nonce ? { 'idempotency-key': nonce } : {}) },
+      body: body && JSON.stringify(body) });
+    const data = await r.json();
+    assert.ok(r.ok, JSON.stringify(data));
+    return data;
+  };
+
+  const { project } = await api('/v1/projects', brief, 'one');
+  await processNext(db, cfg);
+  let p = await api('/v1/projects/' + project.id);
+  const review = p.revisions[0].review;
+  assert.equal(review.state, 'succeeded');
+  assert.equal(review.result.provider, 'custom');
+  const draftFormat = requests.find(r => r.stage === 'draft').format;
+  assert.equal(draftFormat.type, 'json_schema');
+  assert.equal(draftFormat.json_schema.schema.additionalProperties, false);
+  assert.equal(review.usage.promptTokens, review.usage.calls * 10, 'usage is metered from provider responses');
+
+  await api(`/v1/reviews/${review.id}/playtests`, { point: 0, note: 'Three players ran out of fuel.' });
+  await api(`/v1/reviews/${review.id}/questions`, { question: 'How should I tune the fuel?' }, 'q1');
+  await processNext(db, cfg);
+  assert.match(requests.find(r => r.stage === 'followup').user, /Three players/);
+  p = await api('/v1/projects/' + project.id);
+  assert.match(p.revisions[0].questions[0].result.answer, /Demo response/);
+  assert.equal(p.revisions[0].questions[0].question, 'How should I tune the fuel?');
+
+  await api(`/v1/projects/${project.id}/revisions`, { ...brief, pitch: brief.pitch + ' Dawn replenishes fuel.' }, 'two');
+  await processNext(db, cfg);
+  assert.match(requests.filter(r => r.stage === 'extract').at(-1).user, /Three players/);
+  p = await api('/v1/projects/' + project.id);
+  assert.equal(p.revisions.length, 2);
+  assert.equal(p.revisions[1].review.state, 'succeeded');
+  assert.equal(p.revisions[1].playtests.length, 0);
+  assert.equal((await api('/v1/projects'))[0].revisions, 2);
+});
+
+test('a broken model contract fails the job cleanly and the project can be retried', async t => {
+  const requests = [];
+  let broken = true;
+  const cfg = { provider: 'custom', baseUrl: await listen(t, fakeProvider(requests, { broken: () => broken })), apiKey: 'f', model: 'f', timeoutMs: 3000 };
+  const db = openDatabase(':memory:');
+  t.after(() => db.close());
+  const { project, job } = db.createProject('studio', 'n1', { title: 'T', pitch: brief.pitch, context: {}, intensity: 'honest' });
+  await processNext(db, cfg);
+  const failed = db.get('studio', job.id);
+  assert.equal(failed.state, 'failed');
+  assert.equal(failed.error, 'model_contract');
+  assert.equal(failed.result, null, 'no partial answer is published');
+  assert.equal(failed.nextAction.source, 'playtest_guide');
+  assert.equal(failed.nextAction.pitch, brief.pitch);
+  assert.equal(failed.nextAction.methods.length > 0, true);
+  assert.equal(requests.length, 2, 'one retry for malformed output');
+  broken = false;
+  const retry = db.reviseProject('studio', 'n2', project.id, { title: 'T', pitch: brief.pitch, context: {}, intensity: 'honest' });
+  assert.equal(retry.job.state, 'queued');
+  await processNext(db, cfg);
+  assert.equal(db.get('studio', retry.job.id).state, 'succeeded');
+  assert.equal(db.getProject('studio', project.id).revisions.length, 2);
+});
+
+test('the API rejects malformed input before it reaches the queue', async t => {
+  const db = openDatabase(':memory:');
+  t.after(() => db.close());
+  const key = db.issue('studio');
+  const base = await listen(t, createService(db));
+  const post = (body, extra = {}) => fetch(base + '/v1/projects', { method: 'POST',
+    headers: { authorization: 'Bearer ' + key, 'content-type': 'application/json', 'idempotency-key': 'k', ...extra }, body });
+  assert.equal((await post('{')).status, 400);
+  assert.equal((await post(JSON.stringify({ ...brief, intensity: 'constructor' }))).status, 400);
+  assert.equal((await post(JSON.stringify({ ...brief, title: '' }))).status, 400);
+  assert.equal((await post(JSON.stringify(brief), { 'content-type': 'text/plain' })).status, 415);
+  assert.equal((await post('a'.repeat(70000))).status, 413);
+  assert.equal((await post(JSON.stringify(brief), { 'idempotency-key': 'bad key with spaces' })).status, 400);
+  assert.equal(db.listProjects('studio').length, 0);
+});

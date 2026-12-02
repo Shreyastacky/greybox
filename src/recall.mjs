@@ -1,0 +1,27 @@
+import { describeBalance } from './balance-summary.mjs';
+import { answerBalanceQuestion } from './balance-question.mjs';
+
+// Only explicit requests to retrieve an existing record take this route.
+// Questions about causes, recommendations or changes go to the design assistant.
+export function recallAnswer(material, reviewId) {
+  const question = material.question.trim().toLowerCase().replace(/[.?!]+$/, '').replace(/\s+/g, ' ');
+  function result(source, answer) {
+    return { provider: 'local', model: null, source, reviewId, answer };
+  }
+  if (/^(?:show (?:me )?the recommended (?:playtest|test)|what (?:playtest|test) did (?:you|the review) recommend)$/.test(question)) {
+    const top = material.critique.points[0];
+    if (top?.cheap_test) return result('review', top.title + '\n' + top.cheap_test);
+  }
+  if (/^(?:show (?:me )?(?:my |the )?playtest notes|what (?:playtest notes|observations) did (?:i|we) (?:record|save))$/.test(question)) {
+    const notes = material.playtests.filter(p => typeof p.observed === 'string');
+    const answer = notes.length ? 'Latest recorded observations for this review:\n' +
+      notes.map(note => '- ' + (note.risk ? note.risk + ': ' : '') + note.observed).join('\n') : 'This review has no recorded playtest observations.';
+    return result('playtests', answer);
+  }
+  if (/^(?:show (?:me )?(?:the |my )?balance (?:worksheet|numbers)|what are (?:the |my )?balance numbers)$/.test(question)) {
+    if (!material.worksheet) return result('worksheet', 'This review has no balance worksheet.');
+    return result('worksheet', describeBalance(material.worksheet));
+  }
+  const calculated = answerBalanceQuestion(question, material.worksheet);
+  return calculated ? { provider: 'local', model: null, reviewId, ...calculated } : null;
+}

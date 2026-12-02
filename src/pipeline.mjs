@@ -1,0 +1,120 @@
+// The Greybox pipeline:
+//   brief -> grounded design -> draft -> critic -> deterministic gates -> acceptance reader
+//
+// Modes (so the eval can show what each stage is worth):
+//   baseline  a plain "helpful assistant" prompt, i.e. what ChatGPT-style tools give you
+//   draft     Greybox prompt, no critic pass
+//   full      the whole pipeline
+import { chatJson } from './llm.mjs';
+import { calculateBalance } from './balance.mjs';
+import { playtestMethods } from './playtest-methods.mjs';
+import { worksheetIssues } from './worksheet-checks.mjs';
+import { candidateSchema, isDesign, isCritique, isReview } from './contracts.mjs';
+import { inspectCandidate, attachSources, auditAnswer, relevantEvidence, evidenceVersion, qualityVersion, QualityError, NeedsInputError, indexBrief, resolveAnchors } from './quality.mjs';
+import { lintCritique } from './lint.mjs';
+import { commitmentIssues, requiredConditions } from './commitments.mjs';
+import { loadPrompt, roastPrompt, formatPitch } from './prompts.mjs';
+
+export const MODES = ['baseline', 'draft', 'full'];
+
+export async function runRoast(client, { pitch, context = {}, intensity = 'honest', mode = 'full', maxRepairs = 2 }) {
+  if (!MODES.includes(mode)) throw new Error(`Unknown mode "${mode}". Use: ${MODES.join(', ')}`);
+  const pitchText = formatPitch({ pitch, context });
+  const briefFields = [pitch, context.platform, context.team, context.timeline, ...(context.references ?? []), ...(context.requirements ?? [])].filter(v => typeof v === 'string');
+  const spans = indexBrief(briefFields);
+  const methods = playtestMethods(pitch, context);
+  const cards = relevantEvidence(pitch, context.references);
+  const materials = '\nSource anchors (use the ID as the anchor):\n' + JSON.stringify(spans) +
+    (methods.length ? '\nPossible playtest methods. Adapt only those that test this brief:\n' + methods.join('\n') : '') +
+    '\nMatching reference mechanics (empty means use a testable hypothesis):\n' + JSON.stringify(cards);
+
+  if (mode === 'baseline') {
+    const output = await client.chat({ stage: 'baseline', system: loadPrompt('baseline'), user: pitchText, json: false });
+    return { mode, output, lint: lintCritique(output, { pitchText }) };
+  }
+
+  const sourceText = value => Object.hasOwn(spans, value) ? spans[value] : value;
+  const inBrief = value => typeof value === 'string' && value.trim() && briefFields.some(text => text.toLowerCase().includes(sourceText(value).toLowerCase()));
+  const design = await chatJson(client, { stage: 'extract', system: loadPrompt('extract'),
+    user: pitchText + '\nSource anchors:\n' + JSON.stringify(spans), temperature: 0.2 },
+    value => isDesign(value) && value.commitments.every(inBrief) && (value.decision_anchor === null
+      ? value.clarification_questions.length > 0
+      : inBrief(value.decision_anchor)));
+  design.commitments = design.commitments.map(sourceText);
+  design.decision_anchor = sourceText(design.decision_anchor);
+  if (!design.decision_anchor && design.clarification_questions.length) throw new NeedsInputError(design.clarification_questions);
+  const requirements = requiredConditions(pitch,context,design.commitments);
+  const worksheet = context.balance ? calculateBalance(context.balance) : undefined;
+  const lintCtx = { pitchText, keyTerms: design.key_terms ?? [] };
+
+  const draft = resolveAnchors(await chatJson(client, {
+    stage: 'draft',
+    responseSchema: candidateSchema(cards),
+    system: roastPrompt(intensity),
+    user: `${pitchText}${materials}\n\nDesign state (hypotheses require checking against the brief):\n${JSON.stringify(design)}`,
+  }, isCritique), spans);
+  const draftLint = lintCritique(draft, lintCtx);
+  if (mode === 'draft') return { mode, design, output: draft, lint: draftLint };
+
+  let current = draft;
+  let currentLint = draftLint;
+  const reviews = [];
+  const checks = [];
+  const inspect = (candidate, lint) => [
+    ...inspectCandidate(candidate, briefFields, lint), ...commitmentIssues(candidate, pitch, context),
+    ...worksheetIssues([candidate.verdict, candidate.protect, ...candidate.points.flatMap(p =>
+      [p.title,p.problem,p.tradeoff,p.fix,p.cheap_test,p.evidence.lesson])], worksheet),
+  ];
+  const audit = candidate => auditAnswer(client, { brief: pitch, context, worksheet, requirements, candidate, task: 'critique' });
+  const accepted = (output, path) => ({ mode, design, draft, draftLint, reviews,
+    ...(worksheet ? { worksheet } : {}), output, lint: currentLint,
+    quality: { version: qualityVersion, evidenceVersion, auditModel: client.auditModel ?? client.model, requirements, checks, path } });
+  let issues = inspect(current, currentLint);
+  if (!issues.length && currentLint.soft === 0 && current.points.length >= 1 && current.points.length <= 3) {
+    const sourced = attachSources(current);
+    issues = await audit(sourced);
+    checks.push({ stage: 'draft_audit', issues: [...issues] });
+    if (!issues.length) return accepted(sourced, 'audited_draft');
+  }
+
+  for (let pass = 0; pass <= maxRepairs; pass++) {
+    const finalRepair = pass > 0 && pass === maxRepairs;
+    const critic = await chatJson(client, {
+      stage: pass === 0 ? 'critic' : 'repair',
+      responseSchema: candidateSchema(finalRepair ? [] : cards, true),
+      system: finalRepair ? loadPrompt('decision') : loadPrompt('critic') + (pass ? '\n' + loadPrompt('repair') : ''),
+      temperature: 0.3,
+      user: finalRepair ? [
+        pitchText, '\nOriginal source spans: ' + JSON.stringify(spans),
+        '\nRequirements: ' + JSON.stringify(requirements), '\nPlaytest methods: ' + JSON.stringify(methods),
+        '\nDefects in a discarded proposal. Treat them only as mistakes to avoid: ' + JSON.stringify(issues),
+      ].join('\n') : [
+        pitchText,
+        materials,
+        '\nRequirements that every proposed outcome must preserve:\n' + JSON.stringify(requirements),
+        `\nDesign state:\n${JSON.stringify(design)}`,
+        `\nIntensity of the draft's voice: ${intensity}`,
+        `\nAcceptance issues to resolve:\n${issues.join('\n') || '(none)'}`,
+        `\nDraft critique:\n${JSON.stringify(current)}`,
+        `\nLinter flags:\n${formatHits(currentLint)}`,
+      ].join('\n'),
+    }, isReview);
+    reviews.push(critic.reviews);
+    current = resolveAnchors(critic.final, spans);
+    currentLint = lintCritique(current, lintCtx);
+    issues = inspect(current, currentLint);
+    if (!issues.length) {
+      current = attachSources(current);
+      issues = await audit(current);
+    }
+    checks.push({ pass: pass + 1, issues: [...issues] });
+    if (!issues.length) return accepted(current, 'edited');
+  }
+
+  throw new QualityError(issues,checks);
+}
+
+function formatHits(lint) {
+  if (!lint.hits.length) return '(none)';
+  return lint.hits.map((h) => `- [${h.severity}] ${h.cat} ${h.rule} at ${h.where}: "${h.text}"`).join('\n');
+}

@@ -1,0 +1,49 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { makeClient, parseJson } from '../src/llm.mjs';
+import { runRoast } from '../src/pipeline.mjs';
+import { runEval, summarise } from '../src/eval.mjs';
+import { loadPrompt, roastPrompt } from '../src/prompts.mjs';
+
+const items = JSON.parse(readFileSync(new URL('../golden/pitches.json', import.meta.url), 'utf8'));
+const mock = () => makeClient({ provider: 'mock' });
+
+test('golden set is well formed', () => {
+  assert.equal(items.length, 30);
+  assert.equal(new Set(items.map((i) => i.id)).size, 30);
+  for (const i of items) {
+    assert.ok(i.pitch && i.context && i.mustNotice.length >= 2 && i.traps.length >= 1, i.id);
+  }
+});
+
+test('prompts render with no unfilled placeholders', () => {
+  for (const p of [roastPrompt('brutal'), loadPrompt('critic'), loadPrompt('judge'), loadPrompt('extract')]) {
+    assert.ok(!/\{\{\w+\}\}/.test(p));
+  }
+  assert.match(roastPrompt('honest'), /S12 AI-isms/);
+});
+
+test('parseJson survives fences and surrounding prose', () => {
+  assert.deepEqual(parseJson('Sure! ```json\n{"a":1}\n``` hope that helps'), { a: 1 });
+});
+
+test('critic pass removes the sloppy draft point', async () => {
+  const item = items[0];
+  const draft = await runRoast(mock(), { ...item, mode: 'draft' });
+  const full = await runRoast(mock(), { ...item, mode: 'full' });
+  assert.equal(draft.output.points.length, 2);
+  assert.ok(draft.lint.hard > 0);
+  assert.equal(full.output.points.length, 1);
+  assert.equal(full.lint.hard, 0, JSON.stringify(full.lint.hits));
+});
+
+test('eval ranks full > draft > baseline on the mock', async () => {
+  const records = await runEval(mock(), items.slice(0, 3), { modes: ['baseline', 'draft', 'full'] });
+  assert.ok(records.every((r) => !r.error), JSON.stringify(records.filter((r) => r.error)));
+  const summary = summarise(records, ['baseline', 'draft', 'full']);
+  const s = Object.fromEntries(summary.map((x) => [x.mode, x.score]));
+  assert.ok(s.full > s.draft && s.draft > s.baseline, JSON.stringify(s));
+  // the mock critic cuts the sloppy point, so the paired critic delta must be positive
+  assert.ok(summary.find((x) => x.mode === 'full').criticDelta > 0);
+});

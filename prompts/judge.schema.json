@@ -1,0 +1,53 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["weaknesses", "scores", "must_notice_hits", "slop_found", "dubious_references", "summary"],
+  "properties": {
+    "weaknesses": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["specificity", "evidence", "actionability", "insight", "scope_fit", "voice"],
+      "properties": {
+        "specificity": { "type": "string" },
+        "evidence": { "type": "string" },
+        "actionability": { "type": "string" },
+        "insight": { "type": "string" },
+        "scope_fit": { "type": "string" },
+        "voice": { "type": "string" }
+      }
+    },
+    "scores": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["specificity", "evidence", "actionability", "insight", "scope_fit", "voice"],
+      "properties": {
+        "specificity": { "type": "integer" },
+        "evidence": { "type": "integer" },
+        "actionability": { "type": "integer" },
+        "insight": { "type": "integer" },
+        "scope_fit": { "type": "integer" },
+        "voice": { "type": "integer" }
+      }
+    },
+    "must_notice_hits": { "type": "array", "items": { "type": "string" } },
+    "slop_found": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["cat", "quote"],
+        "properties": { "cat": { "type": "string" }, "quote": { "type": "string" } }
+      }
+    },
+    "dubious_references": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["quote", "why"],
+        "properties": { "quote": { "type": "string" }, "why": { "type": "string" } }
+      }
+    },
+    "summary": { "type": "string" }
+  }
+}

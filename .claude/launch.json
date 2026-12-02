@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "greybox-demo",
+      "runtimeExecutable": "node",
+      "runtimeArgs": ["src/cli/backend.mjs", "studio", "--provider", "mock", "--port", "4180", "--db", ".greybox/demo.sqlite"],
+      "port": 4180
+    }
+  ]
+}

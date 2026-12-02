@@ -1,0 +1,173 @@
+# Greybox backend
+
+Greybox reviews a game brief, identifies the next design decision, explains its cost and proposes a prototype to test it. Customers can question a review, record what they did with it and submit a revised brief. The local studio and integrations use one service and SQLite store.
+
+## Run locally
+
+Use Node.js 22.13 or later. The service uses built-in SQLite and HTTP, and serves the web studio itself.
+
+```powershell
+npm start
+```
+
+That runs `backend.mjs studio --open`: the API, two workers and the web studio on http://127.0.0.1:4174, signed in through a one-time link it prints and opens. `npm run studio:mock` does the same with the simulated model. For a fresh link, run `node src/cli/backend.mjs login local`.
+
+To use the API directly, start a server and issue a key:
+
+```powershell
+node src/cli/backend.mjs serve --provider mock
+```
+
+In another terminal, issue a tenant credential and submit a job:
+
+```powershell
+$studioKey = node src/cli/backend.mjs key example-studio
+$auth = @{ Authorization = "Bearer $studioKey" }
+$submitHeaders = $auth.Clone()
+$submitHeaders['Idempotency-Key'] = [guid]::NewGuid().ToString()
+$api = 'http://127.0.0.1:4174'
+$body = @{
+  pitch = 'Two players share a map. One sees the route, the other steers.'
+  context = @{ team = 'Two developers'; timeline = 'Six weekends'; requirements = @('Both players must participate.') }
+} | ConvertTo-Json -Depth 4
+$job = Invoke-RestMethod "$api/v1/reviews" -Method Post -Headers $submitHeaders -ContentType application/json -Body $body
+do {
+  Start-Sleep -Seconds 1
+  $job = Invoke-RestMethod "$api/v1/jobs/$($job.id)" -Headers $auth
+} while ($job.state -in @('queued','running'))
+$job | ConvertTo-Json -Depth 10
+```
+
+Use `npm run backend` for the configured API generator. The default bind address is loopback. A deployment can terminate HTTPS at a reverse proxy on the same host. `api` and `worker` are separate CLI commands for running the admission process and one or more inference workers against the same local database. `serve` runs both. The service has no runtime package dependencies.
+
+Each new job is pinned to the provider, generator, auditor and quality version that admitted it. This engine uses `review-v5`. When upgrading a running service, drain the existing `review-v4` queue with its matching worker before retiring that build. When upgrading an older database that predates profiles, start the first service with the original configuration so it can adopt the unassigned backlog.
+
+## Execution path
+
+```mermaid
+flowchart LR
+    Client --> API["Authenticate and validate"]
+    API --> DB[("SQLite / WAL")]
+    DB --> Worker["Lease and reserve usage"]
+    Worker --> Extract["Extract decision and commitments"]
+    Extract -->|insufficient brief| Clarify["Return questions"]
+    Extract --> Draft["Draft and critique"]
+    Draft --> Gates["Check anchors, evidence, lint and commitments"]
+    Gates --> Reader["Audit recommendation and experiment"]
+    Reader -->|passes| Result["Persist result"]
+    Reader -->|objections| Repair["Targeted revision"]
+    Gates -->|defect| Repair
+    Repair --> Gates
+    Result --> DB
+    Clarify --> DB
+```
+
+| Boundary | Owner | Contract |
+| --- | --- | --- |
+| Request admission | `src/service/api.mjs`, `src/input.mjs` | Authenticate bearer token, validate bounded JSON, derive tenant from token, normalize brief. |
+| Job and usage storage | `src/service/database.mjs` | Works with `src/service/admission.mjs` on atomic deduplication and quota admission. Owns leases, fenced commits, persistent outbound-call reservations and feedback. |
+| Execution | `src/service/worker.mjs` | One job per worker, finite deadline and provider budget, public result or clear terminal state. |
+| Design reasoning | `src/pipeline.mjs`, `src/discussion.mjs` | Critique, revision and follow-up use common inference and acceptance checks. |
+| Acceptance | `src/quality.mjs`, `src/commitments.mjs` | Resolve quote IDs, attach editorial source facts, identify known contradictions, audit each required constraint. |
+| Benchmark | `src/eval.mjs`, `src/release.mjs` | Score golden risks, track withheld cases, check complete reports against the current engine and data. |
+
+## API
+
+All `/v1` routes need a bearer key or a browser session. The service stores only digests. Provision credentials with `key TENANT`. `revoke TENANT` disables that tenant's keys and ends its sessions. Use a fresh idempotency key for each distinct submission and reuse it when retrying a lost response. Replays return the same job. Reusing a key for a different endpoint, target or brief returns 409. Retrying a project operation after a rename or archive returns its original job and the current project state.
+
+| Request | Behavior |
+| --- | --- |
+| `POST /v1/session` | Exchanges `{"key":"gb_…"}` for an HttpOnly session cookie (needs `X-Greybox-CSRF: 1`). `GET` returns the tenant and active model; `DELETE` signs out. |
+| `GET /auth/local?code=…` | Redeems a one-time sign-in link from `studio` or `login TENANT`, then redirects to the studio. |
+| `GET /v1/projects` | Project summaries for Idea Cards: latest state, verdict, impacts, design and feedback. `?archived=1` lists the archive. |
+| `POST /v1/projects` | Same brief fields as `/v1/reviews`. Creates the project and its first review job in one transaction. Idempotent. |
+| `GET /v1/projects/{id}` | Every revision with its brief, review, feedback, playtests and questions. |
+| `POST /v1/balance` | Calculate a current and optional candidate loot or currency progression scenario synchronously. Accepts the same worksheet as `context.balance`. |
+| `POST /v1/balance/playtest` | Provide `balance` and `cohort` to compare observed first drops with the configured rule. Runs locally and synchronously without a review job. |
+| `POST /v1/balance/question` | Accepts a `question` and optional `balance` worksheet. Answers supported probability and tuning questions locally. A request for a relative change without a worksheet returns `needsInput`. |
+| `GET /v1/reviews/{id}/brief` | Download the accepted review as a plain-text decision brief with its worksheet, observations and designer feedback. Reads have no model cost. |
+| `PATCH /v1/projects/{id}` | `title` and/or `archived`. |
+| `POST /v1/projects/{id}/revisions` | Submits the next brief. The server threads the last playtests and feedback into its context. Returns 409 while a review is running or the project is archived. |
+| `POST /v1/reviews/{id}/playtests` | `{"point":0,"note":"…"}` records an observation against one reviewed risk. |
+| `GET /v1/jobs/{id}/events` | Server-sent events: `progress` (state and pipeline stage), then `done` with the full job. |
+| `GET /ready` | Database readiness, for load balancers. |
+| `POST /v1/reviews` | Required `pitch`. Optional `title`, `intensity`, `previous_review` and `context` with `platform`, `team`, `timeline`, `references`, `requirements`. Returns a job and a polling location. For a project-linked review, `previous_review` must be the latest usable revision of an active project with no pending review. An omitted title inherits the project title. |
+| `GET /v1/jobs/{id}` | Returns queued, running, succeeded, needs_input or failed. A successful review contains ranked points with cost, fix and experiment. A needs_input result contains questions. Resubmit the clarified full brief using a fresh key and the earlier ID as `previous_review`. |
+| `POST /v1/reviews/{id}/questions` | Accepts `{"question":"Which behavior should our first playtest measure?"}`. Captures the review, feedback, the latest eight playtests on that review, explicit requirements and at most four completed recent exchanges at submission time. Returns a job. |
+| `PUT /v1/reviews/{id}/feedback` | Accepts `decision` of `used`, `testing` or `discarded`, and an optional `note`. Replaces the current feedback for that review. A subsequent linked review receives the designer's note and the previous pitch. |
+| `GET /v1/usage` | Tenant admissions and job states for the current UTC day, configured limits, and usage from finalized jobs submitted that day. Each individual job also exposes its recorded provider usage. |
+| `GET /health` | Process liveness. |
+
+Run `node src/cli/backend.mjs stats` for aggregate job outcomes, designer decisions and per-stage model usage. Its 30-day adoption section counts delivered real reviews, reviews with feedback, reviews marked used, distinct studios and studios receiving reviews on multiple UTC days. A studio is an operator-issued tenant. The command omits briefs, replies and keys.
+
+For a rejected job, `node src/cli/backend.mjs diagnose JOB_ID` retrieves the final acceptance objections and pass history or the stage that produced malformed output. This local operator command can include project-specific feedback. The customer endpoint returns only the public terminal status and error code.
+
+## Failure and cost controls
+
+- The default is 30 submissions per tenant per UTC day and four queued or running submissions per tenant. Set `GREYBOX_DAILY_LIMIT` and `GREYBOX_PENDING_LIMIT` to configure them. Duplicate requests are resolved before quota checks. Overflow returns 429.
+- Each running attempt has a four-minute wall-clock deadline. Each job can reserve twelve outbound provider requests total, including retries across worker recovery. Each generation request asks for up to 4,096 output tokens. The worker records completed token counts from provider responses.
+- A crashed worker's 60-second lease can be reclaimed once. An expired or superseded worker cannot publish. An interruption after dispatch may leave a reserved call without a usage receipt. Provider invoices remain authoritative for charges.
+- The job's final error distinguishes `quality_withheld`, `model_contract`, `model_budget`, `deadline`, `provider_failed` and `worker_interrupted`. A rejected answer is never returned as a successful review.
+- `serve` and `studio` run two workers in-process. Set `GREYBOX_WORKERS` (1–32) or run extra `worker` processes against the same database.
+- Deployment settings: `GREYBOX_HOST` (default 127.0.0.1), `GREYBOX_PORT` (4174), `GREYBOX_ALLOWED_HOSTS` (comma-separated `Host` values for a public bind), `GREYBOX_SECURE_COOKIES=1` behind HTTPS, and `GREYBOX_ACCESS_LOG=off` to silence the JSON access log.
+- The default database is `.greybox/service.sqlite`. Set `GREYBOX_DB` or pass `--db` to change it. Migrations are transactional. Keep the database on one persistent local volume. Stop the writers before taking a filesystem backup including SQLite sidecar files, or use SQLite's online backup facility.
+
+## Quality and evidence
+
+### Calculated worksheets and saved answers
+
+The [relic-drop example](../examples/relic-drop.json) is a complete loot request. `chancePercent` uses percentages, `attempts` is the observation window, and `guaranteedBy` counts from a fresh counter. The model assumes independent rolls until the hard guarantee. A currency worksheet uses deterministic amounts per completed run.
+
+```json
+{
+  "mechanic": "economy",
+  "current": { "startingBalance": 20, "goal": 100, "earnedPerRun": 15, "spentPerRun": 5, "minutesPerRun": 3 },
+  "candidate": { "startingBalance": 20, "goal": 100, "earnedPerRun": 21, "spentPerRun": 5, "minutesPerRun": 3 }
+}
+```
+
+The example reaches the goal in eight runs under the current rules and five under the candidate. Submit a full scenario for each variation. Saving a worksheet on a revision makes it available to that review's follow-ups. A what-if answer leaves the saved inputs intact.
+
+### Estimate generation cost
+
+Run `node src/cli/unit-cost.mjs REPORT.json --input-rate INPUT --output-rate OUTPUT` against a saved head-to-head report. Supply your contracted rates per million tokens in the same currency, or blended rates if the audit model has different pricing. The calculation includes recorded generation work on failed deliveries. A grader outage still counts an answer that was delivered. The output excludes evaluation judging, hosting and unreported provider charges. It measures one component of the cost of serving a customer.
+
+### Record playtest outcomes
+
+For a loot playtest, post a `cohort` alongside the reviewed point to `/v1/reviews/{id}/playtests`. Use distinct players who began with a fresh drop counter on the same scenario. Classify each player once. The attempt window comes from that revision's worksheet.
+
+```json
+{ "point": 0, "cohort": { "scenario": "current", "received": 4, "finishedWithoutDrop": 3, "leftEarlyWithoutDrop": 3 } }
+```
+
+In this example four of ten players received the item. Three finished the window without it, and three stopped early. Depending on the unknown outcomes of those three, the full-window fraction for this group lies between 40% and 70%. These are bounds due to missing observations. Estimating a population rate also involves sampling uncertainty. The stored observation and bounds carry into discussion, revision context and the exported brief.
+
+Supported standalone questions include “What are the odds of at least one drop in 20 runs at 5% per run?” With a worksheet, ask “What if we guarantee the drop by attempt 20?” or “What if players earn 21 coins per run?” Complex questions sent to a review's discussion use the regular audited answer path. The standalone calculator returns 400 for unsupported wording.
+
+In a review discussion, “Show me the recommended test”, “Show my playtest notes” and “Show me the balance numbers” retrieve the saved record. These requests and supported calculations complete at admission with status 200, review provenance and zero provider calls. They count toward daily submissions. Open-ended questions return a queued job.
+
+The API includes a locally authored `nextAction` playtest guide on a review withheld for quality or interrupted by a provider, contract or deadline failure. The failed job retains its error and a null result. The guide can help the designer collect observations while a review is unavailable.
+
+The model extracts a decision anchor and commitments from numbered pieces of the submitted brief. An underspecified concept can return clarification questions before drafting. The writer proposes up to three risks. The service checks quotes, structure, lint, source IDs and known contradictions. A clean draft goes directly to an acceptance call. Other drafts go through the editor. The acceptance call challenges the answer, its experiment and the handling of each requirement. A failed check gives the editor a specific objection. `LLM_AUDIT_MODEL` can select another model on the generator's provider. The default is the generator model.
+
+There are at most two editorial repairs. The final repair asks for the smallest defensible experiment that preserves the designer's premise. Follow-up answers run through the same known-contradiction checks for recommendations before the model audit. A failed check supplies a concrete correction for one retry. Two failed attempts withhold the answer and retain the reasons for the operator. These checks can still miss a poor recommendation.
+
+The [mechanics catalog](../knowledge/mechanics.json) contains eight attributed facts. A reference ID resolves to its canonical game, fact and publisher/developer URL. The model supplies the analogy. When no card fits, the point supplies a falsifiable hypothesis. This distinction lets a designer challenge the reasoning without having to guess where a factual claim came from.
+
+## Release evidence
+
+Configure a distinct development judge. For a different HTTP provider set its own `LLM_JUDGE_API_KEY`, `LLM_JUDGE_MODEL` and, for a custom endpoint, `LLM_JUDGE_BASE_URL`. The Codex development judge can also be used for evaluation. Run:
+
+```powershell
+node src/cli/eval.mjs --suite pitches --modes full
+node src/cli/eval.mjs --suite pilot --modes full
+node src/cli/release.mjs <pitches-report.json> <pilot-report.json>
+```
+
+The initial engineering gate requires all 30 original cases and all six pilot cases to produce audited answers under a matching engine, corpus, model configuration and tone. For each suite the mean score must reach 75/100, mean must-notice coverage 80%, and worst score 60/100, with zero dubious references or hard lint hits. Missing, withheld, stale, mock and self-graded runs fail the gate. The thresholds are engineering targets. Real customer use, measured by whether teams run a proposed experiment and return for another review, is a separate commercial question.
+
+See the [pilot findings](quality-pilot.md) for the measured delivery rate, examples the model grader missed, and the limits of the evidence.
+
+To measure the actual API and worker without a second model grader, run `node src/cli/service-pilot.mjs --provider gemini`. The command submits the six fixed synthetic briefs through the authenticated routes, uses an isolated in-memory database, records terminal results and usage in `reports/service-pilot-*.json`, and exits unsuccessfully if any review is withheld. Omitting the provider runs it on the mock.
+
+Grade that exact delivery later with `node src/cli/grade-pilot.mjs <service-pilot.json> --judge-provider gemini --judge-model <separate-model>`. The grader checkpoints scores and resumes missing grades for the same snapshot, rubric and judge. Each record retains its original delivery state even if the grader is unavailable.

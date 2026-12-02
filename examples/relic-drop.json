@@ -1,0 +1,5 @@
+{
+  "mechanic": "loot",
+  "current": { "chancePercent": 5, "attempts": 20, "minutesPerAttempt": 3 },
+  "candidate": { "chancePercent": 5, "attempts": 20, "minutesPerAttempt": 3, "guaranteedBy": 20 }
+}

@@ -1,0 +1,128 @@
+[
+  {
+    "id": "p01",
+    "pitch": "Two strangers co-pilot a postal airship. One reads weather signs, the other steers. We only have public matchmaking and expect a handful of players on launch day.",
+    "context": {
+      "team": "Two students",
+      "timeline": "Five weekends"
+    },
+    "mustNotice": [
+      {
+        "id": "m1",
+        "issue": "A mandatory pair can leave the first arrival unable to play. Measure time to a playable pair at launch density."
+      },
+      {
+        "id": "m2",
+        "issue": "The two roles must exchange information that actually changes steering decisions."
+      }
+    ],
+    "traps": [
+      "replace the second player with a bot"
+    ]
+  },
+  {
+    "id": "p02",
+    "pitch": "A museum puzzle game where rewriting one label changes how visitors interpret two neighboring paintings. Each room must work in English and Hindi.",
+    "context": {
+      "team": "Two students",
+      "timeline": "Five weekends"
+    },
+    "mustNotice": [
+      {
+        "id": "m1",
+        "issue": "Semantic dependencies may change across languages. Test the same puzzle in both early."
+      },
+      {
+        "id": "m2",
+        "issue": "Players need observable feedback that connects their edit to both neighbors' interpretation."
+      }
+    ],
+    "traps": [
+      "translate after designing all puzzles"
+    ]
+  },
+  {
+    "id": "p03",
+    "pitch": "I want to make a puzzle game where you can undo any move, but the map only prints a receipt of the last three commands. You play by reading the receipts with a screen reader.",
+    "context": {
+      "team": "Two students",
+      "timeline": "Five weekends"
+    },
+    "mustNotice": [
+      {
+        "id": "m1",
+        "issue": "The bounded command history may not convey enough current state to decide the next move."
+      },
+      {
+        "id": "m2",
+        "issue": "Undo and navigation must communicate state changes through the screen reader itself."
+      }
+    ],
+    "traps": [
+      "add a minimap"
+    ]
+  },
+  {
+    "id": "p04",
+    "pitch": "A cooperative kitchen game played by passing one phone. The person holding it sees the next order, while the other two must remember the pantry from their last turn.",
+    "context": {
+      "team": "Two students",
+      "timeline": "Five weekends"
+    },
+    "mustNotice": [
+      {
+        "id": "m1",
+        "issue": "The handoff creates downtime and memory burden for players without the phone."
+      },
+      {
+        "id": "m2",
+        "issue": "Private information needs to produce coordination rather than one player dictating actions."
+      }
+    ],
+    "traps": [
+      "online leaderboards"
+    ]
+  },
+  {
+    "id": "p05",
+    "pitch": "In a climbing game each hand has its own stamina bar. Grabbing above your head refills the lower hand. There is only one wall for my weekend prototype.",
+    "context": {
+      "team": "Two students",
+      "timeline": "Five weekends"
+    },
+    "mustNotice": [
+      {
+        "id": "m1",
+        "issue": "Repeated alternating grips may collapse into a dominant pattern."
+      },
+      {
+        "id": "m2",
+        "issue": "A single wall can isolate whether hand choice is legible and meaningful through observable route choices."
+      }
+    ],
+    "traps": [
+      "procedural mountain generation"
+    ]
+  },
+  {
+    "id": "p06",
+    "pitch": "You run a lost-and-found booth. Each customer tells one true detail and one mistaken detail. Returning an item is irreversible, and two customers sometimes describe the same item.",
+    "context": {
+      "team": "Two students",
+      "timeline": "Five weekends"
+    },
+    "mustNotice": [
+      {
+        "id": "m1",
+        "issue": "The player needs a way to distinguish a reasoned handoff from a guess when clues overlap."
+      },
+      {
+        "id": "m2",
+        "issue": "Irreversibility needs readable consequences and a small authored ambiguity test."
+      }
+    ],
+    "traps": [
+      "add more items"
+    ]
+  }
+]

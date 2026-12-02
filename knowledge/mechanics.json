@@ -1,0 +1,50 @@
+[
+  {
+    "id": "ftl-power",
+    "game": "FTL: Faster Than Light",
+    "fact": "The player can shift ship power between engines and weapons during an encounter.",
+    "url": "https://store.steampowered.com/app/212680/FTL_Faster_Than_Light/"
+  },
+  {
+    "id": "breach-intent",
+    "game": "Into the Breach",
+    "fact": "Enemy attacks are shown in advance, giving the player a turn to choose a counter while protecting buildings.",
+    "url": "https://store.steampowered.com/app/590380/Into_the_Breach/"
+  },
+  {
+    "id": "celeste-retry",
+    "game": "Celeste",
+    "fact": "Jumping, dashing and climbing recur across platforming challenges, with fast respawns after failure.",
+    "url": "https://store.steampowered.com/app/504230/Celeste/"
+  },
+  {
+    "id": "spire-deck",
+    "game": "Slay the Spire",
+    "fact": "Players select cards that combine with their deck and choose between routes with different risks.",
+    "url": "https://store.steampowered.com/app/646570/Slay_the_Spire/"
+  },
+  {
+    "id": "papers-inspection",
+    "game": "Papers, Please",
+    "fact": "The inspector checks travelers’ documents and decides whether to admit, reject or arrest them.",
+    "url": "https://store.steampowered.com/app/239030/Papers_Please/"
+  },
+  {
+    "id": "amongus-tasks",
+    "game": "Among Us",
+    "fact": "Crewmates complete tasks together while impostors secretly work against them.",
+    "url": "https://www.innersloth.com/games/among-us/"
+  },
+  {
+    "id": "80days-routes",
+    "game": "80 Days",
+    "fact": "Players choose travel routes against a deadline, with narrative choices along the journey.",
+    "url": "https://www.inklestudios.com/80days/"
+  },
+  {
+    "id": "stardew-activities",
+    "game": "Stardew Valley",
+    "fact": "The player chooses among tending crops, fishing, crafting, raising animals and exploring caves.",
+    "url": "https://www.stardewvalley.net/"
+  }
+]

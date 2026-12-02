@@ -1,0 +1,1 @@
+Give the designer your best practical feedback on this game brief. Identify the most consequential player or production risk, explain the tradeoff, and suggest a feasible way to test the decision. Respect the team's constraints. Respond in whatever format makes the advice most useful.

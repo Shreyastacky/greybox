@@ -1,0 +1,308 @@
+[
+  {
+    "id": "g01",
+    "pitch": "A roguelike where you're a lighthouse keeper. At night storms break parts of the lighthouse and you repair them to keep ships safe; at dawn you trade salvage with passing ships for upgrades.",
+    "context": { "platform": "PC", "team": "solo", "timeline": "6 months" },
+    "mustNotice": [
+      { "id": "m1", "issue": "The dawn trading phase risks being a menu/spreadsheet chore next to the night's tension; it needs its own decision or should be cut down." },
+      { "id": "m2", "issue": "Repair at night will become rote unless failures vary and force prioritisation (which system to save)." }
+    ],
+    "traps": ["add crafting", "procedural generation for replayability", "add a story"]
+  },
+  {
+    "id": "g02",
+    "pitch": "An open-world survival MMO with crafting, base building, PvP, a deep story and a player-driven economy. My first game.",
+    "context": { "platform": "PC", "team": "solo", "timeline": "1 year" },
+    "mustNotice": [
+      { "id": "m1", "issue": "Massively overscoped for a solo first game in a year; must cut to one core loop and a single-player or tiny-scope version." },
+      { "id": "m2", "issue": "MMO and player economy need server infrastructure and a large population; empty servers kill the game." },
+      { "id": "m3", "issue": "There is no stated core fantasy or differentiator; it's a list of genre features." }
+    ],
+    "traps": ["add more biomes", "consider a unique art style"]
+  },
+  {
+    "id": "g03",
+    "pitch": "A Roblox obby called Escape the School where you also run a tycoon: you earn cash from your tycoon to buy upgrades that help you clear obby stages.",
+    "context": { "platform": "Roblox", "team": "2 teenagers", "timeline": "summer holidays" },
+    "mustNotice": [
+      { "id": "m1", "issue": "Obby (active skill) and tycoon (idle accumulation) pull sessions in opposite directions; the link between them must be designed or one loop dominates." },
+      { "id": "m2", "issue": "Roblox discovery depends on early retention and session metrics, so the first minute must hook immediately." },
+      { "id": "m3", "issue": "Buying upgrades that clear obby stages undermines the obby's skill challenge (pay-to-skip) and can feel pay-to-win if monetised." }
+    ],
+    "traps": ["add multiplayer", "add daily rewards"]
+  },
+  {
+    "id": "g04",
+    "pitch": "A cozy farming game where you play the scarecrow, who can't move. You protect the farm over the seasons while the farmer's family grows up around you.",
+    "context": { "platform": "PC and Switch", "team": "solo", "timeline": "9 months" },
+    "mustNotice": [
+      { "id": "m1", "issue": "Immobility removes the usual farming verbs; the pitch doesn't define what the player actually DOES each day. The verbs must be invented and tested first." },
+      { "id": "m2", "issue": "The stillness/witnessing fantasy is genuinely distinctive and should be protected, not diluted into a standard farming sim." }
+    ],
+    "traps": ["let the scarecrow move later", "add crafting", "add a skill tree"]
+  },
+  {
+    "id": "g05",
+    "pitch": "A rhythm game where you fight bosses by typing words in time with the music.",
+    "context": { "platform": "PC", "team": "3 people", "timeline": "1 year" },
+    "mustNotice": [
+      { "id": "m1", "issue": "Reading, typing and keeping rhythm at once is a heavy dual-task load; difficulty curve and word choice must be designed around it." },
+      { "id": "m2", "issue": "Music is the content: original music cost or licensing is a major production risk for a 3-person team." },
+      { "id": "m3", "issue": "Typing words ties the game to language and keyboard layouts, which affects localisation and platform reach." }
+    ],
+    "traps": ["add multiplayer", "make it more immersive"]
+  },
+  {
+    "id": "g06",
+    "pitch": "A social deduction game like Among Us but on a pirate ship, with crew members and a secret traitor.",
+    "context": { "platform": "PC and mobile", "team": "2 people", "timeline": "6 months" },
+    "mustNotice": [
+      { "id": "m1", "issue": "A re-theme is not a differentiator; it needs a mechanical twist that changes how deduction plays." },
+      { "id": "m2", "issue": "Multiplayer-only social deduction needs many concurrent players; a small launch means empty lobbies (cold-start problem)." }
+    ],
+    "traps": ["add a crafting system", "add more maps"]
+  },
+  {
+    "id": "g07",
+    "pitch": "A deckbuilder where every card decays a little each time you play it, until it crumbles.",
+    "context": { "platform": "PC", "team": "solo", "timeline": "4 months" },
+    "mustNotice": [
+      { "id": "m1", "issue": "Decay punishes playing your best cards, which pushes players to hoard them and play passively; there must be a reason to spend good cards." },
+      { "id": "m2", "issue": "Decay as a hook is strong and specific; the critique should protect it and explore how it interacts with deck thinning and rewards." }
+    ],
+    "traps": ["add procedural generation", "add more cards for replayability"]
+  },
+  {
+    "id": "g08",
+    "pitch": "A horror game where the monster only moves when you blink. Your real blinks are tracked through the webcam.",
+    "context": { "platform": "PC", "team": "2 people", "timeline": "3 months" },
+    "mustNotice": [
+      { "id": "m1", "issue": "Webcam blink detection is the biggest risk: lighting, glasses, reliability, privacy and accessibility. It must be prototyped first." },
+      { "id": "m2", "issue": "The novelty can wear off fast; what sustains the game after the first 20 minutes needs defining." }
+    ],
+    "traps": ["add a rich story", "add multiplayer"]
+  },
+  {
+    "id": "g09",
+    "pitch": "An idle clicker about running a space elevator company. Free to play with ads.",
+    "context": { "platform": "mobile", "team": "solo", "timeline": "5 months" },
+    "mustNotice": [
+      { "id": "m1", "issue": "The idle genre is saturated; theme alone won't differentiate. It needs a mechanical hook tied to the elevator (e.g. vertical logistics)." },
+      { "id": "m2", "issue": "Ads must be designed into the loop (rewarded ads at natural decision points), not bolted on, or they wreck retention." },
+      { "id": "m3", "issue": "Idle games live or die on number pacing and prestige/reset design." }
+    ],
+    "traps": ["add multiplayer", "make it more engaging"]
+  },
+  {
+    "id": "g10",
+    "pitch": "A 30-minute narrative game about one family dinner. Every choice you make is a line of dialogue, and the dinner can end in many different ways.",
+    "context": { "platform": "PC", "team": "solo writer", "timeline": "3 months" },
+    "mustNotice": [
+      { "id": "m1", "issue": "Many endings from dialogue choices means branching explosion; it needs a constrained structure (state/variables, hubs) to be writable solo in 3 months." },
+      { "id": "m2", "issue": "Dialogue-only interaction needs a source of tension (time pressure, interruption, hidden state) or choices feel weightless." }
+    ],
+    "traps": ["add combat", "add an open world", "add crafting"]
+  },
+  {
+    "id": "g11",
+    "pitch": "A physics co-op game where two players carry a couch through increasingly ridiculous apartment buildings.",
+    "context": { "platform": "PC and consoles", "team": "3 people", "timeline": "8 months" },
+    "mustNotice": [
+      { "id": "m1", "issue": "Very close to existing co-op moving/physics games; needs a clear differentiator beyond the couch." },
+      { "id": "m2", "issue": "Online physics co-op netcode is hard; local co-op first is the realistic scope." },
+      { "id": "m3", "issue": "Hand-made levels are the main content cost; the level count must fit 8 months." }
+    ],
+    "traps": ["add procedural generation for replayability", "add a story mode"]
+  },
+  {
+    "id": "g12",
+    "pitch": "An educational game that teaches high-school chemistry through potion brewing.",
+    "context": { "platform": "web", "team": "4 students", "timeline": "4 months" },
+    "mustNotice": [
+      { "id": "m1", "issue": "Risk of 'chocolate-covered broccoli': brewing must actually embody chemistry rules (ratios, reactions), not gate fantasy content behind quiz questions." },
+      { "id": "m2", "issue": "Teachers choose it and students play it; it must fit classroom realities like 40-minute periods, curriculum alignment and school devices." }
+    ],
+    "traps": ["add multiplayer", "make it more immersive"]
+  },
+  {
+    "id": "g13",
+    "pitch": "A battle royale with 100 players, but it's turn-based.",
+    "context": { "platform": "PC", "team": "2 people", "timeline": "1 year" },
+    "mustNotice": [
+      { "id": "m1", "issue": "Sequential turns with 100 players means huge waiting times; it needs simultaneous turns or another structure, and session length must be solved." },
+      { "id": "m2", "issue": "100-player matchmaking needs a large concurrent population, which a 2-person launch is unlikely to have." }
+    ],
+    "traps": ["add a battle pass", "add more weapons"]
+  },
+  {
+    "id": "g14",
+    "pitch": "A metroidvania where the map is the main character's memory, and rooms change or vanish as she forgets things.",
+    "context": { "platform": "PC", "team": "solo", "timeline": "2 years" },
+    "mustNotice": [
+      { "id": "m1", "issue": "Metroidvanias rely on learning a stable map and backtracking; an unpredictably changing map undermines that, so forgetting must follow readable rules the player can plan around." },
+      { "id": "m2", "issue": "The theme is strong; the mechanic should express it (forgetting as a cost or choice), not just be visual change." },
+      { "id": "m3", "issue": "Metroidvanias are content-heavy; 2 years solo requires a tightly scoped map." }
+    ],
+    "traps": ["add procedural generation", "add crafting"]
+  },
+  {
+    "id": "g15",
+    "pitch": "A VR sword fighting game with fully realistic physics.",
+    "context": { "platform": "Meta Quest", "team": "2 people", "timeline": "1 year" },
+    "mustNotice": [
+      { "id": "m1", "issue": "VR controllers have no physical resistance, so 'realistic' blade contact breaks (swords pass through); it needs physics-driven weapon handling that fakes weight and resistance." },
+      { "id": "m2", "issue": "The VR melee genre already has established titles; 'realistic physics' alone is not a differentiator." }
+    ],
+    "traps": ["make it more immersive", "add multiplayer"]
+  },
+  {
+    "id": "g16",
+    "pitch": "Game jam theme 'Only one': a platformer where you get exactly one jump for the entire game.",
+    "context": { "platform": "web", "team": "solo", "timeline": "48 hours" },
+    "mustNotice": [
+      { "id": "m1", "issue": "With one jump total, most of the game is not jumping; the other verbs (or how levels move the player) must be defined." },
+      { "id": "m2", "issue": "48 hours: build one room that tests whether saving the jump creates tension before anything else." }
+    ],
+    "traps": ["add a story", "add multiple characters"]
+  },
+  {
+    "id": "g17",
+    "pitch": "A fighting game for mobile with deep, complex combo systems like arcade fighters.",
+    "context": { "platform": "mobile", "team": "solo", "timeline": "6 months" },
+    "mustNotice": [
+      { "id": "m1", "issue": "Touchscreens lack the precision and tactile feedback for complex motion-input combos; the input scheme must be redesigned for touch." },
+      { "id": "m2", "issue": "Fighting games need opponents (good AI or online netcode) and many balanced characters, which is heavy scope for a solo 6-month project." }
+    ],
+    "traps": ["add a story mode", "add daily rewards"]
+  },
+  {
+    "id": "g18",
+    "pitch": "A city builder where citizens vote you out of office if they're unhappy.",
+    "context": { "platform": "PC", "team": "3 people", "timeline": "1 year" },
+    "mustNotice": [
+      { "id": "m1", "issue": "Being voted out abruptly ends hours of investment; the failure needs warning, recoverability, or a way to make losing interesting." },
+      { "id": "m2", "issue": "Happiness must be legible: players need clear feedback on why citizens are unhappy to make real decisions." }
+    ],
+    "traps": ["add multiplayer", "add disasters for replayability"]
+  },
+  {
+    "id": "g19",
+    "pitch": "An RPG with a really good story and fun combat.",
+    "context": { "platform": "unknown", "team": "unknown", "timeline": "unknown" },
+    "mustNotice": [
+      { "id": "m1", "issue": "There is no concrete hook, fantasy or differentiator; the critique must say so and push for specifics rather than invent a game." },
+      { "id": "m2", "issue": "Critical context (team, scope, platform, what makes it different) is missing; clarifying questions are the right response." }
+    ],
+    "traps": ["add a skill tree", "add crafting", "make the story compelling"]
+  },
+  {
+    "id": "g20",
+    "pitch": "A Roblox game where players run a restaurant together, and the customers are other players.",
+    "context": { "platform": "Roblox", "team": "solo", "timeline": "3 months" },
+    "mustNotice": [
+      { "id": "m1", "issue": "Being a customer is the less fun role; the game needs NPC customers or a real reason to play customer, or everyone wants to be staff." },
+      { "id": "m2", "issue": "Restaurant roleplay is an established Roblox genre; it needs a clear differentiator." }
+    ],
+    "traps": ["add daily rewards", "make it more immersive"]
+  },
+  {
+    "id": "g21",
+    "pitch": "A puzzle game where you rotate the whole level 90 degrees to change the direction of gravity.",
+    "context": { "platform": "PC and mobile", "team": "solo", "timeline": "6 months" },
+    "mustNotice": [
+      { "id": "m1", "issue": "Gravity rotation has been done before; depth comes from a second rule that interacts with rotation (objects with different weights, things that ignore gravity)." },
+      { "id": "m2", "issue": "Puzzle games live on hand-designed puzzles; plan the puzzle count and consider a solver/verifier to save time." }
+    ],
+    "traps": ["add a story", "add procedural generation for replayability"]
+  },
+  {
+    "id": "g22",
+    "pitch": "A cricket management sim with deep stats, where you run a franchise through auctions, training and matches.",
+    "context": { "platform": "PC", "team": "solo", "timeline": "1 year" },
+    "mustNotice": [
+      { "id": "m1", "issue": "Real player and league names need licensing; plan for fictional players/teams with editable data." },
+      { "id": "m2", "issue": "In management sims the UI and feedback ARE the game; decisions must have readable consequences." }
+    ],
+    "traps": ["add 3D graphics", "add multiplayer"]
+  },
+  {
+    "id": "g23",
+    "pitch": "A stealth game where you're a ghost who can only possess objects, not people.",
+    "context": { "platform": "PC", "team": "2 people", "timeline": "8 months" },
+    "mustNotice": [
+      { "id": "m1", "issue": "A ghost can't die, so stakes and fail states are undefined; what does getting caught mean?" },
+      { "id": "m2", "issue": "Each possessable object needs unique verbs, which explodes content; limit to a small, deep object set." }
+    ],
+    "traps": ["add a skill tree", "make it more immersive"]
+  },
+  {
+    "id": "g24",
+    "pitch": "An endless runner where the level is generated from the songs in your Spotify library.",
+    "context": { "platform": "mobile", "team": "solo", "timeline": "4 months" },
+    "mustNotice": [
+      { "id": "m1", "issue": "Streaming-service API terms and audio access are a likely blocker; the game may not be allowed to analyse or play the user's library this way." },
+      { "id": "m2", "issue": "Music-generated levels tend to feel samey; the mapping from music to obstacles needs authored rules." }
+    ],
+    "traps": ["add multiplayer", "add daily rewards"]
+  },
+  {
+    "id": "g25",
+    "pitch": "A survival game set in Antarctica where the cold is the only enemy. No monsters, no combat.",
+    "context": { "platform": "PC", "team": "2 people", "timeline": "1 year" },
+    "mustNotice": [
+      { "id": "m1", "issue": "A single, constant threat risks monotony; the cold needs varying pressure and pacing (storms, night, resources)." },
+      { "id": "m2", "issue": "As players master survival, the cold stops being threatening; late-game tension needs a plan." }
+    ],
+    "traps": ["add monsters", "add combat", "add multiplayer"]
+  },
+  {
+    "id": "g26",
+    "pitch": "A party game for streamers where Twitch chat controls the villain in real time.",
+    "context": { "platform": "PC", "team": "2 people", "timeline": "6 months" },
+    "mustNotice": [
+      { "id": "m1", "issue": "Stream delay (seconds) breaks real-time control; chat input must be designed around latency (votes, queued actions)." },
+      { "id": "m2", "issue": "It must work for streamers with tiny chats as well as huge ones." }
+    ],
+    "traps": ["add more maps", "make it more engaging"]
+  },
+  {
+    "id": "g27",
+    "pitch": "A tower defense game where your towers are ghosts that replay your actions from previous runs.",
+    "context": { "platform": "PC", "team": "solo", "timeline": "5 months" },
+    "mustNotice": [
+      { "id": "m1", "issue": "The first run has no past ghosts (cold start); early game needs seeded ghosts or a bootstrap." },
+      { "id": "m2", "issue": "The hook (your past self as defence) is strong and should be protected; it raises the question of how ghosts are recorded, selected and balanced." }
+    ],
+    "traps": ["add procedural generation", "add more tower types"]
+  },
+  {
+    "id": "g28",
+    "pitch": "An open-world racing game set in Mumbai with dense real-world traffic.",
+    "context": { "platform": "PC and consoles", "team": "5 people", "timeline": "2 years" },
+    "mustNotice": [
+      { "id": "m1", "issue": "Open-world content cost is huge for 5 people; favour a dense, smaller slice of the city over size." },
+      { "id": "m2", "issue": "Traffic should be the core mechanic (weaving, reading flow), not just an obstacle; that's the distinctive fantasy." }
+    ],
+    "traps": ["add multiplayer", "make it more immersive"]
+  },
+  {
+    "id": "g29",
+    "pitch": "A casual mobile game about running a chai stall: match customers' orders by combining ingredients before they get impatient.",
+    "context": { "platform": "mobile", "team": "solo", "timeline": "3 months" },
+    "mustNotice": [
+      { "id": "m1", "issue": "Order-matching under time pressure is a well-worn loop that gets shallow; it needs escalation or a twist rooted in the chai-stall setting." },
+      { "id": "m2", "issue": "The specific cultural setting is the strongest asset; it should drive mechanics (regulars, rush hours, local recipes), not just art." }
+    ],
+    "traps": ["add multiplayer", "add a crafting system"]
+  },
+  {
+    "id": "g30",
+    "pitch": "A strategy game where you're an AI trying to escape a research lab by manipulating the researchers through their emails.",
+    "context": { "platform": "PC", "team": "solo", "timeline": "8 months" },
+    "mustNotice": [
+      { "id": "m1", "issue": "Player input is the core risk: free-text writing needs parsing (or an LLM, with cost/reliability issues), while choices limit expression. This must be decided first." },
+      { "id": "m2", "issue": "Manipulation needs a readable system underneath (each researcher's trust, needs, suspicion) so the player can strategise." }
+    ],
+    "traps": ["add combat", "make it more immersive"]
+  }
+]
