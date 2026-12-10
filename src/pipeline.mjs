@@ -7,6 +7,7 @@
 //   full      the whole pipeline
 import { chatJson } from './llm.mjs';
 import { calculateBalance } from './balance.mjs';
+import { analyzeStrategy } from './strategy.mjs';
 import { playtestMethods } from './playtest-methods.mjs';
 import { worksheetIssues } from './worksheet-checks.mjs';
 import { candidateSchema, isDesign, isCritique, isReview } from './contracts.mjs';
@@ -45,6 +46,7 @@ export async function runRoast(client, { pitch, context = {}, intensity = 'hones
   if (!design.decision_anchor && design.clarification_questions.length) throw new NeedsInputError(design.clarification_questions);
   const requirements = requiredConditions(pitch,context,design.commitments);
   const worksheet = context.balance ? calculateBalance(context.balance) : undefined;
+  const strategy = context.strategy ? analyzeStrategy(context.strategy) : undefined;
   const lintCtx = { pitchText, keyTerms: design.key_terms ?? [] };
 
   const draft = resolveAnchors(await chatJson(client, {
@@ -65,9 +67,9 @@ export async function runRoast(client, { pitch, context = {}, intensity = 'hones
     ...worksheetIssues([candidate.verdict, candidate.protect, ...candidate.points.flatMap(p =>
       [p.title,p.problem,p.tradeoff,p.fix,p.cheap_test,p.evidence.lesson])], worksheet),
   ];
-  const audit = candidate => auditAnswer(client, { brief: pitch, context, worksheet, requirements, candidate, task: 'critique' });
+  const audit = candidate => auditAnswer(client, { brief: pitch, context, worksheet, strategy, requirements, candidate, task: 'critique' });
   const accepted = (output, path) => ({ mode, design, draft, draftLint, reviews,
-    ...(worksheet ? { worksheet } : {}), output, lint: currentLint,
+    ...(worksheet ? { worksheet } : {}), ...(strategy ? { strategy } : {}), output, lint: currentLint,
     quality: { version: qualityVersion, evidenceVersion, auditModel: client.auditModel ?? client.model, requirements, checks, path } });
   let issues = inspect(current, currentLint);
   if (!issues.length && currentLint.soft === 0 && current.points.length >= 1 && current.points.length <= 3) {

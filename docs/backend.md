@@ -83,6 +83,7 @@ All `/v1` routes need a bearer key or a browser session. The service stores only
 | `POST /v1/projects` | Same brief fields as `/v1/reviews`. Creates the project and its first review job in one transaction. Idempotent. |
 | `GET /v1/projects/{id}` | Every revision with its brief, review, feedback, playtests and questions. |
 | `POST /v1/balance` | Calculate a current and optional candidate loot or currency progression scenario synchronously. Accepts the same worksheet as `context.balance`. |
+| `POST /v1/strategy` | Calculate the best opening for expected currency and for reaching an unlock. Returns each route's value, next moves after success and failure, and an optional projection from observed opening counts. |
 | `POST /v1/balance/playtest` | Provide `balance` and `cohort` to compare observed first drops with the configured rule. Runs locally and synchronously without a review job. |
 | `POST /v1/balance/question` | Accepts a `question` and optional `balance` worksheet. Answers supported probability and tuning questions locally. A request for a relative change without a worksheet returns `needsInput`. |
 | `GET /v1/reviews/{id}/brief` | Download the accepted review as a plain-text decision brief with its worksheet, observations and designer feedback. Reads have no model cost. |
@@ -145,6 +146,8 @@ In this example four of ten players received the item. Three finished the window
 Supported standalone questions include “What are the odds of at least one drop in 20 runs at 5% per run?” With a worksheet, ask “What if we guarantee the drop by attempt 20?” or “What if players earn 21 coins per run?” Complex questions sent to a review's discussion use the regular audited answer path. The standalone calculator returns 400 for unsupported wording.
 
 In a review discussion, “Show me the recommended test”, “Show my playtest notes” and “Show me the balance numbers” retrieve the saved record. These requests and supported calculations complete at admission with status 200, review provenance and zero provider calls. They count toward daily submissions. Open-ended questions return a queued job.
+
+Post the [mining example](../examples/mining-routes.json) directly to `/v1/strategy`, or attach it as `context.strategy` when submitting a review. Start at zero currency with 1–30 turns, an unlock costing 1–500, and two to four repeatable actions. Each action supplies its duration in turns, success percentage, and nonnegative integer currency rewards on success and failure. Optional `openingCounts` follow action order. The projection assumes optimal subsequent play. To retrieve the saved calculation, ask “Show me the player strategy” or export the decision brief.
 
 The API includes a locally authored `nextAction` playtest guide on a review withheld for quality or interrupted by a provider, contract or deadline failure. The failed job retains its error and a null result. The guide can help the designer collect observations while a review is unavailable.
 

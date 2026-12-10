@@ -1,4 +1,5 @@
 import { describeBalance } from './balance-summary.mjs';
+import { strategyBrief } from './strategy.mjs';
 
 export function decisionBrief({ input, result, notes, feedback }) {
   const { output } = result;
@@ -14,6 +15,7 @@ export function decisionBrief({ input, result, notes, feedback }) {
     for (const note of notes.filter(n => n.point === i)) lines.push('Recorded observation: ' + note.note);
   }
   if (result.worksheet) lines.push('', 'Calculated balance', describeBalance(result.worksheet));
+  if (result.strategy) lines.push('', 'Player strategy', strategyBrief(result.strategy));
   if (feedback) lines.push('', 'Designer decision: ' + feedback.decision, feedback.note);
   return lines.join('\n').trimEnd() + '\n';
 }

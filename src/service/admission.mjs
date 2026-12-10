@@ -64,6 +64,7 @@ export function createAdmission({ db, transaction, now, dailyLimit, pendingLimit
           .map(p => ({ risk: result.output.points[p.point]?.title, observed: p.note }));
         Object.assign(payload, { pitch: previousInput.pitch, constraints: previousInput.context, critique: result.output,
           ...(result.worksheet ? { worksheet: result.worksheet } : {}),
+          ...(result.strategy ? { strategy: result.strategy } : {}),
           requirements: result.quality?.requirements ?? [], playtests: [...(feedback ? [feedback] : []), ...playtests],
           recentDiscussion: recent.reverse() });
       } else if (feedback) {

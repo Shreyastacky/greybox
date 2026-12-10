@@ -6,6 +6,12 @@
 
 Use Node.js 22.13 or later. There are no packages to install.
 
+### Which route would a player take?
+
+Run `npm run demo:strategy` for a two-turn mining session. A player maximizing average currency should take the Deep vault twice for an expected 12.6 currency. A player chasing the 10-currency unlock should open at the Crystal vein, then take the guaranteed Quarry payout after a success or gamble on the vault after a miss. That policy unlocks the reward 80.5% of the time under the supplied rules.
+
+Edit the [route rewards, odds and illustrative playtest counts](examples/mining-routes.json) to try your own design. The solver runs locally without a model call. Each action has a fixed duration and independent outcomes, and players can choose again after seeing each result.
+
 ### Present the balance demo
 
 Run `npm run demo:balance`. It compares a 5% relic drop with the same drop guaranteed by run 20. At three minutes per run, the median stays at 14 runs in both versions. The 90th percentile falls from 45 runs to 20. That gives a designer a specific playtest question. Does shortening the longest waits improve the experience while preserving the typical player's progression?

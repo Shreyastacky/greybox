@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { once } from 'node:events';
 import { request } from 'node:http';
 import { fileURLToPath } from 'node:url';
+import { readFileSync } from 'node:fs';
 import { openDatabase } from '../src/service/database.mjs';
 import { createService } from '../src/service/api.mjs';
 import { processNext } from '../src/service/worker.mjs';
@@ -144,6 +145,26 @@ test('a follow-up receives the eight most recent observations while the project 
   assert.deepEqual(revision.playtests.map(p => p.note), notes);
   assert.deepEqual(revision.review, db.get('studio', job.id));
   assert.deepEqual(revision.questions, [{ ...db.get('studio', question.id), question: pending.input.question }]);
+});
+
+test('strategy preview survives review, export and zero-call recall', async t => {
+  const { base, db } = await start(t);
+  const api = client(base, { authorization: 'Bearer ' + db.issue('studio') });
+  const strategy = JSON.parse(readFileSync(new URL('../examples/mining-routes.json', import.meta.url)));
+  const preview = await api('/v1/strategy', { body: strategy });
+  assert.equal(preview.status, 200);
+  assert.deepEqual(preview.body.unlock.actions, ['Crystal vein']);
+  const created = await api('/v1/projects', { nonce: 'strategy', body: { ...brief, context: { ...brief.context, strategy } } });
+  assert.equal(created.status, 202);
+  await processNext(db, mock);
+  const id = created.body.job.id;
+  assert.deepEqual(db.get('studio', id).result.strategy.openings, preview.body.openings);
+  const exported = await api('/v1/reviews/' + id + '/brief');
+  assert.ok(exported.body.includes(preview.body.summary));
+  const reply = await api('/v1/reviews/' + id + '/questions', { nonce: 'recall', body: { question: 'Show me the player strategy' } });
+  assert.equal(reply.status, 200);
+  assert.equal(reply.body.result.answer, preview.body.summary);
+  assert.equal(reply.body.usage.providerAttempts, 0);
 });
 
 test('balance worksheets survive a review and explicit recall is immediate, metered at zero and isolated', async t => {

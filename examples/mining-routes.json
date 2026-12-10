@@ -1,0 +1,10 @@
+{
+  "turns": 2,
+  "target": 10,
+  "actions": [
+    { "name": "Quarry", "duration": 1, "successPercent": 100, "win": 4, "miss": 0 },
+    { "name": "Crystal vein", "duration": 1, "successPercent": 70, "win": 6, "miss": 2 },
+    { "name": "Deep vault", "duration": 1, "successPercent": 35, "win": 18, "miss": 0 }
+  ],
+  "openingCounts": [3, 5, 2]
+}

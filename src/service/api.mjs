@@ -2,6 +2,7 @@
 // web app (session cookies), backed by the SQLite job store.
 import { createServer } from 'node:http';
 import { calculateBalance } from '../balance.mjs';
+import { analyzeStrategy, strategyBrief } from '../strategy.mjs';
 import { decisionBrief } from '../decision-brief.mjs';
 import { answerBalanceQuestion } from '../balance-question.mjs';
 import { measureCohort, cohortSummary } from '../playtest-cohort.mjs';
@@ -35,6 +36,10 @@ export function createService(db, profile = null, options = {}) {
     })
     .add('GET', '/v1/usage', ({ who }) => [200, db.usage(who.tenant)])
     .add('POST', '/v1/balance', async ({ req }) => [200, calculateBalance(await readBody(req))])
+    .add('POST', '/v1/strategy', async ({ req }) => {
+      const result = analyzeStrategy(await readBody(req));
+      return [200, { ...result, summary: strategyBrief(result) }];
+    })
     .add('POST', '/v1/balance/playtest', async ({ req }) => {
       const body = await readBody(req);
       const worksheet = calculateBalance(body.balance);
