@@ -6,6 +6,22 @@ const cappedUndo = /\b(?:limit|cap|restrict) (?:the )?undo (?:stack|history|dept
 const visualOnly = /\b(?:pivot|switch|revert|convert|resort) to (?:a |an )?(?:purely visual|visual[ -]only|sighted[ -]only)\b/i;
 const soloDeveloper = /(?:^solo\s*[,;:]|\bas a solo (?:developer|dev|designer)\b|\byou(?:'re| are) (?:working )?(?:a )?solo (?:developer|dev|designer)\b)/i;
 const multipleDevelopers = /\b(?:[2-9]|[1-9]\d+|two|three|four|five|six|seven|eight|nine|ten)\s*[- ]?\s*(?:students?|dev(?:eloper)?s?|designers?|people|persons?|artists?|programmers?|members?|person team)\b/i;
+const countWords = ['zero','one','two','three','four','five','six','seven','eight'];
+const countToken = '(?:[1-8]|one|two|three|four|five|six|seven|eight)';
+const asCount = token => /^[1-8]$/.test(token) ? Number(token) : countWords.indexOf(token);
+const fixedParty = new RegExp('\\b(?:exactly|designed for|played by) (' + countToken + ') (?:human )?players?\\b(?! (?:or|and up|minimum|at least))','gi');
+const dividedParty = new RegExp('\\b(?:one (?:player|person)|the (?:player|person) (?:who|holding))\\b[^.!?\\n]{0,160}\\b(?:while|and|but) the other (' + countToken + ') (?:(?:players?|participants?|people)\\b|(?:must|can|see|hold|choose|remember|read|wait|steer)\\b)','gi');
+const smallTrial = new RegExp('\\b(?:playtests?|tests?|sessions?|rounds?|trials?)\\b[^.!?;\\n]{0,70}?\\bwith (?:only )?(' + countToken + ') (?:students?|testers?|participants?|players?)\\b','gi');
+
+// Only infer a roster from explicit fixed counts or an exhaustive division
+// of participants. Team size and the number of people recruited are separate.
+export function sessionSize(pitch, context = {}) {
+  const text = [pitch,...(context.requirements ?? [])].join('\n');
+  const counts = new Set();
+  for (const m of text.matchAll(fixedParty)) counts.add(asCount(m[1].toLowerCase()));
+  for (const m of text.matchAll(dividedParty)) counts.add(1 + asCount(m[1].toLowerCase()));
+  return counts.size === 1 ? [...counts][0] : null;
+}
 const displayNames = new Intl.DisplayNames(['en'], {type:'language',fallback:'none'});
 const languageNames = new Set();
 for (const first of 'abcdefghijklmnopqrstuvwxyz') {
@@ -32,7 +48,9 @@ export function requiredConditions(pitch, context, extracted) {
   const clauses = pitch.match(/[^.!?\n]+[.!?]?/gu) ?? [];
   const signalled = clauses.filter(s => /\bmust\b|\brequired to\b|\bhas to work\b/i.test(s) || nonvisual.test(s) || unlimitedUndo.test(s));
   const quoted = [...new Set([...signalled.map(s=>s.trim()), ...extracted])].slice(0,8);
-  return [...new Set([...(context.requirements ?? []), ...quoted])];
+  const party = sessionSize(pitch,context);
+  const roster = party ? [`The full group interaction uses ${party} players per session. A smaller component check can test individual inputs but cannot validate the full group.`] : [];
+  return [...new Set([...(context.requirements ?? []), ...quoted, ...roster])];
 }
 
 export function recommendationIssues(sentence, pitch, context = {}, { experiment = true } = {}) {
@@ -53,6 +71,17 @@ export function recommendationIssues(sentence, pitch, context = {}, { experiment
   }
   if (multipleDevelopers.test(context.team ?? '') && soloDeveloper.test(sentence)) {
     issues.push('the recommendation incorrectly describes the stated development team as solo.');
+  }
+  if (experiment) {
+    const party = sessionSize(pitch,context);
+    for (const clause of sentence.split(/[.!?;\n]/)) {
+      if (!party || !/\b(?:hand[ -]?off|pass(?:ing)?|recall|coordinat\w*|communicat\w*|group interaction|shared|co-?op\w*)\b/i.test(sentence)) continue;
+      if (/\b(?:component|control arm|control group|control condition|individual|observers?|moderators?|facilitators?|additional|at least|plus|and (?:one|two|three|another|a third))\b/i.test(clause)) continue;
+      if ([...clause.matchAll(smallTrial)].some(m => asCount(m[1].toLowerCase()) < party)) {
+        issues.push(`use ${party} players for the full group test. A smaller session cannot reproduce the stated roles; separate any individual component check.`);
+        break;
+      }
+    }
   }
   const language = droppedLanguage(sentence,pitch,context.requirements ?? []);
   if (language) issues.push('retain required language support for ' + language + ' in the test and its fallback.');

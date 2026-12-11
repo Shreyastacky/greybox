@@ -2,6 +2,17 @@ import { describeBalance } from './balance-summary.mjs';
 import { strategyBrief } from './strategy.mjs';
 import { timingBrief } from './timing.mjs';
 
+export function describePlayerDecisions(decisions) {
+  return decisions.map(d => [
+    'Rule from the brief: ' + d.anchor, 'Intended play: ' + d.intended,
+    'Possible shortcut: ' + d.shortcut, 'From the review: ' + d.reviewExcerpt,
+    ...(d.opportunities?.total ? [
+      `Recorded opportunities (${d.opportunities.total}): ${d.opportunities.intended} intended, ${d.opportunities.shortcut} shortcut, ${d.opportunities.other} other, ${d.opportunities.unobserved} unobserved.`,
+    ] : []),
+    ...(d.assessment ? [d.assessment.finding] : []),
+  ].join('\n')).join('\n\n');
+}
+
 export function decisionBrief({ input, result, notes, feedback, comparisons = [] }) {
   const { output } = result;
   const lines = [input.title, '', input.pitch, '', 'Review decision', output.verdict];
@@ -18,6 +29,9 @@ export function decisionBrief({ input, result, notes, feedback, comparisons = []
   if (result.worksheet) lines.push('', 'Calculated balance', describeBalance(result.worksheet));
   if (result.strategy) lines.push('', 'Player strategy', strategyBrief(result.strategy));
   if (result.timing) lines.push('', 'Recorded input timing', timingBrief(result.timing));
+  if (result.decisions?.length) {
+    lines.push('', 'Player behaviors to distinguish in the prototype', '', describePlayerDecisions(result.decisions));
+  }
   if (comparisons.length) {
     lines.push('', 'Alternatives explored for this revision');
     for (const { question, answer } of comparisons) lines.push('', question, answer);

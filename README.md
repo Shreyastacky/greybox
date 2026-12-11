@@ -51,6 +51,8 @@ The same service is an authenticated multi-tenant API for integrations: studio k
 
 ## How it removes slop
 
+The player-choice preview lets a studio record whether a tester used the intended mechanic, took a shortcut, chose a different action or went unobserved. Counts stay attached to the reviewed build. “Show me the player decisions” retrieves the hypotheses and current counts without a model call. The open-ended review engine is under supervised evaluation. [Playtest API](docs/backend.md#record-playtest-outcomes) · [Measured review quality](docs/quality-pilot.md#december-11-player-choice-preview)
+
 ```
 pitch → extract → draft → check quotes, sources, constraints and lint → audit a clean draft or edit → deliver or revise
 ```

@@ -75,3 +75,18 @@ The separate GPT-5.6 judge scored the airship and museum reviews at 81, screen-r
 A broader spot check sampled the fifth, fifteenth and twenty-fifth briefs from the 30-case suite. It delivered the Antarctic survival review and withheld the rhythm and VR reviews over experiments that could not justify their conclusions. These measurements used an earlier revision of the guard. [Recorded pilot answers, usage and independent grades](../examples/review-pilot.json) · [Three calculated workbench cases](launch.md)
 
 Two subsequent six-case delivery trials encountered repeated provider timeouts, HTTP 503s and rate limits. Using Gemini 3.5 Flash throughout delivered one review, with three deadline failures and two provider failures. Using Flash-Lite with Flash configured for the last repair delivered two, with three request-budget failures and one deadline failure. Both used the earlier retry policy. Neither configuration qualified for launch. The current backend limits repeated upstream failures per stage, coordinates configured request spacing across workers, and lets a studio retrieve calculated worksheets during an outage.
+
+## December 11 player-choice preview
+
+The preview links a proposed player shortcut to the actual review passage that addresses it. A team can log opportunities from its own prototype and bring the observed counts to its next revision. Integration tests exercise creating a review, recording a choice, correcting it, replaying a write, exporting the result, asking a follow-up and revising the project.
+
+The shared-phone kitchen illustrates why we still need independent review. An early targeted run scored 73/100 and covered both required risks, but asked two students to test a three-player interaction. The later six-brief run specified three players and one phone. Its experiment still counted whether people spoke. A single player could dictate the entire game and pass that test. The judge scored that answer 41/100.
+
+| Six-brief Flash-Lite run | Delivered | Mean on deliveries | Mean coverage on deliveries | Answered generator calls |
+| --- | ---: | ---: | ---: | ---: |
+| Earlier targeted-editing build, December 10 | 5/6 | 67.8 | 70% | 38 |
+| Player-choice preview, December 11 | 3/6 | 49.0 | 16.7% | 52 |
+
+The preview delivered the museum, kitchen and lost-and-found cases. It withheld the airship, screen-reader and climbing reviews after revision. Its three delivered scores were 43, 41 and 63. On the separate furniture-moving brief, adding a verified comparison and prompting for local or online scope moved the independent score from 51 to 53. An attempted stronger-model replay of the kitchen and screen-reader briefs received HTTP 429 before either produced a draft.
+
+Keep this engine in preview. Its next acceptance test is whether the proposed observation can distinguish success from a plausible false positive such as one player making everyone's decisions. A paid release still needs complete passing results on both suites and evidence of repeat use by real teams. [Case outcomes, runtime and judge summaries](../examples/player-choice-pilot.json)

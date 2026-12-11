@@ -90,6 +90,9 @@ export function createService(db, profile = null, options = {}) {
 
     .add('GET', '/v1/jobs/:id', ({ who, params }) => [200, db.get(who.tenant, params.id)])
     .add('GET', '/v1/reviews/:id/worksheets', ({ who, params }) => [200, db.reviewWorksheets(who.tenant, params.id)])
+    .add('GET', '/v1/reviews/:id/player-decisions', ({ who, params }) => [200, db.getChoices(who.tenant,params.id)])
+    .add('PUT', '/v1/reviews/:id/choice-trials/:trial', async ({ who, req, params }) =>
+      [200,db.recordChoice(who.tenant,params.id,params.trial,await readBody(req))])
     .add('GET', '/v1/reviews/:id/brief', ({ who, res, params }) => {
       const body = decisionBrief(db.decisionRecord(who.tenant, params.id));
       res.writeHead(200, { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'no-store',

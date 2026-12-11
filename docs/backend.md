@@ -144,6 +144,14 @@ Run `node src/cli/unit-cost.mjs REPORT.json --input-rate INPUT --output-rate OUT
 
 ### Record playtest outcomes
 
+An accepted review can contain up to two player behavior hypotheses. Read them in order with `GET /v1/reviews/{id}/player-decisions`. Each names the rule, the intended action, a possible shortcut and the supporting passage from the review.
+
+For each opportunity to choose in a playtest of that build, generate a UUID and send `PUT /v1/reviews/{id}/choice-trials/{uuid}` with a JSON body such as `{"decision":0,"outcome":"shortcut"}`. Use the zero-based index from the decision list. Use `other` for a different observed action and `unobserved` when the outcome was missed. Retry with the same UUID or correct an observation by replacing its outcome. A review accepts up to 1,000 opportunities.
+
+Read the same decision list again for counts and the possible shortcut share across those trials. For example, two shortcuts, one intended action and one missed observation give a range of 50–75%. The intended count could still tie the shortcut count. The range describes the recorded opportunities only. Five choices made by the same tester count as five opportunities.
+
+Export the decision brief, or ask “Show me the player decisions” for a zero-model-call summary. Keep observations from different builds on their own revisions. When a team revises the design, the writer receives separately labeled counts from up to four previous measured reviews.
+
 For a loot playtest, post a `cohort` alongside the reviewed point to `/v1/reviews/{id}/playtests`. Use distinct players who began with a fresh drop counter on the same scenario. Classify each player once. The attempt window comes from that revision's worksheet.
 
 ```json

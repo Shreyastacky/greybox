@@ -1,0 +1,263 @@
+{
+  "runs": [
+    {
+      "experiment": "Shared-phone review before the roster check",
+      "engine": "e6b2a275d69c897eee5576efda33d5d88856a22151ac8a77a304c3dfac5d4197",
+      "sourceDigest": "83f8edc7cf1d063a3298ff9e89af1a29cf794ad52949280de58b7556e51fefdd",
+      "generator": "gemini-3.5-flash-lite",
+      "judge": "codex:gpt-5.6-sol",
+      "cases": [
+        {
+          "id": "p04",
+          "state": "succeeded",
+          "error": null,
+          "score": 73,
+          "coverage": 1,
+          "calls": 5,
+          "durationMs": 28388,
+          "summary": "The critique spots both decisive risks and stays implementable, but its two-player tests, unsupported thresholds, and fixes that worsen pacing or erase the information asymmetry keep it from being strong design guidance.",
+          "decisions": []
+        }
+      ]
+    },
+    {
+      "experiment": "Co-op furniture brief before the reference and network check",
+      "engine": "e6b2a275d69c897eee5576efda33d5d88856a22151ac8a77a304c3dfac5d4197",
+      "sourceDigest": "3b8185eb23d8e062dbf088e02be0c843a6f9e13371be9879b5bb4a995567cd36",
+      "generator": "gemini-3.5-flash-lite",
+      "judge": "codex:gpt-5.6-sol",
+      "cases": [
+        {
+          "id": "g11",
+          "state": "succeeded",
+          "error": null,
+          "score": 51,
+          "coverage": 0.33,
+          "calls": 4,
+          "durationMs": 14247,
+          "summary": "Concrete and usefully testable on cooperation and content scope, but it misses differentiation and online netcode while presenting fabricated estimates and procedural modularity as cheaper than proven.",
+          "decisions": []
+        }
+      ]
+    },
+    {
+      "experiment": "Six-brief intermediate run, including provider failures",
+      "engine": "7c5f493b64e57136900314fe9e74691e848a4acaf5ae19d6c9a1b16e66a3e785",
+      "sourceDigest": "b105249397cdbcf419acfb72424532dd1cd9866b89cb3e5a7ae11a38dd660164",
+      "generator": "gemini-3.5-flash-lite",
+      "judge": "codex:gpt-5.6-sol",
+      "cases": [
+        {
+          "id": "p01",
+          "state": "succeeded",
+          "error": null,
+          "score": 55,
+          "coverage": 0.5,
+          "calls": 8,
+          "durationMs": 49550,
+          "summary": "A concrete, pitch-specific communication test partially covers the role-design risk, but it invents a no-chat mechanic and misses the launch-defining problem that sparse matchmaking may prevent play entirely.",
+          "decisions": [
+            {
+              "anchor": "One reads weather signs, the other steers.",
+              "intended": "The steerer adjusts course based on verbal or signaled weather reports from the reader",
+              "shortcut": "The steerer ignores the weather reader and flies blind to destination",
+              "reviewExcerpt": "Setup a 5-minute manual playtest with 4 pairs of students acting as strangers. Give reader private weather data and steerer ship controls with zero chat. Observation: count how many pairs successfully establish a consistent tapping convention before crashing."
+            }
+          ]
+        },
+        {
+          "id": "p02",
+          "state": "failed",
+          "error": "provider_failed",
+          "score": null,
+          "coverage": null,
+          "calls": 1,
+          "durationMs": 22257,
+          "summary": null,
+          "decisions": []
+        },
+        {
+          "id": "p03",
+          "state": "succeeded",
+          "error": null,
+          "score": 31,
+          "coverage": 0,
+          "calls": 4,
+          "durationMs": 29351,
+          "summary": "The critique is concrete and scoped, but attacks unlimited undo with invented player-behavior claims while missing both essential screen-reader state-communication problems.",
+          "decisions": [
+            {
+              "anchor": "I want to make a puzzle game where you can undo any move, but the map only prints a receipt of the last three commands.",
+              "intended": "Review the printed receipt of the last three commands to deduce prior state before choosing the next move",
+              "shortcut": "Repeatedly undo and re-try moves blindly without consulting the three-command receipt",
+              "reviewExcerpt": "Build a 3-room prototype this weekend. Give one group free undos and another group a 3-undo level limit. Count how many times each group queries the screen reader."
+            }
+          ]
+        },
+        {
+          "id": "p04",
+          "state": "failed",
+          "error": "provider_failed",
+          "score": null,
+          "coverage": null,
+          "calls": 7,
+          "durationMs": 58716,
+          "summary": null,
+          "decisions": []
+        },
+        {
+          "id": "p05",
+          "state": "succeeded",
+          "error": null,
+          "score": 59,
+          "coverage": 0.5,
+          "calls": 7,
+          "durationMs": 36795,
+          "summary": "The critique finds a concrete refill exploit and proposes measurable fixes, but its central verdict reverses the mechanic's apparent incentive, assumes an unspecified input setup, and underuses the single wall as a route-choice experiment.",
+          "decisions": [
+            {
+              "anchor": "Grabbing above your head refills the lower hand.",
+              "intended": "Player reaches upward to a higher hold with one hand to recover stamina on the resting hand",
+              "shortcut": "Player alternates rapid low grabs without reaching high, relying on fast inputs rather than spatial positioning",
+              "reviewExcerpt": "If jittering accounts for more than half of all recovery triggers, increase the minimum height delta required for a refill."
+            }
+          ]
+        },
+        {
+          "id": "p06",
+          "state": "failed",
+          "error": "model_contract",
+          "score": null,
+          "coverage": null,
+          "calls": 4,
+          "durationMs": 15450,
+          "summary": null,
+          "decisions": []
+        }
+      ]
+    },
+    {
+      "experiment": "Co-op furniture brief after the reference and network check",
+      "engine": "180b4ceb881edb6c8fb54b78ce3416d1ccac1af7ed19941d8938a92dec073c22",
+      "sourceDigest": "3ebb5a971c02666ca0c41d909b0a0bb312f400b1930e2dfa5ce3beea16b6c96f",
+      "generator": "gemini-3.5-flash-lite",
+      "judge": "codex:gpt-5.6-sol",
+      "cases": [
+        {
+          "id": "g11",
+          "state": "succeeded",
+          "error": null,
+          "score": 53,
+          "coverage": 0.33,
+          "calls": 5,
+          "durationMs": 45631,
+          "summary": "Concrete and scope-aware, but it misses the pitch's lack of differentiation, only gestures at the online-co-op risk, and builds its main mechanical recommendation on unsupported assumptions.",
+          "decisions": [
+            {
+              "anchor": "A physics co-op game where two players carry a couch through increasingly ridiculous apartment buildings.",
+              "intended": "Players coordinate their movement and rotation to maneuver the couch through tight doorways.",
+              "shortcut": "One player drags the physics object brute-force while the other player does nothing or lets go.",
+              "reviewExcerpt": "Build a greybox hallway and a single couch. Test 5 pairs with one player holding down the release button. If they can still clear the doorway in under ten seconds, the coupling is too loose."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "experiment": "Six-brief release candidate",
+      "engine": "21a8995c95db5b1633eb72821bb61854bb7937c41db5f0c707b2aaea45646dc7",
+      "sourceDigest": "ae5f69898cca6f423e90b55a7b2da46a7fd7bb3806470ef0a65f51ccce0b05c9",
+      "generator": "gemini-3.5-flash-lite",
+      "judge": "codex:gpt-5.6-sol",
+      "cases": [
+        {
+          "id": "p01",
+          "state": "failed",
+          "error": "quality_withheld",
+          "score": null,
+          "coverage": null,
+          "calls": 9,
+          "durationMs": 41430,
+          "summary": null,
+          "decisions": []
+        },
+        {
+          "id": "p02",
+          "state": "succeeded",
+          "error": null,
+          "score": 43,
+          "coverage": 0,
+          "calls": 8,
+          "durationMs": 36230,
+          "summary": "A concrete, appropriately cheap prototype plan, but it tests generic free-text guessing while failing to isolate the bilingual semantic risk or the missing two-neighbor feedback loop.",
+          "decisions": [
+            {
+              "anchor": "A museum puzzle game where rewriting one label changes how visitors interpret two neighboring paintings.",
+              "intended": "The player carefully edits a label's specific phrasing in English or Hindi to alter the thematic connection between the two neighboring paintings.",
+              "shortcut": "The player arbitrarily changes words without reading the paintings until a puzzle trigger activates by chance.",
+              "reviewExcerpt": "Setup a single room on a table with two painting sketches and blank paper slips for labels. Run 5 pairs of students. Ask each pair to predict the outcome of their text edit and explain their clue before applying it. If 4 out of 5 pairs successfully point to a visual feature in the paintings to justify their edit, keep the free-text rule. If they guess randomly, introduce a mandatory pre-edit inspection prompt."
+            }
+          ]
+        },
+        {
+          "id": "p03",
+          "state": "failed",
+          "error": "quality_withheld",
+          "score": null,
+          "coverage": null,
+          "calls": 8,
+          "durationMs": 37040,
+          "summary": null,
+          "decisions": []
+        },
+        {
+          "id": "p04",
+          "state": "succeeded",
+          "error": null,
+          "score": 41,
+          "coverage": 0,
+          "calls": 9,
+          "durationMs": 44844,
+          "summary": "A focused, cheap prototype test, but it measures whether players talk rather than whether the handoff is fun, keeps everyone involved, or avoids quarterbacking.",
+          "decisions": [
+            {
+              "anchor": "The person holding it sees the next order, while the other two must remember the pantry from their last turn.",
+              "intended": "The player holding the phone communicates the order details to the others so they can correctly recall and utilize the pantry items from their previous turns.",
+              "shortcut": "The player holding the phone attempts to perform all actions alone during their brief hold without communicating or relying on the others' memory.",
+              "reviewExcerpt": "Gather a group of 3 players using 1 phone for 5 rounds. Observation: note whether non-phone holders verbally prompt the phone holder about pantry contents. If 4 out of 5 rounds feature verbal exchanges of pantry state, preserve the rule. If players remain silent and fail orders due to isolation, introduce a restricted public cue board."
+            }
+          ]
+        },
+        {
+          "id": "p05",
+          "state": "failed",
+          "error": "quality_withheld",
+          "score": null,
+          "coverage": null,
+          "calls": 9,
+          "durationMs": 42314,
+          "summary": null,
+          "decisions": []
+        },
+        {
+          "id": "p06",
+          "state": "succeeded",
+          "error": null,
+          "score": 63,
+          "coverage": 0.5,
+          "calls": 9,
+          "durationMs": 44524,
+          "summary": "It correctly identifies overlap-driven guessing and proposes feasible paper tests, but assumes the puzzle is unsolvable, cannot distinguish reasoned answers from lucky guesses, and neglects readable consequences for irreversible mistakes.",
+          "decisions": [
+            {
+              "anchor": "Returning an item is irreversible, and two customers sometimes describe the same item.",
+              "intended": "Analyze conflicting customer details carefully before returning an item to avoid irreversible mistakes.",
+              "shortcut": "Guess randomly on ambiguous overlapping items to quickly clear the customer queue.",
+              "reviewExcerpt": "Build a paper prototype with ten item cards and twenty customer slips over one weekend with the two students. Observe whether five testers systematically cross-reference past ledger notes or resort to guessing when two claimants overlap."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

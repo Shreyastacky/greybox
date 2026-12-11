@@ -59,6 +59,13 @@ export const migrations = Object.freeze([
     ALTER TABLE model_calls ADD COLUMN provider TEXT;
     ALTER TABLE model_calls ADD COLUMN model TEXT;
   `,
+  `
+    CREATE TABLE choice_trials (
+      job TEXT NOT NULL REFERENCES jobs(id), trial TEXT NOT NULL, decision INTEGER NOT NULL,
+      outcome TEXT NOT NULL CHECK(outcome IN ('intended','shortcut','other','unobserved')),
+      PRIMARY KEY (job,trial)
+    ) WITHOUT ROWID;
+  `,
 ]);
 
 export function migrate(db) {

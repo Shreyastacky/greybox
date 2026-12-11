@@ -10,6 +10,8 @@ Greybox helps a small game team decide which mechanic to prototype or change at 
 | Would a guaranteed drop help the players who wait longest? | Median and 90th-percentile waits in attempts and minutes under the original and proposed rules. | Run `npm run demo:balance`. In the example, a guarantee on attempt 20 preserves the median and saves 75 minutes at the 90th percentile. |
 | Three testers left early. What can we conclude from this build? | A range for the cohort, separate counts for completed and incomplete sessions, and a rule contradiction when someone completes a guaranteed window empty-handed. | Run `npm run demo:review` for a mock design meeting, or send the counts to `POST /v1/balance/playtest`. A saved playtest travels with the team's decision brief. |
 
+For a behavioral playtest, ask what the proposed rule rewards, then watch for a shortcut a player could take instead. The review ties each saved hypothesis to the original rule and a specific finding. A team can record the intended action, the shortcut, another action or a missed observation at each opportunity. The next design discussion and exported brief include those counts. [Playtest API](backend.md#record-playtest-outcomes)
+
 ## Direct model comparison
 
 These are three fixed synthetic cases. The harness calls the authenticated Greybox HTTP API over loopback and sends the same scenario data, assumptions and requested fields to a plain Gemini 3.5 Flash-Lite API call. The direct model gets no calculator or other tool. This measures the complete workflows, including the network trip for Gemini. The answer key uses the supplied rules. Numerical tolerance is 0.0005, and each requested field must pass.

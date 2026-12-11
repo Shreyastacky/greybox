@@ -5,6 +5,7 @@ import { analyzeStrategy } from '../strategy.mjs';
 import { analyzeTiming } from '../timing.mjs';
 import { createProjectReader, presentJob } from './project-reader.mjs';
 import { createAdmission } from './admission.mjs';
+import { createChoiceTrials } from './choice-trials.mjs';
 import { DatabaseSync } from 'node:sqlite';
 import { createHash, randomBytes, randomUUID } from 'node:crypto';
 import { RequestError } from '../input.mjs';
@@ -33,6 +34,7 @@ export function openDatabase(file, { dailyLimit = 30, pendingLimit = 4, now = Da
   }
   db.prepare('DELETE FROM sessions WHERE expires<=?').run(now());
   db.prepare('DELETE FROM login_codes WHERE expires<=?').run(now());
+  const choiceTrials = createChoiceTrials(db);
 
   function find(tenant, id) {
     const row = db.prepare('SELECT * FROM jobs WHERE tenant=? AND id=?').get(tenant, id);
@@ -123,7 +125,7 @@ export function openDatabase(file, { dailyLimit = 30, pendingLimit = 4, now = Da
       });
     },
 
-    ...createAdmission({ db, transaction, now, dailyLimit, pendingLimit, review, find, findProject, touch, present, summary }),
+    ...createAdmission({ db, transaction, now, dailyLimit, pendingLimit, review, find, findProject, touch, present, summary, choiceTrials }),
 
     // ---- jobs ----
     get(tenant, id) { return present(find(tenant, id)); },
@@ -198,7 +200,8 @@ export function openDatabase(file, { dailyLimit = 30, pendingLimit = 4, now = Da
     decisionRecord(tenant, id) {
       return transaction(() => {
         const row = review(tenant, id);
-        return { input: JSON.parse(row.payload), result: JSON.parse(row.output),
+        const result = JSON.parse(row.output);
+        return { input: JSON.parse(row.payload), result:{ ...result,decisions:choiceTrials.decisions(id,result.decisions ?? []) },
           comparisons: db.prepare(`SELECT json_extract(payload,'$.question') AS question,
             json_extract(output,'$.answer') AS answer FROM jobs
             WHERE tenant=? AND parent=? AND kind='question' AND state='succeeded'
@@ -212,6 +215,17 @@ export function openDatabase(file, { dailyLimit = 30, pendingLimit = 4, now = Da
     },
 
     // ---- projects ----
+    getChoices(tenant, id) {
+      const hypotheses = JSON.parse(review(tenant,id).output).decisions ?? [];
+      return choiceTrials.decisions(id,hypotheses);
+    },
+    recordChoice(tenant, id, trial, observation) {
+      return transaction(() => {
+        const row = review(tenant,id);
+        if (choiceTrials.record(row,trial,observation)) touch(row.project);
+        return { trial,decision:observation.decision,outcome:observation.outcome };
+      });
+    },
     listProjects: reader.listProjects,
     getProject(tenant, projectId) {
       return transaction(() => reader.detail(findProject(tenant, projectId)), { readOnly: true });

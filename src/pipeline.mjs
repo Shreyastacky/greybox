@@ -12,7 +12,7 @@ import { analyzeTiming } from './timing.mjs';
 import { playtestMethods } from './playtest-methods.mjs';
 import { worksheetIssues } from './worksheet-checks.mjs';
 import { candidateSchema, designSchema, pointRepairSchema, isDesign, isCritique, isReview } from './contracts.mjs';
-import { inspectCandidate, attachSources, auditAnswer, relevantEvidence, evidenceVersion, qualityVersion, QualityError, NeedsInputError, indexBrief, resolveAnchors } from './quality.mjs';
+import { inspectCandidate, attachSources, auditMaterial, relevantEvidence, evidenceVersion, qualityVersion, QualityError, NeedsInputError, indexBrief, resolveAnchors } from './quality.mjs';
 import { lintCritique } from './lint.mjs';
 import { commitmentIssues, requiredConditions } from './commitments.mjs';
 import { loadPrompt, roastPrompt, formatPitch } from './prompts.mjs';
@@ -65,7 +65,7 @@ export async function runRoast(client, { pitch, context = {}, intensity = 'hones
     stage: 'draft',
     responseSchema: candidateSchema(cards),
     system: roastPrompt(intensity),
-    user: `${pitchText}${materials}\n\nDesign state (hypotheses require checking against the brief):\n${JSON.stringify(design)}`,
+    user: `${pitchText}${materials}\nRequirements for the design and test setup:\n${JSON.stringify(requirements)}\n\nDesign state (hypotheses require checking against the brief):\n${JSON.stringify(design)}`,
   }, isCritique), spans);
   const draftLint = lintCritique(draft, lintCtx);
   if (mode === 'draft') return { mode, design, output: draft, lint: draftLint };
@@ -79,8 +79,14 @@ export async function runRoast(client, { pitch, context = {}, intensity = 'hones
     ...worksheetIssues([candidate.verdict, candidate.protect, ...candidate.points.flatMap(p =>
       [p.title,p.problem,p.tradeoff,p.fix,p.cheap_test,p.evidence.lesson])], worksheet),
   ];
-  const audit = candidate => auditAnswer(client, { brief: pitch, context:auditContext, worksheet, strategy, timing, requirements, candidate, task: 'critique' });
-  const accepted = (output, path) => ({ mode, design, draft, draftLint, reviews,
+  let decisions = [];
+  async function audit(candidate) {
+    const checked = await auditMaterial(client, { brief:pitch, context:auditContext, worksheet, strategy, timing,
+      requirements, decisionTests:design.decision_tests, candidate, task:'critique' });
+    decisions = checked.decisions;
+    return checked.issues;
+  }
+  const accepted = (output, path) => ({ mode, design, draft, draftLint, reviews, decisions,
     ...(worksheet ? { worksheet } : {}), ...(strategy ? { strategy } : {}), ...(timing ? { timing } : {}), output, lint: currentLint,
     quality: { version: qualityVersion, evidenceVersion, auditModel: client.auditModel ?? client.model, requirements, checks, path } });
   let issues = inspect(current, currentLint);

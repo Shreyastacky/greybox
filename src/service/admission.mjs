@@ -5,7 +5,7 @@ import { recallAnswer } from '../recall.mjs';
 const digest = parts => createHash('sha256').update(JSON.stringify(parts)).digest('hex');
 
 // All methods run under the same SQLite write lock from nonce lookup through enqueue.
-export function createAdmission({ db, transaction, now, dailyLimit, pendingLimit, review, find, findProject, touch, present, summary }) {
+export function createAdmission({ db, transaction, now, dailyLimit, pendingLimit, review, find, findProject, touch, present, summary, choiceTrials }) {
   function validNonce(nonce) {
     if (typeof nonce !== 'string' || !/^[a-zA-Z0-9._:-]{1,100}$/.test(nonce)) throw new RequestError(400, 'Supply an Idempotency-Key of 1–100 ASCII letters, digits or ._:-');
   }
@@ -64,6 +64,7 @@ export function createAdmission({ db, transaction, now, dailyLimit, pendingLimit
           .map(p => ({ risk: result.output.points[p.point]?.title, observed: p.note }));
         const { timing: recordedInputs, ...constraints } = previousInput.context ?? {};
         Object.assign(payload, { pitch: previousInput.pitch, constraints, critique: result.output,
+          ...(result.decisions?.length ? { decisions:choiceTrials.decisions(parent,result.decisions) } : {}),
           ...(result.worksheet ? { worksheet: result.worksheet } : {}),
           ...(result.strategy ? { strategy: result.strategy } : {}),
           ...(result.timing ? { timing: result.timing } : {}),
@@ -74,7 +75,7 @@ export function createAdmission({ db, transaction, now, dailyLimit, pendingLimit
       }
     }
     if (kind === 'review' && projectId) {
-      const observed = observations(projectId);
+      const observed = [...observations(projectId),...choiceTrials.projectObservations(projectId)];
       if (observed.length) notes.push('Observations from earlier prototypes:\n' + JSON.stringify(observed));
     }
     if (notes.length) payload.context = { ...input.context, notes: notes.join('\n') };

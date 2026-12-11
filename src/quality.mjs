@@ -19,7 +19,7 @@ export function relevantEvidence(pitch, references = []) {
     return { card, score: (named ? 100 : 0) + [...source].filter(w => terms.has(w)).length };
   }).filter(hit => hit.score >= 2).sort((a,b) => b.score - a.score).slice(0,2).map(hit => hit.card);
 }
-export const qualityVersion = 'review-v7';
+export const qualityVersion = 'review-v8';
 export const evidenceVersion = createHash('sha256').update(JSON.stringify(catalog)).digest('hex').slice(0, 12);
 
 export class QualityError extends Error {
@@ -60,7 +60,9 @@ export function inspectCandidate(output, brief, lint) {
       // human behavior needs measurements before it can claim a frequency.
       const outcome = lesson.replace(/^(?:if|when|with|given)\b[^,]+,\s*/i, '');
       const quantifiedBehavior = /\b(?:\d+(?:\.\d+)?\s*(?:%|per ?cent)|(?:half|a quarter|a third))\s+of\s+(?:(?:the|all|their)\s+)?(?:players?|testers?|participants?|turns?|rounds?|sessions?|teams?|pairs?|groups?|choices?|decisions?)\b/i;
-      if (quantifiedBehavior.test(outcome) && /\b(?:will|would|might|may|expect\w*|predict\w*|likely)\b/i.test(outcome) &&
+      const countedSample = /\b\d+ of (?:the )?\d+\b/i.test(outcome) || /\b\d+[- ](?:player|person|tester|participant) (?:test|trial|sample|cohort)\b/i.test(lesson);
+      const countedForecast = countedSample && /\b\d+ (?:players|testers|participants|groups|teams) (?:will|would|are likely to)\b/i.test(outcome);
+      if ((quantifiedBehavior.test(outcome) || countedForecast) && /\b(?:will|would|might|may|expect\w*|predict\w*|likely)\b/i.test(outcome) &&
           !fields.some(field => field.includes(normalized(outcome)))) {
         issues.push(at + 'state the observable behavioral prediction without an unmeasured frequency. Put a proposed decision threshold in the playtest.');
       }
@@ -111,21 +113,55 @@ export function attachSources(output) {
   }) };
 }
 
-export async function auditAnswer(client, material) {
+export async function auditMaterial(client, material) {
   const requirements = [...new Set(material.requirements ?? [])];
   const indexed = requirements.map((text,id) => ({id,text}));
+  const probes = (material.decisionTests ?? []).map((probe,id) => ({id,...probe}));
   const responseSchema = { type:'object', additionalProperties:false, required:['issues','checks'], properties:{
     issues:{type:'array',items:{type:'string'}},
     checks:{type:'array',items:{type:'object',additionalProperties:false,required:['id','preserved','reason'],
       properties:{id:{type:'integer'},preserved:{type:'boolean'},reason:{type:'string'}}}}
   }};
+  let instructions = '\nCopy the exact numeric id from each requirements entry into checks.';
+  const passages = new Map();
+  if (probes.length) {
+    material.candidate.points.forEach((p,i) => {
+      passages.set('P' + (i + 1) + '.problem',p.problem);
+      passages.set('P' + (i + 1) + '.cheap_test',p.cheap_test);
+    });
+    responseSchema.required.push('coverage');
+    responseSchema.properties.coverage = { type:'array', items:{ type:'object', additionalProperties:false,
+      required:['id','status','passage','reason'], properties:{ id:{type:'integer'},
+        status:{type:'string',enum:['addressed','missing','inapplicable']}, passage:{type:'string',enum:['',...passages.keys()]}, reason:{type:'string'} } } };
+    instructions += '\nFor every decisionTests id return one coverage entry. For addressed, identify the finding and field that actually distinguishes the competing behaviors (P1.cheap_test means the first finding’s cheap_test). Explain how. Mentioning the same mechanic is insufficient. For missing, leave passage empty and explain the consequential choice the designer still needs to test. For inapplicable, leave passage empty and explain why the rules do not support the probe, it duplicates another probe, or it would not change a design decision. Treat probes as hypotheses.';
+  }
+  function coversProbes(entries) {
+    if (!probes.length) return true;
+    if (!Array.isArray(entries) || entries.length !== probes.length) return false;
+    return probes.every(({ id }) => entries.some(e => {
+      if (e?.id !== id || typeof e.reason !== 'string' || !e.reason.trim()) return false;
+      if (e.status === 'addressed') return passages.has(e.passage);
+      return ['missing','inapplicable'].includes(e.status) && e.passage === '';
+    }));
+  }
   const reply = await chatJson(client, { stage: 'audit', model: client.auditModel, temperature: 0, responseSchema,
-    system: loadPrompt('audit') + '\nCopy the exact numeric id from each requirements entry into checks.',
-    user: JSON.stringify({ ...material, requirements:indexed }) }, v =>
+    system: loadPrompt('audit') + instructions,
+    user: JSON.stringify({ ...material, ...(probes.length ? { decisionTests:probes } : {}), requirements:indexed }) }, v =>
     Array.isArray(v?.issues) && v.issues.length <= 5 &&
     v.issues.every(s => typeof s === 'string' && s.trim().length > 0 && s.length <= 1000) &&
-    Array.isArray(v.checks) && v.checks.length === requirements.length &&
+    coversProbes(v.coverage) && Array.isArray(v.checks) && v.checks.length === requirements.length &&
     requirements.every((_,i) => v.checks.some(c => c?.id === i && typeof c.preserved === 'boolean' &&
       typeof c.reason === 'string' && c.reason.trim().length > 0)));
-  return [...reply.issues, ...reply.checks.filter(c=>!c.preserved).map(c=>requirements[c.id] + ' — ' + c.reason)];
+  const missing = probes.length ? reply.coverage.filter(e => e.status === 'missing').map(e =>
+    'Missing player decision grounded in "' + probes[e.id].anchor + '": ' + e.reason) : [];
+  const issues = [...reply.issues, ...missing, ...reply.checks.filter(c=>!c.preserved).map(c=>requirements[c.id] + ' — ' + c.reason)];
+  const decisions = probes.length && !issues.length ? reply.coverage.filter(e => e.status === 'addressed').map(e => {
+    const { anchor,intended,shortcut } = probes[e.id];
+    return { anchor,intended,shortcut,reviewExcerpt:passages.get(e.passage) };
+  }) : [];
+  return { issues, decisions };
+}
+
+export async function auditAnswer(client, material) {
+  return (await auditMaterial(client,material)).issues;
 }

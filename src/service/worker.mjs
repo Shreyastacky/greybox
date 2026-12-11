@@ -41,7 +41,7 @@ export async function processNext(db, cfg, { leaseMs = 60000, deadlineMs = infer
       // The designer-facing reading of their brief: powers the Idea Card.
       const design = { fantasy: d.fantasy ?? null, verbs: d.verbs ?? [], core_loop: d.core_loop ?? [],
         session_shape: d.session_shape ?? null, unknowns: d.unknowns ?? [] };
-      output = { ...identity, output: result.output, design, ...(result.worksheet ? { worksheet: result.worksheet } : {}),
+      output = { ...identity, output: result.output, design, decisions:result.decisions, ...(result.worksheet ? { worksheet: result.worksheet } : {}),
         ...(result.strategy ? { strategy: result.strategy } : {}), ...(result.timing ? { timing: result.timing } : {}), quality: { version: result.quality.version,
         evidenceVersion: result.quality.evidenceVersion, auditModel:result.quality.auditModel,
         requirements:result.quality.requirements, passes: result.quality.checks.length, path: result.quality.path } };

@@ -1,5 +1,17 @@
 [
   {
+    "id": "moving-out-furniture",
+    "game": "Moving Out",
+    "fact": "Local co-op movers can carry or throw furniture, including a couch, through buildings. Doors and windows are part of the physics challenge.",
+    "url": "https://store.steampowered.com/app/996770/Moving_Out/"
+  },
+  {
+    "id": "keep-talking-private-roles",
+    "game": "Keep Talking and Nobody Explodes",
+    "fact": "One player sees the puzzle on the device. The other players consult a separate manual and must communicate what to do without seeing that screen.",
+    "url": "https://keeptalkinggame.com/presskit/sheet.php"
+  },
+  {
     "id": "ftl-power",
     "game": "FTL: Faster Than Light",
     "fact": "The player can shift ship power between engines and weapons during an encounter.",
