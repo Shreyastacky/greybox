@@ -1,0 +1,100 @@
+{
+  "suite": "pilot",
+  "engine": "eaed0eea50425bdca005e66b6025e1acad5c6be121ed576d7ba50a528d60786d",
+  "dataset": "f21a6dfe206a8e633e9cba4c80cad43439b511deddc29304257ae6d34a2ac4ae",
+  "source": "156b9475689ba68965fd7a56705d4ef5fa426c17876e47212cefbf60e7cbe05a",
+  "generator": "gemini-3.5-flash-lite",
+  "judge": "codex:gpt-5.6-sol",
+  "cases": [
+    {
+      "id": "p01",
+      "state": "succeeded",
+      "error": null,
+      "score": 57,
+      "coverage": 0.5,
+      "usage": {
+        "calls": 8,
+        "promptTokens": 13086,
+        "completionTokens": 3042,
+        "providerAttempts": 10,
+        "durationMs": 69327
+      },
+      "finding": "A concrete communication playtest addresses role interdependence, but the critique misses the launch-density matchmaking failure that could make the game literally unplayable."
+    },
+    {
+      "id": "p02",
+      "state": "succeeded",
+      "error": null,
+      "score": 58,
+      "coverage": 0.5,
+      "usage": {
+        "calls": 4,
+        "promptTokens": 6642,
+        "completionTokens": 1704,
+        "providerAttempts": 5,
+        "durationMs": 26308
+      },
+      "finding": "Strong, scoped advice on bilingual semantics and input constraints, but it rests on an unstated freeform-input assumption, makes unsupported predictions, and misses the need for observable two-neighbor feedback."
+    },
+    {
+      "id": "p03",
+      "state": "failed",
+      "error": "quality_withheld",
+      "score": null,
+      "coverage": null,
+      "usage": {
+        "calls": 8,
+        "promptTokens": 12637,
+        "completionTokens": 2520,
+        "providerAttempts": 8,
+        "durationMs": 36471
+      },
+      "finding": null
+    },
+    {
+      "id": "p04",
+      "state": "failed",
+      "error": "provider_failed",
+      "score": null,
+      "coverage": null,
+      "usage": {
+        "calls": 0,
+        "promptTokens": 0,
+        "completionTokens": 0,
+        "providerAttempts": 3,
+        "durationMs": 35166
+      },
+      "finding": null
+    },
+    {
+      "id": "p05",
+      "state": "failed",
+      "error": "provider_failed",
+      "score": null,
+      "coverage": null,
+      "usage": {
+        "calls": 1,
+        "promptTokens": 889,
+        "completionTokens": 245,
+        "providerAttempts": 5,
+        "durationMs": 22161
+      },
+      "finding": null
+    },
+    {
+      "id": "p06",
+      "state": "failed",
+      "error": "provider_failed",
+      "score": null,
+      "coverage": null,
+      "usage": {
+        "calls": 2,
+        "promptTokens": 2880,
+        "completionTokens": 734,
+        "providerAttempts": 6,
+        "durationMs": 30627
+      },
+      "finding": null
+    }
+  ]
+}

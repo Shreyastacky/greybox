@@ -1,0 +1,26 @@
+[
+  {
+    "id": "shared-clue",
+    "brief": "In our three-player game, the courier sees two delivery routes. Each scout privately sees which bridge is closed on one route. We want to find out whether both scouts influence the courier's choice.",
+    "claim": "Both scouts influence the route",
+    "risk": "One scout could direct every delivery while the second repeats the agreed route.",
+    "weak": "Play six rounds with three people. Count whether all three speak before each delivery. Keep the roles if everyone speaks in at least five rounds.",
+    "strong": "Repeat a fork with the same three players. Privately change only one scout's closure so the other route becomes correct. Record that scout's report and the courier's route before revealing the closure. Repeat with the other scout's clue changed. Keep both roles if the route follows changes in each scout's clue. Rework the ignored clue otherwise."
+  },
+  {
+    "id": "percussion-cue",
+    "brief": "Our rhythm game uses a distinct drum fill to warn of a lane change. We want to know whether a returning player reads the fill or just memorizes the sequence.",
+    "claim": "Returning players read the drum fill",
+    "risk": "The player could repeat a memorized turn and still switch lanes on the beat.",
+    "weak": "Let the same player repeat the chart four times. Count correct lane changes on the final run. Keep the fill if they hit every change on time.",
+    "strong": "After the player learns the chart, move the fill and its lane change together to another beat in an otherwise familiar phrase. Record whether the player starts switching on the new cue or the old beat before feedback. Retain the cue if their switch follows it, and revise the fill if they stick to the old beat."
+  },
+  {
+    "id": "checkpoint-recovery",
+    "brief": "After a checkpoint reload our puzzle must restore the switches the player activated before the save. We need to verify persistence on a single offline device.",
+    "claim": "The saved switch state survives a reload",
+    "risk": "A reload can reach the right room while resetting activated switches.",
+    "weak": "Activate a switch, save, quit, and relaunch. Time how long it takes the room to load. Keep the checkpoint if the room loads within three seconds.",
+    "strong": "Set a non-default pattern of switches and write down their states. Save, quit the process, and relaunch on the same device. Compare each restored state to the recorded pattern. Keep the checkpoint if they match. If one differs, inspect that switch's save and restore path."
+  }
+]

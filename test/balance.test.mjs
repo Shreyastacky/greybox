@@ -70,7 +70,7 @@ test('a clean draft still needs an audit, and a failed audit reaches the editor'
     }
     if (req.stage === 'audit' && challenge) {
       challenge = false;
-      return JSON.stringify({ checks: [], issues: ['Clarify the observable choice.'] });
+      return { ...JSON.parse(await mockChat(req)),issues:['Clarify the observable choice.'] };
     }
     if (req.stage === 'critic') assert.match(req.user, /Clarify the observable choice/);
     return mockChat(req);

@@ -1,5 +1,13 @@
 # Quality pilot findings
 
+## Experiment repair preview
+
+This branch tests whether Greybox can replace a misleading experiment while preserving the rest of a design review. Each finding gets a measurement and, where one exists, a concrete way the wrong behavior could produce the same observation. The editor can change just that test. The assembled answer still needs approval from the acceptance reader.
+
+Three pairs of synthetic cases held the design risk and recommendation constant while changing only the experiment. The original reader and the revised reader each made five of six expected accept-or-flag decisions. Both flagged all three weak experiments and accepted the rhythm and checkpoint controls. Both also rejected the co-op control, which varies one scout's clue at a time. The revised reader supplied a specific false positive for each weak experiment. These are calibration cases. They do not demonstrate an improvement in acceptance accuracy. Reproduce with `node src/cli/check-experiments.mjs --provider gemini`. [Fixed pairs](../golden/experiment-pairs.json)
+
+The six-brief service pilot used Gemini 3.5 Flash-Lite. Two answers reached customers. A separate GPT-5.6 Sol judge scored the airship brief at 57 and the museum brief at 58, each covering one of two required risks. The airship review tested communication but missed whether strangers would ever get matched. The museum review addressed bilingual semantics but missed how the player sees both neighboring interpretations change. The engine withheld the screen-reader review. The kitchen, climbing and lost-and-found requests failed during provider calls. Across the six requests the service recorded 23 answered calls and 37 attempts. The result does not qualify this engine for paid launch. [Case results](../examples/experiment-repair-pilot.json)
+
 The December 10 [pilot data](../examples/review-pilot.json) and [workbench comparison](../examples/workbench-comparison.json) are included with the project. Earlier report filenames in this history refer to the local evaluation archive under `reports/`.
 
 ## What failed in the original engine

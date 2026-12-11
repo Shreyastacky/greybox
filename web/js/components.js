@@ -113,7 +113,7 @@ const QUESTION_STAGES = [
   ['followup', 'Thinking it through', 'Working from your pitch, the review and your playtests.'],
   ['audit', 'Checking the answer', 'Making sure it respects your constraints.'],
 ];
-const INDEX = { extract: 0, draft: 1, critic: 2, repair: 2, repair_points: 2, audit: 3, followup: 0 };
+const INDEX = { extract: 0, draft: 1, critic: 2, repair: 2, repair_points: 2, repair_experiments: 2, audit: 3, followup: 0 };
 
 export function tracker(kind, startedAt) {
   const stages = kind === 'question' ? QUESTION_STAGES : REVIEW_STAGES;

@@ -1,0 +1,3 @@
+Repair only the disputed playtests. Return one replacement cheap_test string for each supplied finding ID. The original verdict, recommendation and evidence will stay in the review.
+
+Use the submitted rules, available people and supported modes. Pick a situation in which the intended play and the plausible shortcut would produce different observable actions. Say what the designer should vary, what to record before revealing the result, and how the observation changes the decision. For a technical claim, reproduce the condition and compare the actual state with the required state. Include a control only when it helps distinguish the explanations. An observed result belongs to the team only after the test has run.

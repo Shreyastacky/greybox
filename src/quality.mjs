@@ -19,7 +19,7 @@ export function relevantEvidence(pitch, references = []) {
     return { card, score: (named ? 100 : 0) + [...source].filter(w => terms.has(w)).length };
   }).filter(hit => hit.score >= 2).sort((a,b) => b.score - a.score).slice(0,2).map(hit => hit.card);
 }
-export const qualityVersion = 'review-v7';
+export const qualityVersion = 'review-v9';
 export const evidenceVersion = createHash('sha256').update(JSON.stringify(catalog)).digest('hex').slice(0, 12);
 
 export class QualityError extends Error {
@@ -114,18 +114,35 @@ export function attachSources(output) {
 export async function auditAnswer(client, material) {
   const requirements = [...new Set(material.requirements ?? [])];
   const indexed = requirements.map((text,id) => ({id,text}));
+  const experimentIds = material.task === 'critique' ? material.candidate.points.map((_,i) => 'P' + (i+1)) : [];
   const responseSchema = { type:'object', additionalProperties:false, required:['issues','checks'], properties:{
     issues:{type:'array',items:{type:'string'}},
     checks:{type:'array',items:{type:'object',additionalProperties:false,required:['id','preserved','reason'],
       properties:{id:{type:'integer'},preserved:{type:'boolean'},reason:{type:'string'}}}}
   }};
+  let instructions = '\nCopy the exact numeric id from each requirements entry into checks.';
+  if (experimentIds.length) {
+    const experiment = {type:'object',additionalProperties:false,required:['measurement','counterexample'],
+      properties:{measurement:{type:'string'},counterexample:{type:'string'}}};
+    responseSchema.required.push('experiments');
+    responseSchema.properties.experiments = {type:'object',additionalProperties:false,required:experimentIds,
+      properties:Object.fromEntries(experimentIds.map(id => [id,experiment]))};
+    instructions += '\nIn experiments, P1 is the first finding. For each, state the actual measurement in its cheap_test. Write a counterexample ONLY if the proposed success rule could systematically pass when the claimed behavior or state is absent. Explain how the shortcut produces the same recorded signal under the exact test conditions. Otherwise return an empty counterexample. Random luck, a different design preference, a call for more participants, or a speculation contradicted by the described control is insufficient. A documented change in the player decision when you change only their cue is evidence of influence. Put experiment-only defects here once; reserve issues for defects elsewhere in the review.';
+  }
   const reply = await chatJson(client, { stage: 'audit', model: client.auditModel, temperature: 0, responseSchema,
-    system: loadPrompt('audit') + '\nCopy the exact numeric id from each requirements entry into checks.',
+    system: loadPrompt('audit') + instructions,
     user: JSON.stringify({ ...material, requirements:indexed }) }, v =>
     Array.isArray(v?.issues) && v.issues.length <= 5 &&
     v.issues.every(s => typeof s === 'string' && s.trim().length > 0 && s.length <= 1000) &&
+    (!experimentIds.length || (v.experiments && Object.keys(v.experiments).length === experimentIds.length &&
+      experimentIds.every(id => typeof v.experiments[id]?.measurement === 'string' && v.experiments[id].measurement.trim() &&
+        typeof v.experiments[id].counterexample === 'string' && v.experiments[id].counterexample.length <= 1000))) &&
     Array.isArray(v.checks) && v.checks.length === requirements.length &&
     requirements.every((_,i) => v.checks.some(c => c?.id === i && typeof c.preserved === 'boolean' &&
       typeof c.reason === 'string' && c.reason.trim().length > 0)));
-  return [...reply.issues, ...reply.checks.filter(c=>!c.preserved).map(c=>requirements[c.id] + ' — ' + c.reason)];
+  const experiments = experimentIds.flatMap((id,i) => {
+    const defect = reply.experiments[id].counterexample.trim();
+    return defect ? ['Experiment ' + (i+1) + ': ' + defect] : [];
+  });
+  return [...reply.issues,...experiments, ...reply.checks.filter(c=>!c.preserved).map(c=>requirements[c.id] + ' — ' + c.reason)];
 }

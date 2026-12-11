@@ -144,6 +144,8 @@ Run `node src/cli/unit-cost.mjs REPORT.json --input-rate INPUT --output-rate OUT
 
 ### Record playtest outcomes
 
+In the experiment-repair preview, the acceptance reader records what each proposed playtest measures and whether a plausible shortcut could produce the same result. If the only defect is the experiment, the editor replaces its playtest field and the reader checks the complete review again. A repeated objection can reopen the broader finding. The worker's existing model-call and time limits apply to these edits.
+
 To interpret a behavioral playtest, submit a tally to `POST /v1/playtest/choices`. For example, `{"intended":3,"shortcut":5,"other":1,"unobserved":2}` describes eleven opportunities to choose. Label each opportunity once. Multiple turns by the same person count as multiple opportunities. Use `other` for a distinct observed action and `unobserved` for a missed outcome.
 
 The response gives the counts, lower and upper shortcut shares for those trials, and what ordering is still possible. In the example, five confirmed shortcuts give a lower bound of 5/11. Both missed opportunities could be shortcuts, so the upper bound is 7/11. Both could instead be intended actions, tying the two behaviors. This calculation runs locally without an inference provider. Use `npm run demo:choices` to reproduce it or pass your own tally with `npm run demo:choices -- counts.json`.

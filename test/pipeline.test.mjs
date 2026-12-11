@@ -61,7 +61,7 @@ test('a point-specific objection preserves the other finding and re-audits the a
     }
     if (request.stage === 'audit') {
       auditInputs.push(JSON.parse(request.user).candidate);
-      return { checks: [], issues: auditInputs.length === 1 ? ['Point 2: Distinguish reading from luck.'] : [] };
+      return { ...JSON.parse(await stagedReply(request)),issues:auditInputs.length === 1 ? ['Point 2: Distinguish reading from luck.'] : [] };
     }
     if (request.stage === 'repair_points') {
       const { findings } = JSON.parse(request.user);
@@ -87,4 +87,55 @@ test('a player-choice hypothesis must point back to the submitted design', async
   } };
   await assert.rejects(runRoast(client, { pitch:'Choose a reef to illuminate.' }), /invalid structured response/);
   assert.deepEqual(requests, ['extract','extract']);
+});
+
+test('repairing a misleading experiment preserves every other field and rechecks the assembled review', async () => {
+  const candidates = [];
+  const requests = [];
+  const replacement = 'Change the reef signal before the crossing. Record whether the pilot changes course before the rocks appear.';
+  const client = { chat:async request => {
+    requests.push(request.stage);
+    if (request.stage === 'draft') {
+      const draft = JSON.parse(await stagedReply(request));
+      draft.points.length = 1;
+      return draft;
+    }
+    if (request.stage === 'audit') {
+      candidates.push(JSON.parse(request.user).candidate);
+      const audit = JSON.parse(await stagedReply(request));
+      if (candidates.length === 1) {
+        // Some readers describe the same experiment in the general issues too.
+        audit.issues = ['Point 1: The proposed test lets the pilot memorize the crossing.'];
+        audit.experiments.P1.counterexample = 'A pilot can memorize this crossing.';
+      }
+      return audit;
+    }
+    if (request.stage === 'repair_experiments') {
+      assert.deepEqual(request.responseSchema.required,['P1']);
+      return { P1:replacement };
+    }
+    return stagedReply(request);
+  } };
+  const result = await runRoast(client,{ pitch:'The lighthouse keeper chooses one reef to illuminate.' });
+  assert.deepEqual(requests,['extract','draft','audit','repair_experiments','audit']);
+  const expected = structuredClone(candidates[0]);
+  expected.points[0].cheap_test = replacement;
+  assert.deepEqual(candidates[1],expected);
+  assert.deepEqual(result.output,expected);
+});
+
+test('an omitted experiment check cannot pass and a persistently misleading test is withheld', async () => {
+  const stages = [];
+  const client = { chat:async request => {
+    stages.push(request.stage);
+    const raw = await stagedReply(request);
+    if (request.stage !== 'audit') return raw;
+    const audit = JSON.parse(raw);
+    if (stages.filter(s => s === 'audit').length === 1) delete audit.experiments;
+    else audit.experiments.P1.counterexample = 'The same recorded signal can occur without reading the reef cue.';
+    return audit;
+  } };
+  await assert.rejects(runRoast(client,{ pitch:'A lighthouse keeper chooses which reef to illuminate.' }),/withheld.*same recorded signal/i);
+  assert.equal(stages.filter(s => s === 'repair_experiments').length,1);
+  assert.ok(stages.includes('repair'),'the last attempt can revisit a broader design problem');
 });

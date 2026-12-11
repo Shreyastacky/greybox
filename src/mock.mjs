@@ -38,11 +38,20 @@ export async function mockChat({ stage, user }) {
   const term = terms[0] ?? pitch;
 
   switch (stage) {
+    case 'repair_experiments': {
+      const { findings } = JSON.parse(user);
+      return JSON.stringify(Object.fromEntries(Object.entries(findings).map(([id,p]) => [id,p.cheap_test])));
+    }
     case 'repair_points': {
       const { findings } = JSON.parse(user);
       return JSON.stringify({ replacements:findings.map(({ finding }) => finding) });
     }
-    case 'audit': return JSON.stringify({ issues: [], checks: JSON.parse(user).requirements.map((_,id)=>({id,preserved:true,reason:'Mock check.'})) });
+    case 'audit': {
+      const material = JSON.parse(user);
+      const experiments = material.task === 'critique' ? Object.fromEntries(material.candidate.points.map((p,i) =>
+        ['P' + (i+1),{ measurement:p.cheap_test,counterexample:'' }])) : undefined;
+      return JSON.stringify({ issues:[],experiments,checks:material.requirements.map((_,id)=>({id,preserved:true,reason:'Mock check.'})) });
+    }
     case 'followup': {
       const data = JSON.parse(user);
       const point = data.critique.points[0];

@@ -90,7 +90,7 @@ test('a repeated semantic defect is withheld and a repair receives the specific 
   const inputs = [];
   const client = { repairModel:'final-editor', chat: async req => {
     inputs.push(req);
-    return req.stage === 'audit' ? '{"checks":[],"issues":["The fix removes the two-player premise."]}' : mockChat(req);
+    return req.stage === 'audit' ? { ...JSON.parse(await mockChat(req)),issues:['The fix removes the two-player premise.'] } : mockChat(req);
   } };
   await assert.rejects(runRoast(client,input), { name:'Error', message:/withheld.*two-player/ });
   assert.equal(inputs.filter(r => r.stage === 'audit').length,3);

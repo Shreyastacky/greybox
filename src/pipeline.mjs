@@ -19,12 +19,27 @@ import { loadPrompt, roastPrompt, formatPitch } from './prompts.mjs';
 
 export const MODES = ['baseline', 'draft', 'full'];
 
-function disputedPoints(issues, count) {
-  if (!issues.length) return [];
-  const indexes = issues.map(issue => Number(/^Point (\d+):/i.exec(issue)?.[1]) - 1);
-  if (indexes.some(i => !Number.isInteger(i) || i < 0 || i >= count)) return [];
-  const unique = [...new Set(indexes)].sort((a,b) => a-b);
-  return unique.length < count ? unique : [];
+function repairScope(issues, count) {
+  if (!issues.length) return null;
+  const tags = issues.map(issue => /^(Point|Experiment) ([1-9]\d*):/i.exec(issue));
+  if (tags.some(tag => !tag || Number(tag[2]) > count)) return null;
+  const indexes = [...new Set(tags.map(tag => Number(tag[2])-1))].sort((a,b) => a-b);
+  const testsOnly = tags.every((tag,i) => tag[1].toLowerCase() === 'experiment' ||
+    (tags.some(other => other[1].toLowerCase() === 'experiment' && other[2] === tag[2]) &&
+      /^(?:the |this )?(?:proposed )?(?:cheap[_ ]test|test|playtest|experiment)\b/i.test(issues[i].slice(tag[0].length).trim())));
+  return testsOnly || indexes.length < count ? { indexes,testsOnly } : null;
+}
+
+async function repairExperiments(client, material, points, indexes, model) {
+  const findings = Object.fromEntries(indexes.map(i => ['P' + (i+1),points[i]]));
+  const keys = Object.keys(findings);
+  const responseSchema = { type:'object',required:keys,additionalProperties:false,
+    properties:Object.fromEntries(keys.map(key => [key,{ type:'string' }])) };
+  const edits = await chatJson(client,{ stage:'repair_experiments',model,responseSchema,temperature:0.3,
+    system:loadPrompt('repair-experiments'),user:JSON.stringify({ ...material,findings }) },
+  value => value && Object.keys(value).length === keys.length &&
+    keys.every(k => typeof value[k] === 'string' && value[k].trim().length > 0 && value[k].length <= 4000));
+  return points.map((p,i) => Object.hasOwn(edits,'P' + (i+1)) ? { ...p,cheap_test:edits['P' + (i+1)].trim() } : p);
 }
 
 export async function runRoast(client, { pitch, context = {}, intensity = 'honest', mode = 'full', maxRepairs = 2 }) {
@@ -91,10 +106,18 @@ export async function runRoast(client, { pitch, context = {}, intensity = 'hones
     if (!issues.length) return accepted(sourced, 'audited_draft');
   }
 
+  let previousTestEdit = false;
   for (let pass = 0; pass <= maxRepairs; pass++) {
     const finalRepair = pass > 0 && pass === maxRepairs;
-    const indexes = disputedPoints(issues, current.points.length);
-    if (indexes.length) {
+    const scope = repairScope(issues, current.points.length);
+    const indexes = scope?.indexes ?? [];
+    const testEdit = scope?.testsOnly && !previousTestEdit;
+    if (testEdit) {
+      const points = await repairExperiments(client,{ brief:pitchText,requirements,methods,verdict:current.verdict,objections:issues },
+        current.points,indexes,finalRepair ? client.repairModel : undefined);
+      current = { ...current,points };
+      reviews.push(indexes.map(i => ({ point:i,action:'rewrite',note:'Replaced the disputed playtest.' })));
+    } else if (indexes.length && !scope.testsOnly) {
       const { replacements } = await chatJson(client, {
         stage: 'repair_points', model:finalRepair ? client.repairModel : undefined, responseSchema: pointRepairSchema(cards), temperature: 0.3,
         system: loadPrompt('repair-points'),
@@ -133,6 +156,7 @@ export async function runRoast(client, { pitch, context = {}, intensity = 'hones
       reviews.push(critic.reviews);
       current = resolveAnchors(critic.final, spans);
     }
+    previousTestEdit = testEdit;
     currentLint = lintCritique(current, lintCtx);
     issues = inspect(current, currentLint);
     if (!issues.length) {
