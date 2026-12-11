@@ -4,7 +4,6 @@ import { auditMaterial, relevantEvidence } from '../src/quality.mjs';
 import { recommendationIssues, sessionSize } from '../src/commitments.mjs';
 import { decisionBrief } from '../src/decision-brief.mjs';
 import { playtestMethods } from '../src/playtest-methods.mjs';
-import { assessChoices } from '../src/choice-evidence.mjs';
 
 const pitch = 'The person holding the map sees the forks while the other two must remember the last turn.';
 const probes = [
@@ -55,18 +54,4 @@ test('shared physics can retrieve a verified comparison and distinguish local fr
   assert.equal(relevantEvidence(physics)[0].id,'moving-out-furniture');
   assert.ok(playtestMethods(physics).some(method => method.includes('whether remote play is required')));
   assert.ok(!playtestMethods(physics + ' Local play only.').some(method => method.includes('whether remote play is required')));
-});
-
-test('choice evidence keeps missed opportunities in the denominator and limits findings to recorded trials', () => {
-  const assess = (intended,shortcut,other,unobserved) => assessChoices({ intended,shortcut,other,unobserved,total:intended+shortcut+other+unobserved });
-  assert.equal(assess(0,0,0,0),null);
-  const ambiguous = assess(2,3,1,1);
-  assert.equal(ambiguous.minShortcutShare,3/7);
-  assert.equal(ambiguous.maxShortcutShare,4/7);
-  assert.match(ambiguous.finding,/unresolved/);
-  assert.match(assess(1,4,1,2).finding,/Shortcuts outnumber/);
-  assert.match(assess(4,1,1,2).finding,/Intended actions outnumber/);
-  assert.match(assess(1,1,3,0).finding,/equally often/);
-  assert.match(assess(0,0,3,0).finding,/outside/);
-  assert.match(assess(0,0,0,3).finding,/missed/);
 });

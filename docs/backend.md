@@ -144,6 +144,8 @@ Run `node src/cli/unit-cost.mjs REPORT.json --input-rate INPUT --output-rate OUT
 
 ### Record playtest outcomes
 
+For a standalone tally, send all four counts to `POST /v1/playtest/choices` as `{"intended":3,"shortcut":5,"other":1,"unobserved":2}`. It responds immediately with the counts, shortcut-share bounds and an interpretation for this sample. This endpoint works without a model provider. Try the same calculation locally with `npm run demo:choices`, or pass a JSON file using `npm run demo:choices -- counts.json`.
+
 An accepted review can contain up to two player behavior hypotheses. Read them in order with `GET /v1/reviews/{id}/player-decisions`. Each names the rule, the intended action, a possible shortcut and the supporting passage from the review.
 
 For each opportunity to choose in a playtest of that build, generate a UUID and send `PUT /v1/reviews/{id}/choice-trials/{uuid}` with a JSON body such as `{"decision":0,"outcome":"shortcut"}`. Use the zero-based index from the decision list. Use `other` for a different observed action and `unobserved` when the outcome was missed. Retry with the same UUID or correct an observation by replacing its outcome. A review accepts up to 1,000 opportunities.

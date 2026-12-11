@@ -82,6 +82,8 @@ test('a player-choice hypothesis must point back to the submitted design', async
   const client = { chat: async req => {
     requests.push(req.stage);
     assert.equal(req.stage, 'extract');
+    assert.deepEqual(req.responseSchema.properties.decision_tests.items.properties.anchor.enum,['B1']);
+    assert.equal(req.responseSchema.properties.commitments.maxItems,4);
     const design = JSON.parse(await stagedReply(req));
     return { ...design, decision_tests:[{ anchor:'invented equipment menu', intended:'plan', shortcut:'guess', observation:'record the route' }] };
   } };

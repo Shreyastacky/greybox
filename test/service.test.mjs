@@ -88,13 +88,18 @@ test('jobs survive restart, a stale lease cannot publish, repeated worker loss i
 
 test('a repeated semantic defect is withheld and a repair receives the specific objection', async () => {
   const inputs = [];
+  let audits = 0;
   const client = { repairModel:'final-editor', chat: async req => {
     inputs.push(req);
-    return req.stage === 'audit' ? '{"checks":[],"issues":["The fix removes the two-player premise."]}' : mockChat(req);
+    if (req.stage !== 'audit') return mockChat(req);
+    return JSON.stringify({checks:[],issues:[++audits === 1 ? 'The test relies on invented voice chat.' : 'The fix removes the two-player premise.']});
   } };
   await assert.rejects(runRoast(client,input), { name:'Error', message:/withheld.*two-player/ });
   assert.equal(inputs.filter(r => r.stage === 'audit').length,3);
-  assert.match(inputs.find(r=>r.stage==='repair').user,/fix removes the two-player/);
+  const finalEditor = inputs.find(r => r.model === 'final-editor');
+  assert.match(finalEditor.user,/fix removes the two-player/);
+  assert.match(finalEditor.user,/Earlier objections[^\n]*invented voice chat/);
+  assert.match(finalEditor.user,/Candidate to revise[^\n]*cheap_test/);
   assert.deepEqual(inputs.filter(r=>r.model === 'final-editor').map(r=>r.stage), ['repair']);
 });
 

@@ -49,7 +49,7 @@ export async function runRoast(client, { pitch, context = {}, intensity = 'hones
 
   const sourceText = value => Object.hasOwn(spans, value) ? spans[value] : value;
   const inBrief = value => typeof value === 'string' && value.trim() && briefFields.some(text => text.toLowerCase().includes(sourceText(value).toLowerCase()));
-  const design = await chatJson(client, { stage: 'extract', system: loadPrompt('extract'), responseSchema: designSchema,
+  const design = await chatJson(client, { stage: 'extract', system: loadPrompt('extract'), responseSchema: designSchema(spans),
     user: pitchText + '\nSource anchors:\n' + JSON.stringify(spans), temperature: 0.2 },
     value => isDesign(value) && value.commitments.every(inBrief) && value.decision_tests.every(p => inBrief(p.anchor)) && (value.decision_anchor === null
       ? value.clarification_questions.length > 0
@@ -116,13 +116,15 @@ export async function runRoast(client, { pitch, context = {}, intensity = 'hones
       const critic = await chatJson(client, {
         stage: pass === 0 ? 'critic' : 'repair',
         model: finalRepair ? client.repairModel : undefined,
-        responseSchema: candidateSchema(finalRepair ? [] : cards, true),
+        responseSchema: candidateSchema(cards, true),
         system: finalRepair ? loadPrompt('decision') : loadPrompt('critic') + (pass ? '\n' + loadPrompt('repair') : ''),
         temperature: 0.3,
         user: finalRepair ? [
           pitchText, '\nOriginal source spans: ' + JSON.stringify(spans),
           '\nRequirements: ' + JSON.stringify(requirements), '\nPlaytest methods: ' + JSON.stringify(methods),
-          '\nPrior findings to reassess: ' + JSON.stringify(current.points.map(p => ({ title:p.title, anchor:p.anchor, problem:p.problem }))),
+          '\nCandidate to revise: ' + JSON.stringify(current),
+          '\nAvailable reference mechanics: ' + JSON.stringify(cards),
+          '\nEarlier objections to avoid reintroducing: ' + JSON.stringify([...new Set(checks.slice(0,-1).flatMap(check => check.issues))]),
           '\nPossible competing player behaviors to test: ' + JSON.stringify(design.decision_tests),
           '\nUnresolved defects: ' + JSON.stringify(issues),
         ].join('\n') : [

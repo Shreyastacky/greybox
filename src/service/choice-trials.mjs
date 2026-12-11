@@ -1,5 +1,5 @@
 import { RequestError } from '../request-error.mjs';
-import { assessChoices } from '../choice-evidence.mjs';
+import { summarizeChoiceCounts } from '../choice-evidence.mjs';
 
 const outcomes = ['intended','shortcut','other','unobserved'];
 
@@ -8,13 +8,11 @@ const outcomes = ['intended','shortcut','other','unobserved'];
 export function createChoiceTrials(db) {
   const totals = db.prepare('SELECT decision,outcome,count(*) n FROM choice_trials WHERE job=? GROUP BY decision,outcome');
   function decisions(job, hypotheses) {
-    const measured = hypotheses.map(h => ({ ...h, opportunities:{ intended:0,shortcut:0,other:0,unobserved:0,total:0 } }));
+    const measured = hypotheses.map(() => ({ intended:0,shortcut:0,other:0,unobserved:0 }));
     for (const {decision,outcome,n} of totals.all(job)) {
-      const counts = measured[decision].opportunities;
-      counts[outcome] = n;
-      counts.total += n;
+      measured[decision][outcome] = n;
     }
-    return measured.map(d => ({ ...d,assessment:assessChoices(d.opportunities) }));
+    return hypotheses.map((h,i) => ({ ...h,...summarizeChoiceCounts(measured[i]) }));
   }
 
   return {

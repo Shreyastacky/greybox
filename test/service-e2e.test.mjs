@@ -77,6 +77,13 @@ test('project lifecycle over the OpenAI-compatible wire format threads playtests
   assert.equal((await record(first,'shortcut',0,db.issue('another-studio'))).status,404);
   const measured = await api('/v1/reviews/' + review.id + '/player-decisions');
   assert.deepEqual(measured[0].opportunities,{ intended:1,shortcut:0,other:0,unobserved:1,total:2 });
+  const standalone = await api('/v1/playtest/choices',{ intended:1,shortcut:0,other:0,unobserved:1 });
+  assert.deepEqual(standalone.assessment,measured[0].assessment);
+  assert.deepEqual(standalone.opportunities,measured[0].opportunities);
+  const invalidCounts = await fetch(base + '/v1/playtest/choices', { method:'POST',
+    headers:{ authorization:'Bearer ' + key,'content-type':'application/json' },
+    body:JSON.stringify({ intended:1,shortcut:-1,other:0,unobserved:1 }) });
+  assert.equal(invalidCounts.status,400);
   const exported = await fetch(base + '/v1/reviews/' + review.id + '/brief', { headers:{ authorization:'Bearer ' + key } });
   assert.equal(exported.status,200);
   const report = await exported.text();

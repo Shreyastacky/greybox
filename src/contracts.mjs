@@ -7,13 +7,18 @@ const nullableText = { type: ['string', 'null'] };
 const list = items => ({ type: 'array', items });
 const shape = properties => ({ type: 'object', additionalProperties: false, properties, required: Object.keys(properties) });
 
-export const designSchema = shape({
-  title:text, fantasy:text, verbs:list(text), core_loop:list(text), session_shape:text,
-  constraints:shape({platform:text, team:text, timeline:text, other:text}),
-  references:list(text), key_terms:list(text), unknowns:list(text), decision_anchor:nullableText,
-  clarification_questions:list(text), commitments:list(text),
-  decision_tests:list(shape({ anchor:text, intended:text, shortcut:text, observation:text })),
-});
+export function designSchema(spans) {
+  const ids = Object.keys(spans);
+  // Avoid repeating a very large enum for unusual, sentence-dense briefs.
+  const ref = ids.length && ids.length <= 128 ? { type:'string',enum:ids } : text;
+  return shape({
+    title:text, fantasy:text, verbs:list(text), core_loop:list(text), session_shape:text,
+    constraints:shape({platform:text, team:text, timeline:text, other:text}),
+    references:list(text), key_terms:list(text), unknowns:list(text), decision_anchor:{anyOf:[ref,{type:'null'}]},
+    clarification_questions:{ ...list(text),maxItems:2 }, commitments:{ ...list(ref),maxItems:4 },
+    decision_tests:{ ...list(shape({ anchor:ref, intended:text, shortcut:text, observation:text })),maxItems:2 },
+  });
+}
 
 export function candidateSchema(cards, edited = false) {
   const prediction = shape({ prediction: { ...text, description:'A qualitative, observable action under the stated rule. Put proposed numerical cutoffs in cheap_test.' } });
