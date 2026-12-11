@@ -49,6 +49,10 @@ In the studio:
 
 The same service is an authenticated multi-tenant API for integrations: studio keys, idempotent jobs, quotas and live progress streams. See the [backend guide](docs/backend.md) for the API and operations, and [architecture](docs/architecture.md) for how it fits together.
 
+Run `npm run demo:choices` to interpret a playtest where players could follow the intended rule or take a shortcut. It counts missed observations explicitly and calculates exactly what the sample can establish. The standalone API works without model calls. [Playtest API](docs/backend.md#record-playtest-outcomes)
+
+The public player-choice preview connects review hypotheses to recorded behavior across revisions. Its latest six-brief evaluation delivered three reviews and averaged 49/100 on those deliveries. The default branch retains the earlier review engine. [Preview findings](https://github.com/Shreyastacky/greybox/blob/db813dc/docs/quality-pilot.md#december-11-player-choice-preview)
+
 ## How it removes slop
 
 ```

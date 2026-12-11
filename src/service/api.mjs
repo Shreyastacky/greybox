@@ -5,6 +5,7 @@ import { calculateBalance } from '../balance.mjs';
 import { analyzeStrategy, strategyBrief } from '../strategy.mjs';
 import { answerStrategyQuestion } from '../strategy-question.mjs';
 import { analyzeTiming, timingBrief } from '../timing.mjs';
+import { summarizeChoiceCounts } from '../choice-evidence.mjs';
 import { decisionBrief } from '../decision-brief.mjs';
 import { answerBalanceQuestion } from '../balance-question.mjs';
 import { measureCohort, cohortSummary } from '../playtest-cohort.mjs';
@@ -38,6 +39,7 @@ export function createService(db, profile = null, options = {}) {
     })
     .add('GET', '/v1/usage', ({ who }) => [200, db.usage(who.tenant)])
     .add('POST', '/v1/balance', async ({ req }) => [200, calculateBalance(await readBody(req))])
+    .add('POST', '/v1/playtest/choices', async ({ req }) => [200, summarizeChoiceCounts(await readBody(req))])
     .add('POST', '/v1/timing', async ({ req }) => {
       const timing = analyzeTiming(await readBody(req));
       return [200, { ...timing, summary:timingBrief(timing) }];

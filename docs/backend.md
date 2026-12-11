@@ -144,6 +144,10 @@ Run `node src/cli/unit-cost.mjs REPORT.json --input-rate INPUT --output-rate OUT
 
 ### Record playtest outcomes
 
+To interpret a behavioral playtest, submit a tally to `POST /v1/playtest/choices`. For example, `{"intended":3,"shortcut":5,"other":1,"unobserved":2}` describes eleven opportunities to choose. Label each opportunity once. Multiple turns by the same person count as multiple opportunities. Use `other` for a distinct observed action and `unobserved` for a missed outcome.
+
+The response gives the counts, lower and upper shortcut shares for those trials, and what ordering is still possible. In the example, five confirmed shortcuts give a lower bound of 5/11. Both missed opportunities could be shortcuts, so the upper bound is 7/11. Both could instead be intended actions, tying the two behaviors. This calculation runs locally without an inference provider. Use `npm run demo:choices` to reproduce it or pass your own tally with `npm run demo:choices -- counts.json`.
+
 For a loot playtest, post a `cohort` alongside the reviewed point to `/v1/reviews/{id}/playtests`. Use distinct players who began with a fresh drop counter on the same scenario. Classify each player once. The attempt window comes from that revision's worksheet.
 
 ```json

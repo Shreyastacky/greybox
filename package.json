@@ -11,6 +11,7 @@
     "demo:balance": "node src/cli/balance.mjs",
     "demo:strategy": "node src/cli/strategy.mjs",
     "demo:timing": "node src/cli/timing.mjs",
+    "demo:choices": "node src/cli/choices.mjs",
     "demo:review": "node src/cli/demo-review.mjs",
     "start": "node src/cli/backend.mjs studio --open",
     "studio:mock": "node src/cli/backend.mjs studio --provider mock --open",

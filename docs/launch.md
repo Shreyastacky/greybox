@@ -12,6 +12,8 @@ Greybox helps a small game team decide which mechanic to prototype or change at 
 
 ## Direct model comparison
 
+The shipping backend also interprets playtest choice counts. Run `npm run demo:choices` to see whether missing observations could reverse an apparent preference for a shortcut. This calculator has local regression and HTTP tests. The comparison below covers the three earlier workbench scenarios.
+
 These are three fixed synthetic cases. The harness calls the authenticated Greybox HTTP API over loopback and sends the same scenario data, assumptions and requested fields to a plain Gemini 3.5 Flash-Lite API call. The direct model gets no calculator or other tool. This measures the complete workflows, including the network trip for Gemini. The answer key uses the supplied rules. Numerical tolerance is 0.0005, and each requested field must pass.
 
 | Case | Greybox | Direct Gemini, complete run |
