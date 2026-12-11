@@ -3,6 +3,8 @@
 import { createServer } from 'node:http';
 import { calculateBalance } from '../balance.mjs';
 import { analyzeStrategy, strategyBrief } from '../strategy.mjs';
+import { answerStrategyQuestion } from '../strategy-question.mjs';
+import { analyzeTiming, timingBrief } from '../timing.mjs';
 import { decisionBrief } from '../decision-brief.mjs';
 import { answerBalanceQuestion } from '../balance-question.mjs';
 import { measureCohort, cohortSummary } from '../playtest-cohort.mjs';
@@ -36,9 +38,20 @@ export function createService(db, profile = null, options = {}) {
     })
     .add('GET', '/v1/usage', ({ who }) => [200, db.usage(who.tenant)])
     .add('POST', '/v1/balance', async ({ req }) => [200, calculateBalance(await readBody(req))])
+    .add('POST', '/v1/timing', async ({ req }) => {
+      const timing = analyzeTiming(await readBody(req));
+      return [200, { ...timing, summary:timingBrief(timing) }];
+    })
     .add('POST', '/v1/strategy', async ({ req }) => {
       const result = analyzeStrategy(await readBody(req));
       return [200, { ...result, summary: strategyBrief(result) }];
+    })
+    .add('POST', '/v1/strategy/question', async ({ req }) => {
+      const body = await readBody(req);
+      const question = field(body.question, 'Question', 1200);
+      const answer = answerStrategyQuestion(question, analyzeStrategy(body.strategy));
+      if (!answer) throw new RequestError(400, 'Specify one change to the unlock cost, session length or a named action’s success chance.');
+      return [200, answer];
     })
     .add('POST', '/v1/balance/playtest', async ({ req }) => {
       const body = await readBody(req);
@@ -76,6 +89,7 @@ export function createService(db, profile = null, options = {}) {
     })
 
     .add('GET', '/v1/jobs/:id', ({ who, params }) => [200, db.get(who.tenant, params.id)])
+    .add('GET', '/v1/reviews/:id/worksheets', ({ who, params }) => [200, db.reviewWorksheets(who.tenant, params.id)])
     .add('GET', '/v1/reviews/:id/brief', ({ who, res, params }) => {
       const body = decisionBrief(db.decisionRecord(who.tenant, params.id));
       res.writeHead(200, { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'no-store',

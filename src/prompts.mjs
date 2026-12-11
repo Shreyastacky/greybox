@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import { ROOT } from './env.mjs';
 import { calculateBalance } from './balance.mjs';
 import { analyzeStrategy, strategyBrief } from './strategy.mjs';
+import { analyzeTiming, timingBrief } from './timing.mjs';
 import { CATEGORIES, renderTaxonomyForPrompt } from './taxonomy.mjs';
 
 export const INTENSITIES = {
@@ -27,15 +28,16 @@ export function roastPrompt(intensity = 'honest') {
 }
 
 // Renders a pitch + its context the same way everywhere (pipeline, critic, judge).
-export function formatPitch({ pitch, context = {} }) {
+export function formatPitch({ pitch, context = {} }, computed = {}) {
   const lines = [`Pitch: ${pitch}`];
   if (context.platform) lines.push(`Platform: ${context.platform}`);
   if (context.team) lines.push(`Team: ${context.team}`);
   if (context.timeline) lines.push(`Timeline: ${context.timeline}`);
   if (context.references?.length) lines.push(`References: ${context.references.join(', ')}`);
   if (context.notes) lines.push(`Notes: ${context.notes}`);
-  if (context.balance) lines.push('Calculated balance worksheet (use these results within their assumptions): ' + JSON.stringify(calculateBalance(context.balance)));
-  if (context.strategy) lines.push('Player strategy under the supplied rules (independent outcomes, repeatable actions, fixed durations, no extra costs):\n' + strategyBrief(analyzeStrategy(context.strategy)));
+  if (context.balance) lines.push('Calculated balance worksheet (use these results within their assumptions): ' + JSON.stringify(computed.worksheet ?? calculateBalance(context.balance)));
+  if (context.strategy) lines.push('Player strategy under the supplied rules (independent outcomes, repeatable actions, fixed durations, no extra costs):\n' + strategyBrief(computed.strategy ?? analyzeStrategy(context.strategy)));
+  if (context.timing) lines.push('Measured timing worksheet:\n' + timingBrief(computed.timing ?? analyzeTiming(context.timing)));
   if (context.requirements?.length) lines.push('Required design constraints: ' + JSON.stringify(context.requirements));
   return lines.join('\n');
 }

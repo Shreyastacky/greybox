@@ -84,6 +84,22 @@ test('a clean draft still needs an audit, and a failed audit reaches the editor'
   assert.deepEqual(stages, ['extract','draft','audit','critic','audit']);
 });
 
+test('observed choices, proposed thresholds and numerical forecasts have different evidence requirements', async () => {
+  const pitch = 'Pass the phone to the next player after each order.';
+  const raw = JSON.parse(await mockChat({ stage:'draft', user:'Pitch: ' + pitch }));
+  raw.points = [raw.points[0]];
+  const candidate = resolveAnchors(raw, {});
+  const issues = lesson => {
+    candidate.points[0].evidence.lesson = lesson;
+    return inspectCandidate(candidate, [pitch], { hits:[] });
+  };
+  assert.match(issues('If the holder calls the order, the others will wait for prompts in more than 70 percent of turns.').join(' '), /unmeasured frequency/);
+  assert.match(issues('40% of players will wait for the next handoff.').join(' '), /unmeasured frequency/);
+  assert.deepEqual(issues('If 40% of players are assigned to the original rule, the observers can compare which role speaks first.'), []);
+  assert.deepEqual(issues('Players may wait for a prompt before naming an ingredient.'), []);
+  assert.deepEqual(issues('The worksheet gives a 70% chance to find the ingredient.'), []);
+});
+
 test('paired reporting distinguishes failed grading from a missing answer', () => {
   const records = [{ id: 'a', mode: 'baseline', score: 80, result: {} }, { id: 'a', mode: 'full', score: 75, result: {} },
     { id: 'b', mode: 'full', error: 'judge unavailable', result: {} }];

@@ -34,6 +34,7 @@ export function getConfig(overrides = {}) {
     apiKey: e.LLM_API_KEY,
     model: overrides.model ?? e.LLM_MODEL,
     auditModel: e.LLM_AUDIT_MODEL || undefined,
+    repairModel: overrides.repairModel ?? (e.LLM_REPAIR_MODEL || undefined),
     judgeModel: overrides.judgeModel ?? e.LLM_JUDGE_MODEL ?? overrides.model ?? e.LLM_MODEL,
     judgeProvider: overrides.judgeProvider ?? e.LLM_JUDGE_PROVIDER ?? undefined,
     judgeApiKey: e.LLM_JUDGE_API_KEY,

@@ -1,7 +1,8 @@
 import { describeBalance } from './balance-summary.mjs';
 import { strategyBrief } from './strategy.mjs';
+import { timingBrief } from './timing.mjs';
 
-export function decisionBrief({ input, result, notes, feedback }) {
+export function decisionBrief({ input, result, notes, feedback, comparisons = [] }) {
   const { output } = result;
   const lines = [input.title, '', input.pitch, '', 'Review decision', output.verdict];
   if (result.provider === 'mock') lines.unshift('Demo review generated with the mock model', '');
@@ -16,6 +17,11 @@ export function decisionBrief({ input, result, notes, feedback }) {
   }
   if (result.worksheet) lines.push('', 'Calculated balance', describeBalance(result.worksheet));
   if (result.strategy) lines.push('', 'Player strategy', strategyBrief(result.strategy));
+  if (result.timing) lines.push('', 'Recorded input timing', timingBrief(result.timing));
+  if (comparisons.length) {
+    lines.push('', 'Alternatives explored for this revision');
+    for (const { question, answer } of comparisons) lines.push('', question, answer);
+  }
   if (feedback) lines.push('', 'Designer decision: ' + feedback.decision, feedback.note);
   return lines.join('\n').trimEnd() + '\n';
 }

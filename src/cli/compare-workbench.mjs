@@ -1,0 +1,102 @@
+// Three mechanical questions with independently specified answers. The model
+// receives the same inputs and assumptions as the service, without the key.
+import { once } from 'node:events';
+import { readFileSync, mkdirSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { randomUUID } from 'node:crypto';
+import { ROOT, getConfig, parseArgs } from '../env.mjs';
+import { makeClient, parseJson } from '../llm.mjs';
+import { createService } from '../service/api.mjs';
+import { openDatabase } from '../service/database.mjs';
+
+const mining = JSON.parse(readFileSync(join(ROOT, 'examples/mining-routes.json'), 'utf8'));
+const balance = JSON.parse(readFileSync(join(ROOT, 'examples/relic-drop.json'), 'utf8'));
+const cases = [
+  {
+    id: 'adaptive-routes', path: '/v1/strategy', input: mining,
+    question: 'Start at zero. Repeat actions while turns remain. Outcomes are independent and visible before choosing again. Give the best opening for expected currency, its expected total, the best opening for unlocking, its unlock probability, and that opening’s best following action after success and after failure. Also give the projected unlock probability with the observed opening mix and optimal subsequent play. Use action names exactly as supplied, probabilities from 0 to 1.',
+    key: { currencyOpening:'Deep vault', expectedCurrency:12.6, unlockOpening:'Crystal vein', unlockProbability:.805,
+      afterSuccess:'Quarry', afterFailure:'Deep vault', observedMixProbability:.728 },
+    extract(r) {
+      const opening = r.openings.find(o => o.name === r.unlock.actions[0]);
+      return { currencyOpening:r.currency.actions[0], expectedCurrency:r.currency.expected,
+        unlockOpening:opening.name, unlockProbability:r.unlock.chance,
+        afterSuccess:opening.afterSuccess.actions[0], afterFailure:opening.afterFailure.actions[0],
+        observedMixProbability:r.observations.projectedChance };
+    },
+  },
+  {
+    id: 'drop-guarantee', path: '/v1/balance', input: balance,
+    question: 'Starting at a fresh counter, independent trials until the first drop or guaranteed attempt. Give median attempts and 90th-percentile minutes in each version. Use the first integer attempt at which the cumulative probability reaches the percentile.',
+    key: { currentMedianAttempts:14, candidateMedianAttempts:14, currentP90Minutes:135, candidateP90Minutes:60 },
+    extract: r => ({ currentMedianAttempts:r.current.results.medianAttempts, candidateMedianAttempts:r.candidate.results.medianAttempts,
+      currentP90Minutes:r.current.results.p90Minutes, candidateP90Minutes:r.candidate.results.p90Minutes }),
+  },
+  {
+    id: 'incomplete-playtests', path: '/v1/balance/playtest',
+    input: { balance, cohort:{ scenario:'candidate', received:6, finishedWithoutDrop:1, leftEarlyWithoutDrop:3 } },
+    question: 'Every player starts at a fresh counter. Early exits have unknown full-window outcomes. Give the lower and upper possible fractions of this cohort receiving the drop by the horizon, the configured full-window probability, and whether an observed completed window contradicts the rule. Use fractions from 0 to 1.',
+    key: { lowerFraction:.6, upperFraction:.9, modelChance:1, ruleContradicted:true },
+    extract: r => ({ lowerFraction:r.cohort.lowerFraction, upperFraction:r.cohort.upperFraction,
+      modelChance:r.cohort.modelChance, ruleContradicted:r.cohort.ruleMismatch !== null }),
+  },
+];
+
+const args = parseArgs(process.argv.slice(2));
+const cfg = getConfig({ provider: args.provider, model: args.model, codexModel:args['codex-model'] });
+const client = args.direct ? makeClient({ ...cfg, judgeProvider:undefined }) : null;
+if (client?.provider === 'mock') throw new Error('Use a real provider for the direct comparison.');
+const db = openDatabase(':memory:');
+const server = createService(db);
+const rows = [];
+
+async function measure(c, mode, answer) {
+  const start = performance.now();
+  const row = { id:c.id, mode };
+  try {
+    row.answer = await answer();
+    row.misses = Object.entries(c.key).filter(([field, value]) => {
+      const actual = row.answer?.[field];
+      return typeof value === 'number'
+        ? typeof actual !== 'number' || Math.abs(actual - value) > 0.0005
+        : actual !== value;
+    }).map(([field]) => field);
+    row.pass = row.misses.length === 0;
+  } catch (error) {
+    row.pass = false;
+    row.error = error.message;
+  }
+  row.ms = Math.round((performance.now()-start) * 10)/10;
+  rows.push(row);
+  console.log(c.id, mode, row.pass ? 'passed' : 'failed', row.ms + ' ms', (row.misses ?? []).join(', '));
+}
+
+try {
+  server.listen(0, '127.0.0.1');
+  await once(server, 'listening');
+  const headers = { authorization:'Bearer ' + db.issue('comparison'), 'content-type':'application/json' };
+  for (const c of cases) {
+    await measure(c, 'greybox', async () => {
+      const r = await fetch('http://127.0.0.1:' + server.address().port + c.path,
+        { method:'POST', headers, body:JSON.stringify(c.input) });
+      if (!r.ok) throw new Error('Workbench HTTP ' + r.status);
+      return c.extract(await r.json());
+    });
+    if (client) await measure(c, 'direct', async () => parseJson(await client.chat({
+      stage:'workbench', temperature:0, maxAttempts:1,
+      system:'Solve the game design calculation. Return only the requested JSON object.',
+      user: c.question + '\nReturn these fields: ' + Object.keys(c.key).join(', ') + '\nInputs: ' + JSON.stringify(c.input),
+    })));
+  }
+  const dir = join(ROOT, 'reports');
+  mkdirSync(dir, { recursive:true });
+  const file = join(dir, 'workbench-' + randomUUID() + '.json');
+  writeFileSync(file, JSON.stringify({ date:new Date().toISOString(), provider:client?.provider, model:client?.model,
+    modelUsage:client?.usage, rows }, null, 2));
+  console.log('Report:', file);
+  if (rows.some(r => !r.pass && r.mode === 'greybox')) process.exitCode = 1;
+} finally {
+  server.closeAllConnections();
+  await new Promise(resolve => server.close(resolve));
+  db.close();
+}

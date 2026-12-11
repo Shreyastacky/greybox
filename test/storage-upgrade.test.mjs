@@ -11,6 +11,28 @@ import { migrations } from '../src/service/migrations.mjs';
 const brief = { title: 'Signal', pitch: 'Guide two lost pilots home through fog.', context: {}, intensity: 'honest' };
 const fingerprint = parts => createHash('sha256').update(JSON.stringify(parts)).digest('hex');
 
+test('separate workers share provider reservations across connections and restart', async t => {
+  const dir = await mkdtemp(join(tmpdir(),'greybox-pacing-'));
+  const file = join(dir,'service.sqlite');
+  let clock = 10000;
+  const options = { now:() => clock };
+  const a = openDatabase(file,options);
+  const b = openDatabase(file,options);
+  t.after(async () => { a.close(); await rm(dir,{ recursive:true, force:true }); });
+  try {
+    assert.equal(a.reserveProviderSlot('one-account',4000),0);
+    assert.equal(b.reserveProviderSlot('one-account',4000),4000);
+    assert.equal(b.reserveProviderSlot('other-account',4000),0);
+  } finally { b.close(); }
+  clock += 1000;
+  const restarted = openDatabase(file,options);
+  try {
+    assert.equal(restarted.reserveProviderSlot('one-account',4000),7000);
+    clock += 20000;
+    assert.equal(a.reserveProviderSlot('one-account',4000),0);
+  } finally { restarted.close(); }
+});
+
 async function historicalDatabase(t, version, seed) {
   const dir = await mkdtemp(join(tmpdir(), 'greybox-upgrade-'));
   const file = join(dir, 'service.sqlite');

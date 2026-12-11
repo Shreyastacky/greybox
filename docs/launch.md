@@ -1,0 +1,53 @@
+# Greybox pilot
+
+Greybox helps a small game team decide which mechanic to prototype or change at its next design meeting. Bring one playable decision, its rules and any recorded playtest outcomes. The useful output is a decision someone can act on and revisit after players try it.
+
+## A meeting you can demonstrate
+
+| A designer asks | What the backend delivers | How to try it |
+| --- | --- | --- |
+| Would a player chasing an unlock take the same route as someone farming currency? | Optimal openings for both goals, the next move after success or failure, and an estimated outcome for an observed mix of opening choices. | Run `npm run demo:strategy`. Ask a review with this scenario “What if Deep vault succeeds 20% of the time?” to see which opening changes. |
+| Would a guaranteed drop help the players who wait longest? | Median and 90th-percentile waits in attempts and minutes under the original and proposed rules. | Run `npm run demo:balance`. In the example, a guarantee on attempt 20 preserves the median and saves 75 minutes at the 90th percentile. |
+| Three testers left early. What can we conclude from this build? | A range for the cohort, separate counts for completed and incomplete sessions, and a rule contradiction when someone completes a guaranteed window empty-handed. | Run `npm run demo:review` for a mock design meeting, or send the counts to `POST /v1/balance/playtest`. A saved playtest travels with the team's decision brief. |
+
+## Direct model comparison
+
+These are three fixed synthetic cases. The harness calls the authenticated Greybox HTTP API over loopback and sends the same scenario data, assumptions and requested fields to a plain Gemini 3.5 Flash-Lite API call. The direct model gets no calculator or other tool. This measures the complete workflows, including the network trip for Gemini. The answer key uses the supplied rules. Numerical tolerance is 0.0005, and each requested field must pass.
+
+| Case | Greybox | Direct Gemini, complete run |
+| --- | --- | --- |
+| Two-turn mining routes | Crystal vein gives an 80.5% unlock chance. Deep vault maximizes expected currency at 12.6. | Chose Deep vault for the unlock at 35%, and Crystal vein for currency at 8.8. |
+| Independent 5% drops, three minutes per run | The 90th-percentile wait is 135 minutes. | Returned 138 minutes. The other three fields matched. |
+| Ten playtesters, one missed a guaranteed drop | Six successes and three early exits give a 60–90% range. The completed miss contradicts the rule. | Returned the same bounds and configured probability but classified the completed miss as consistent with the rule. |
+
+In the complete run, Greybox took 4.5–26.2 ms across the three local calls. Direct Gemini took 0.92–4.06 seconds. An earlier run also missed the adaptive strategy and percentile calculations. Its third request hit the provider rate limit and provided no answer to grade. Both runs used the same cases.
+
+GPT-5.6 Sol also answered all three cases correctly in a separate run. Greybox matched its accuracy on these fixtures with zero model calls. Local requests took 5.3–32.5 ms, and the GPT development CLI took 8.94–17.20 seconds including startup. Those times are specific to these two interfaces. Claude, the consumer chat apps and tool-enabled game-design competitors remain unmeasured.
+
+Run `node src/cli/compare-workbench.mjs` to verify the local answers, or add `--direct --provider gemini` with a configured API key to repeat the Gemini comparison. The GPT comparison used `--direct --provider codex --codex-model gpt-5.6-sol` with a signed-in development CLI. The harness saves each answer, field disagreements and elapsed time in `reports/`. [Comparison code and answer key](../src/cli/compare-workbench.mjs) · [Recorded answers from all three runs](../examples/workbench-comparison.json)
+
+## Pilot operation and release decision
+
+1. Start the studio with a service API model, issue a separate studio key for each team, and configure daily and pending-job limits. For a network deployment, terminate TLS at the proxy, configure allowed hosts and secure cookies, and run workers against the same durable database. [Operator guide](backend.md)
+2. Ask each pilot team to bring one upcoming decision. Record the pitch, run the review, and capture which recommendation they tested, changed or rejected and why. Ask them to return with the playtest observation for their next revision.
+3. Track delivered, withheld and failed reviews separately. Include failed generation work in cost per delivered answer. Record time until the designer receives a usable answer. Compute price and margin using actual provider billing and observed repeat usage. [Evaluation commands](../README.md)
+4. Require the full 30-brief corpus and six-case development pilot to pass the existing independent quality gate for the exact engine and model configuration. The gate requires every case to deliver, mean score at least 75, mean must-notice coverage at least 80%, worst score at least 60 and zero dubious references or hard lint hits. [Gate implementation](../src/release.mjs)
+5. A public paid launch still needs evidence from real teams that they return for another design decision and will pay at a price that covers delivery. The fixed calculations are ready to demonstrate. Open-ended design advice remains under supervised evaluation. [Review pilot findings](quality-pilot.md)
+
+### Reproduce the review gate
+
+Run both suites against the same generator and final editor. Each service run creates a separate local database in memory and saves a report under `reports/` after each terminal job. Use the two paths printed by the service runs as inputs to the grader. Use the grader's two output paths as inputs to the gate.
+
+```powershell
+$runDir = Join-Path 'reports' ([guid]::NewGuid().ToString())
+foreach ($suite in 'pilot', 'pitches') {
+  $suiteDir = Join-Path $runDir $suite
+  node src/cli/service-pilot.mjs --suite $suite --provider gemini --out $suiteDir
+  $snapshot = Get-ChildItem -LiteralPath $suiteDir -Filter 'service-*.json' -ErrorAction Stop | Select-Object -ExpandProperty FullName
+  node src/cli/grade-pilot.mjs $snapshot --judge-provider codex --judge-model gpt-5.6-sol --out $suiteDir
+}
+$grades = @(Get-ChildItem -LiteralPath $runDir -Recurse -Filter 'grades-*.json' | Select-Object -ExpandProperty FullName)
+node src/cli/release.mjs @grades
+```
+
+Use a separate signed-in development judge for this protocol. A grading outage can be retried on the same saved report. A withheld review stays withheld in that run. Any later rerun or model change gets its own result.

@@ -2,9 +2,24 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { analyzeStrategy } from '../src/strategy.mjs';
+import { answerStrategyQuestion } from '../src/strategy-question.mjs';
 
 const example = JSON.parse(readFileSync(new URL('../examples/mining-routes.json', import.meta.url)));
 const close = (actual, expected) => assert.ok(Math.abs(actual - expected) < 1e-12, `${actual} should equal ${expected}`);
+
+test('strategy tuning changes one rule and leaves ambiguous design questions for discussion', () => {
+  const original = analyzeStrategy(example);
+  const longer = answerStrategyQuestion('What if we have 3 turns?', original);
+  assert.equal(longer.candidate.input.turns, 3);
+  assert.deepEqual(original.input, example);
+  assert.equal(longer.candidate.observations, null);
+  const expensive = answerStrategyQuestion('What if the unlock costs 500?', original);
+  assert.equal(expensive.candidate.unlock.state, 'unreachable');
+  close(expensive.delta.unlockPercentagePoints, -80.5);
+  assert.equal(answerStrategyQuestion('What if Deep vault succeeds 20% and why is it fun?', original), null);
+  assert.equal(answerStrategyQuestion('What if Some other route succeeds 20%?', original), null);
+  assert.throws(() => answerStrategyQuestion('What if Deep vault succeeds 105%?', original), /between 0 and 100/);
+});
 
 test('different goals select different routes and unlock decisions adapt to the first outcome', () => {
   const { currency, unlock, openings, observations } = analyzeStrategy(example);

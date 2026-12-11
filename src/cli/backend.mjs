@@ -106,7 +106,9 @@ try {
         if (!worked) await wait(350);
       }
     };
-    await Promise.all([...Array(workers)].map(loop), ...(server ? [new Promise(r => server.once('close', r))] : []));
+    const running = Array.from({ length:workers }, loop);
+    if (server) running.push(new Promise(resolve => server.once('close', resolve)));
+    await Promise.all(running);
   } else {
     throw new Error('Commands: studio, serve, api, worker, key TENANT, revoke TENANT, login TENANT, stats, diagnose JOB');
   }

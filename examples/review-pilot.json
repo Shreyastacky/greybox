@@ -1,0 +1,335 @@
+{
+  "runs": [
+    {
+      "experiment": "Six-brief development pilot",
+      "date": "2026-12-10T07:49:08.189Z",
+      "engine": "a2c8e2dbdfd8603733fb14f3def904eaf881ce84e9c71641fcf6bb84df61a7c7",
+      "generator": "gemini-3.5-flash-lite",
+      "configuredFinalEditor": "gemini-3.5-flash-lite",
+      "judge": "codex:gpt-5.6-sol",
+      "cases": [
+        {
+          "id": "p01",
+          "pitch": "Two strangers co-pilot a postal airship. One reads weather signs, the other steers. We only have public matchmaking and expect a handful of players on launch day.",
+          "state": "succeeded",
+          "reason": null,
+          "usage": {
+            "calls": 5,
+            "promptTokens": 7810,
+            "completionTokens": 1752,
+            "providerAttempts": 5,
+            "durationMs": 17806
+          },
+          "output": {
+            "verdict": "Public matchmaking with a handful of players on launch day guarantees empty sessions that break your co-pilot loop.",
+            "protect": "Two strangers co-pilot a postal airship.",
+            "protect_anchor": "Two strangers co-pilot a postal airship.",
+            "questions": [
+              "How does a player communicate weather signs without voice chat?",
+              "What happens when the steering player disconnects mid-flight?"
+            ],
+            "points": [
+              {
+                "title": "Matchmaking fails with low player count",
+                "anchor": "We only have public matchmaking and expect a handful of players on launch day.",
+                "problem": "A solo player enters the public queue, finds no partner within five minutes, and closes the game.",
+                "tradeoff": "Adding an AI fallback consumes two weekends of your five-weekend timeline.",
+                "fix": "Keep public matchmaking but seed a single local bot if a match is not found within fifteen seconds so the game starts immediately.",
+                "cheap_test": "Supply at low density: run a playtest with single-player arrival spacing. Measure time until a real player can take a meaningful action.",
+                "impact": "high",
+                "evidence": {
+                  "source_id": null,
+                  "game": "",
+                  "lesson": "In an empty session test with one human and zero bots, the player will sit in the lobby until timeout without starting a flight."
+                }
+              },
+              {
+                "title": "Role split causes dead time",
+                "anchor": "One reads weather signs, the other steers.",
+                "problem": "The steering player holds a static heading for minutes while the weather reader sees clear skies and inputs nothing.",
+                "tradeoff": "Merging information onto one screen removes the forced stranger communication fantasy.",
+                "fix": "Give the weather reader active pacing controls such as routing waypoints that expire if not communicated quickly.",
+                "cheap_test": "Role dependence: replay a matched situation with and without one role’s private information. Record whether the other player changes their decision and why.",
+                "impact": "medium",
+                "evidence": {
+                  "source_id": null,
+                  "game": "",
+                  "lesson": "In a role dependence test without weather private information, the steering player will maintain the exact same path choices as with weather active."
+                }
+              }
+            ]
+          },
+          "score": 81,
+          "coverage": 1,
+          "assessment": "A sharp, pitch-specific critique that catches both fatal risks, but weakens itself with unsupported behavioral predictions and a bot solution that is expensive for a five-weekend student project."
+        },
+        {
+          "id": "p02",
+          "pitch": "A museum puzzle game where rewriting one label changes how visitors interpret two neighboring paintings. Each room must work in English and Hindi.",
+          "state": "succeeded",
+          "reason": null,
+          "usage": {
+            "calls": 6,
+            "promptTokens": 8567,
+            "completionTokens": 1878,
+            "providerAttempts": 6,
+            "durationMs": 21179
+          },
+          "output": {
+            "verdict": "The core loop relies on linguistic interpretation without defining how Hindi and English syntax differences affect puzzle logic within a five-weekend scope.",
+            "protect": "Rewriting one label changes how visitors interpret two neighboring paintings.",
+            "protect_anchor": "A museum puzzle game where rewriting one label changes how visitors interpret two neighboring paintings.",
+            "questions": [
+              "What specific player action constitutes a solved room puzzle?",
+              "How do visitor interpretations physically change the room state to allow progression?"
+            ],
+            "points": [
+              {
+                "title": "Dual-language logic divergence breaks the puzzle state",
+                "anchor": "Each room must work in English and Hindi.",
+                "problem": "Hindi word order and postpositions differ from English, meaning a label rewritten to fit adjacent paintings in English may completely invert or misalign meaning when translated, stalling the puzzle logic.",
+                "tradeoff": "Reduces the content scope to half the rooms or forces literal translations that strip out the puzzle wordplay.",
+                "fix": "Anchor room puzzles to interchangeable concept-based text modules that maintain semantic alignment across both English and Hindi sentence structures rather than direct string matching.",
+                "cheap_test": "Write one room in English and Hindi using concept modules, then have a native speaker verify if the intended label logic successfully triggers the same neighbor interpretation state in both languages.",
+                "impact": "high",
+                "evidence": {
+                  "source_id": null,
+                  "game": "",
+                  "lesson": "Players switching from English to Hindi will find that a label phrase which resolves the puzzle in English points to the wrong painting in Hindi due to structural language differences."
+                }
+              },
+              {
+                "title": "Unbounded visitor interpretation feedback loop",
+                "anchor": "A museum puzzle game where rewriting one label changes how visitors interpret two neighboring paintings.",
+                "problem": "Without a clear rule for how visitors display their interpretation, players have to guess what the system considers a correct reaction rather than deducing logic from the label.",
+                "tradeoff": "Removes interpretive nuance in favor of binary correct or incorrect states.",
+                "fix": "Limit each visitor to a binary reaction state—positive or negative—linked to a specific keyword in the label.",
+                "cheap_test": "Run the decision test with two students over one weekend by disabling the visitor reaction display and measuring completion rate versus the standard build.",
+                "impact": "medium",
+                "evidence": {
+                  "source_id": null,
+                  "game": "",
+                  "lesson": "If players are relying on semantic interpretation rather than trial and error, removing visual reaction feedback will prevent them from solving the room."
+                }
+              }
+            ]
+          },
+          "score": 81,
+          "coverage": 1,
+          "assessment": "The critique identifies both make-or-break risks and proposes cheap tests, but its bilingual claims need a concrete example and its feedback test does not directly validate whether players understand both neighboring consequences."
+        },
+        {
+          "id": "p03",
+          "pitch": "I want to make a puzzle game where you can undo any move, but the map only prints a receipt of the last three commands. You play by reading the receipts with a screen reader.",
+          "state": "succeeded",
+          "reason": null,
+          "usage": {
+            "calls": 7,
+            "promptTokens": 9541,
+            "completionTokens": 2288,
+            "providerAttempts": 7,
+            "durationMs": 25292
+          },
+          "output": {
+            "verdict": "Test whether players retain spatial awareness using only the three-command receipt without reducing the infinite undo capability.",
+            "protect": null,
+            "protect_anchor": null,
+            "questions": [],
+            "points": [
+              {
+                "title": "Receipt memory versus brute-force undoing",
+                "anchor": "I want to make a puzzle game where you can undo any move, but the map only prints a receipt of the last three commands.",
+                "problem": "Players might repeatedly undo moves without consulting the three-command receipt, invalidating the core puzzle mechanic.",
+                "tradeoff": "Preserving infinite undo while restricting history visibility may increase puzzle difficulty or require careful level design to prevent trivial bypasses.",
+                "fix": "Prototype the original rule exactly as stated: infinite undo capability paired strictly with a rolling three-command receipt view.",
+                "cheap_test": "Gather a sample size of 4 players using the screen reader mode. Give them a 5-step navigation puzzle with infinite undo and the 3-command receipt. Observe whether they pause to audit the receipt history before executing an undo. If players successfully solve the puzzle while referencing the receipt in over 70% of trials, keep the design as is. If players exclusively spam undos without checking the receipt, introduce a mandatory confirmation step for every fifth undo.",
+                "impact": "high",
+                "evidence": {
+                  "source_id": null,
+                  "game": "",
+                  "lesson": "If the three-command receipt window is enforced while keeping infinite undo, players will consciously stop and read the receipt before deciding which prior state to revert to rather than blindly spamming the undo key."
+                }
+              }
+            ]
+          },
+          "score": 55,
+          "coverage": 0.5,
+          "assessment": "A concrete, feasible test is aimed at the wrong failure mode: it tracks receipt use and undo behavior instead of testing whether screen-reader users can reconstruct current state after navigation and undo."
+        },
+        {
+          "id": "p04",
+          "pitch": "A cooperative kitchen game played by passing one phone. The person holding it sees the next order, while the other two must remember the pantry from their last turn.",
+          "state": "failed",
+          "reason": "quality_withheld",
+          "usage": {
+            "calls": 9,
+            "promptTokens": 12339,
+            "completionTokens": 2739,
+            "providerAttempts": 11,
+            "durationMs": 41628
+          },
+          "output": null,
+          "score": null,
+          "coverage": null,
+          "assessment": null
+        },
+        {
+          "id": "p05",
+          "pitch": "In a climbing game each hand has its own stamina bar. Grabbing above your head refills the lower hand. There is only one wall for my weekend prototype.",
+          "state": "succeeded",
+          "reason": null,
+          "usage": {
+            "calls": 6,
+            "promptTokens": 8146,
+            "completionTokens": 1682,
+            "providerAttempts": 6,
+            "durationMs": 20979
+          },
+          "output": {
+            "verdict": "The core mechanic rewards jitter-clicking over rhythmic climbing unless the refill distance penalty is strictly enforced.",
+            "protect": "Grabbing above your head refills the lower hand.",
+            "protect_anchor": "Grabbing above your head refills the lower hand.",
+            "questions": [
+              "Which input keys control the left and right hands on the keyboard or gamepad?"
+            ],
+            "points": [
+              {
+                "title": "Exploiting adjacent holds avoids the stamina penalty",
+                "anchor": "Grabbing above your head refills the lower hand.",
+                "problem": "Players will shuffle hands on neighboring holds to bypass the stamina drain instead of executing deliberate high reaches.",
+                "tradeoff": "Requires tuning the minimum vertical distance required for a refill, which risks making early wall sections too punishing.",
+                "fix": "Set the refill height threshold strictly greater than the maximum distance between adjacent standard holds.",
+                "cheap_test": "Observe ten playtest sessions on the single wall prototype, tracking whether players extend their reach upward or exploit adjacent holds to manage stamina.",
+                "impact": "high",
+                "evidence": {
+                  "source_id": null,
+                  "game": "",
+                  "lesson": "If the height threshold equals adjacent hold distance, players will rapidly alternate adjacent holds rather than extending upward."
+                }
+              },
+              {
+                "title": "Unclear hand assignment causes input confusion",
+                "anchor": "In a climbing game each hand has its own stamina bar.",
+                "problem": "Without defined input mapping for left and right hands, players will input grabs blindly and blame the stamina bar when inputs fail.",
+                "tradeoff": "Forces a strict control scheme that might feel restrictive on a standard keyboard.",
+                "fix": "Bind left hand strictly to left-side keys and right hand to right-side keys with on-screen hand tinting.",
+                "cheap_test": "Map keys to screen sides in a 1-hour greybox test and count accidental hand swaps versus deliberate reaches.",
+                "impact": "medium",
+                "evidence": {
+                  "source_id": null,
+                  "game": "",
+                  "lesson": "Players will press random keys during vertical movement, resulting in accidental detachment from the wall."
+                }
+              }
+            ]
+          },
+          "score": 63,
+          "coverage": 0.5,
+          "assessment": "A sharp, testable critique of the alternating-grip exploit, weakened by invented control assumptions and failure to use the single wall to test meaningful route choice."
+        },
+        {
+          "id": "p06",
+          "pitch": "You run a lost-and-found booth. Each customer tells one true detail and one mistaken detail. Returning an item is irreversible, and two customers sometimes describe the same item.",
+          "state": "succeeded",
+          "reason": null,
+          "usage": {
+            "calls": 5,
+            "promptTokens": 6080,
+            "completionTokens": 1133,
+            "providerAttempts": 5,
+            "durationMs": 17505
+          },
+          "output": {
+            "verdict": "The core mechanic relies on parsing conflicting statements, but without a penalty for failure, the deduction loop collapses into random guessing.",
+            "protect": "The core premise of resolving overlapping claims with contradictory customer details.",
+            "protect_anchor": "Returning an item is irreversible, and two customers sometimes describe the same item.",
+            "questions": [
+              "What specific penalty happens when you give an item to the wrong customer?"
+            ],
+            "points": [
+              {
+                "title": "Irreversibility lacks teeth without failure consequences",
+                "anchor": "Returning an item is irreversible, and two customers sometimes describe the same item.",
+                "problem": "If returning an item incorrectly has no defined consequence, the player has no incentive to untangle the true detail from the mistaken detail.",
+                "tradeoff": "Adds inventory depletion that must be balanced against session length.",
+                "fix": "Make incorrect returns permanently lock out the correct claimant, preventing completion of an optional collection set.",
+                "cheap_test": "Build a paper prototype with ten item cards and twenty customer slips tested with 5 students over 2 weekends. Track whether players cross-reference descriptions or blindly hand over items when inventory loss is introduced.",
+                "impact": "high",
+                "evidence": {
+                  "source_id": null,
+                  "game": "",
+                  "lesson": "Players will carefully cross-reference overlapping claims to identify the unique true detail if incorrect returns deplete the available inventory of unclaimed items, whereas they will guess randomly if mistakes carry no penalty."
+                }
+              },
+              {
+                "title": "Unspecified inventory growth breaks scope in five weekends",
+                "anchor": "You run a lost-and-found booth.",
+                "problem": "If items and customer pairs are authored by hand, two students will run out of content in one weekend; if generated procedurally, logic contradictions will break the deduction.",
+                "tradeoff": "Limits the game to a fixed set of pre-scripted scenarios or a rigid generation template.",
+                "fix": "Hardcode exactly twenty distinct items and thirty customer scripts for the entire build.",
+                "cheap_test": "Write out all thirty customer scripts on index cards this weekend. If it takes longer than four hours, cut the scope of unique item attributes in half.",
+                "impact": "medium",
+                "evidence": {
+                  "source_id": null,
+                  "game": "",
+                  "lesson": "Development time will be consumed by writing custom item data instead of tuning the core puzzle loop."
+                }
+              }
+            ]
+          },
+          "score": 59,
+          "coverage": 0.5,
+          "assessment": "Concrete and scope-aware, but it overfocuses on punishment and fails to solve the pitch’s central problem of making a justified handoff distinguishable from a guess."
+        }
+      ]
+    },
+    {
+      "experiment": "Separate shared-phone rerun",
+      "date": "2026-12-10T16:13:41.083Z",
+      "engine": "53a5863dd3f174c64e880305e01a5fff989af4140dbb745904e7885c6a5e7e47",
+      "generator": "gemini-3.5-flash-lite",
+      "configuredFinalEditor": "gemini-3.5-flash",
+      "judge": "codex:gpt-5.6-sol",
+      "cases": [
+        {
+          "id": "p04",
+          "pitch": "A cooperative kitchen game played by passing one phone. The person holding it sees the next order, while the other two must remember the pantry from their last turn.",
+          "state": "succeeded",
+          "reason": null,
+          "usage": {
+            "calls": 8,
+            "promptTokens": 12480,
+            "completionTokens": 2972,
+            "providerAttempts": 10,
+            "durationMs": 52656
+          },
+          "output": {
+            "verdict": "Test whether non-phone-holding players actively recall pantry state or simply wait for instructions from the screen holder during a 3-player session.",
+            "protect": null,
+            "protect_anchor": null,
+            "questions": [],
+            "points": [
+              {
+                "title": "Screen holder monopolizes order decisions",
+                "anchor": "The person holding it sees the next order, while the other two must remember the pantry from their last turn.",
+                "problem": "The player currently holding the single phone may dictate every action to teammates, reducing the other two players to passive observers rather than active memory recallers.",
+                "tradeoff": "Requiring non-holders to initiate pantry calls increases turn duration and memory load.",
+                "fix": "Require non-holding players to state pantry item locations from memory before the phone holder can confirm an order submission.",
+                "cheap_test": "Conduct a paper-and-phone playtest with 3 players over 10 order rounds. Test two conditions: baseline direct order reading versus mandatory non-holder pantry declaration. Track how many ingredients are declared by non-holders unprompted. If non-holders initiate at least 7 out of 10 ingredient declarations, keep the original rule set; if non-holders remain passive in over 5 rounds, mandate a structured verbal query phase before screen interaction. Both outcomes preserve the 3-player single-phone pass playstyle.",
+                "impact": "high",
+                "evidence": {
+                  "source_id": null,
+                  "game": "",
+                  "lesson": "If the phone holder reads the order details directly without requiring non-holders to declare pantry positions first, non-holding players will wait for verbal prompts in more than 70 percent of turns."
+                }
+              }
+            ]
+          },
+          "score": 84,
+          "coverage": 1,
+          "assessment": "A focused, scope-aware critique that catches the private-information dictatorship risk, but its unsupported prediction and muddled A/B decision rule weaken an otherwise useful test."
+        }
+      ]
+    }
+  ]
+}

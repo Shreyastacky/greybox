@@ -3,10 +3,13 @@ import { runRoast } from '../pipeline.mjs';
 import { answerQuestion } from '../discussion.mjs';
 import { NeedsInputError, QualityError, qualityVersion } from '../quality.mjs';
 import { inferenceLimits } from '../inference.mjs';
+import { createHash } from 'node:crypto';
 
 export function workerProfile(cfg) {
   const model = cfg.provider === 'mock' ? 'mock' : cfg.model;
-  return JSON.stringify([cfg.provider,model,cfg.auditModel || model,qualityVersion]);
+  const profile = [cfg.provider,model,cfg.auditModel || model,qualityVersion];
+  if (cfg.provider !== 'mock' && cfg.repairModel && cfg.repairModel !== model) profile.push(cfg.repairModel);
+  return JSON.stringify(profile);
 }
 
 export async function processNext(db, cfg, { leaseMs = 60000, deadlineMs = inferenceLimits.deadlineMs, maxAttempts = inferenceLimits.maxAttempts } = {}) {
@@ -21,9 +24,11 @@ export async function processNext(db, cfg, { leaseMs = 60000, deadlineMs = infer
   }, Math.max(10, Math.floor(leaseMs / 3)));
   let client, output = null, error = null, diagnostic = null, attempts = 0;
   try {
+    const account = createHash('sha256').update(JSON.stringify([cfg.baseUrl || cfg.provider,cfg.apiKey])).digest('hex');
     client = makeClient({ ...cfg, judgeProvider: undefined, signal: controller.signal, maxOutputTokens: inferenceLimits.maxOutputTokens,
-      onAttempt(stage) {
-        const reservation = db.reserveCall(job,stage,maxAttempts);
+      reserveProviderSlot: spacing => db.reserveProviderSlot(account,spacing),
+      onAttempt(stage, model) {
+        const reservation = db.reserveCall(job,stage,maxAttempts,cfg.provider,model);
         if (reservation.error) { controller.abort(reservation.error); controller.signal.throwIfAborted(); }
         attempts++;
         return reservation.seq;
@@ -36,7 +41,8 @@ export async function processNext(db, cfg, { leaseMs = 60000, deadlineMs = infer
       // The designer-facing reading of their brief: powers the Idea Card.
       const design = { fantasy: d.fantasy ?? null, verbs: d.verbs ?? [], core_loop: d.core_loop ?? [],
         session_shape: d.session_shape ?? null, unknowns: d.unknowns ?? [] };
-      output = { ...identity, output: result.output, design, ...(result.worksheet ? { worksheet: result.worksheet } : {}), ...(result.strategy ? { strategy: result.strategy } : {}), quality: { version: result.quality.version,
+      output = { ...identity, output: result.output, design, ...(result.worksheet ? { worksheet: result.worksheet } : {}),
+        ...(result.strategy ? { strategy: result.strategy } : {}), ...(result.timing ? { timing: result.timing } : {}), quality: { version: result.quality.version,
         evidenceVersion: result.quality.evidenceVersion, auditModel:result.quality.auditModel,
         requirements:result.quality.requirements, passes: result.quality.checks.length, path: result.quality.path } };
     } else {

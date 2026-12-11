@@ -3,10 +3,12 @@ const json = text => (text == null ? null : JSON.parse(text));
 
 export function presentJob(row, usage, stage = null) {
   let nextAction;
-  if (row.kind === 'review' && row.state === 'failed' && ['quality_withheld','model_contract','provider_failed','deadline'].includes(row.error)) {
+  if (row.kind === 'review' && row.state === 'failed' && ['quality_withheld','model_contract','provider_failed','model_budget','worker_interrupted','deadline'].includes(row.error)) {
     const { pitch, context } = JSON.parse(row.payload);
     const methods = playtestMethods(pitch, context);
-    nextAction = { source: 'playtest_guide', pitch, methods: methods.length ? methods : [
+    nextAction = { source: 'playtest_guide', pitch,
+      ...(context?.balance || context?.strategy || context?.timing ? { worksheetsUrl:'/v1/reviews/' + row.id + '/worksheets' } : {}),
+      methods: methods.length ? methods : [
       'Prototype one repeatable player choice. Ask the player to predict its consequence, observe the outcome, then record what they choose on the next attempt.',
     ] };
   }

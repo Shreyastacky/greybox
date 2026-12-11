@@ -2,6 +2,7 @@ import { INTENSITIES } from './prompts.mjs';
 import { balanceInputs, calculateBalance } from './balance.mjs';
 import { RequestError } from './request-error.mjs';
 import { strategyInputs } from './strategy.mjs';
+import { timingInputs } from './timing.mjs';
 export { RequestError };
 
 export function field(value, label, max, required = true) {
@@ -29,5 +30,6 @@ export function brief(input) {
   if (requirements.length) context.requirements = requirements.map(r => field(r, 'Requirement', 240));
   if (ctx.balance !== undefined) context.balance = balanceInputs(calculateBalance(ctx.balance));
   if (ctx.strategy !== undefined) context.strategy = strategyInputs(ctx.strategy);
+  if (ctx.timing !== undefined) context.timing = timingInputs(ctx.timing);
   return { title, pitch, context, intensity };
 }

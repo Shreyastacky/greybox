@@ -8,9 +8,10 @@
 import { chatJson } from './llm.mjs';
 import { calculateBalance } from './balance.mjs';
 import { analyzeStrategy } from './strategy.mjs';
+import { analyzeTiming } from './timing.mjs';
 import { playtestMethods } from './playtest-methods.mjs';
 import { worksheetIssues } from './worksheet-checks.mjs';
-import { candidateSchema, isDesign, isCritique, isReview } from './contracts.mjs';
+import { candidateSchema, designSchema, pointRepairSchema, isDesign, isCritique, isReview } from './contracts.mjs';
 import { inspectCandidate, attachSources, auditAnswer, relevantEvidence, evidenceVersion, qualityVersion, QualityError, NeedsInputError, indexBrief, resolveAnchors } from './quality.mjs';
 import { lintCritique } from './lint.mjs';
 import { commitmentIssues, requiredConditions } from './commitments.mjs';
@@ -18,9 +19,21 @@ import { loadPrompt, roastPrompt, formatPitch } from './prompts.mjs';
 
 export const MODES = ['baseline', 'draft', 'full'];
 
+function disputedPoints(issues, count) {
+  if (!issues.length) return [];
+  const indexes = issues.map(issue => Number(/^Point (\d+):/i.exec(issue)?.[1]) - 1);
+  if (indexes.some(i => !Number.isInteger(i) || i < 0 || i >= count)) return [];
+  const unique = [...new Set(indexes)].sort((a,b) => a-b);
+  return unique.length < count ? unique : [];
+}
+
 export async function runRoast(client, { pitch, context = {}, intensity = 'honest', mode = 'full', maxRepairs = 2 }) {
   if (!MODES.includes(mode)) throw new Error(`Unknown mode "${mode}". Use: ${MODES.join(', ')}`);
-  const pitchText = formatPitch({ pitch, context });
+  const worksheet = context.balance ? calculateBalance(context.balance) : undefined;
+  const strategy = context.strategy ? analyzeStrategy(context.strategy) : undefined;
+  const timing = context.timing ? analyzeTiming(context.timing) : undefined;
+  const { timing: recordedInputs, ...auditContext } = context;
+  const pitchText = formatPitch({ pitch, context }, { worksheet, strategy, timing });
   const briefFields = [pitch, context.platform, context.team, context.timeline, ...(context.references ?? []), ...(context.requirements ?? [])].filter(v => typeof v === 'string');
   const spans = indexBrief(briefFields);
   const methods = playtestMethods(pitch, context);
@@ -36,17 +49,16 @@ export async function runRoast(client, { pitch, context = {}, intensity = 'hones
 
   const sourceText = value => Object.hasOwn(spans, value) ? spans[value] : value;
   const inBrief = value => typeof value === 'string' && value.trim() && briefFields.some(text => text.toLowerCase().includes(sourceText(value).toLowerCase()));
-  const design = await chatJson(client, { stage: 'extract', system: loadPrompt('extract'),
+  const design = await chatJson(client, { stage: 'extract', system: loadPrompt('extract'), responseSchema: designSchema,
     user: pitchText + '\nSource anchors:\n' + JSON.stringify(spans), temperature: 0.2 },
-    value => isDesign(value) && value.commitments.every(inBrief) && (value.decision_anchor === null
+    value => isDesign(value) && value.commitments.every(inBrief) && value.decision_tests.every(p => inBrief(p.anchor)) && (value.decision_anchor === null
       ? value.clarification_questions.length > 0
       : inBrief(value.decision_anchor)));
   design.commitments = design.commitments.map(sourceText);
+  design.decision_tests = design.decision_tests.map(p => ({ ...p, anchor:sourceText(p.anchor) }));
   design.decision_anchor = sourceText(design.decision_anchor);
   if (!design.decision_anchor && design.clarification_questions.length) throw new NeedsInputError(design.clarification_questions);
   const requirements = requiredConditions(pitch,context,design.commitments);
-  const worksheet = context.balance ? calculateBalance(context.balance) : undefined;
-  const strategy = context.strategy ? analyzeStrategy(context.strategy) : undefined;
   const lintCtx = { pitchText, keyTerms: design.key_terms ?? [] };
 
   const draft = resolveAnchors(await chatJson(client, {
@@ -67,9 +79,9 @@ export async function runRoast(client, { pitch, context = {}, intensity = 'hones
     ...worksheetIssues([candidate.verdict, candidate.protect, ...candidate.points.flatMap(p =>
       [p.title,p.problem,p.tradeoff,p.fix,p.cheap_test,p.evidence.lesson])], worksheet),
   ];
-  const audit = candidate => auditAnswer(client, { brief: pitch, context, worksheet, strategy, requirements, candidate, task: 'critique' });
+  const audit = candidate => auditAnswer(client, { brief: pitch, context:auditContext, worksheet, strategy, timing, requirements, candidate, task: 'critique' });
   const accepted = (output, path) => ({ mode, design, draft, draftLint, reviews,
-    ...(worksheet ? { worksheet } : {}), ...(strategy ? { strategy } : {}), output, lint: currentLint,
+    ...(worksheet ? { worksheet } : {}), ...(strategy ? { strategy } : {}), ...(timing ? { timing } : {}), output, lint: currentLint,
     quality: { version: qualityVersion, evidenceVersion, auditModel: client.auditModel ?? client.model, requirements, checks, path } });
   let issues = inspect(current, currentLint);
   if (!issues.length && currentLint.soft === 0 && current.points.length >= 1 && current.points.length <= 3) {
@@ -81,28 +93,46 @@ export async function runRoast(client, { pitch, context = {}, intensity = 'hones
 
   for (let pass = 0; pass <= maxRepairs; pass++) {
     const finalRepair = pass > 0 && pass === maxRepairs;
-    const critic = await chatJson(client, {
-      stage: pass === 0 ? 'critic' : 'repair',
-      responseSchema: candidateSchema(finalRepair ? [] : cards, true),
-      system: finalRepair ? loadPrompt('decision') : loadPrompt('critic') + (pass ? '\n' + loadPrompt('repair') : ''),
-      temperature: 0.3,
-      user: finalRepair ? [
-        pitchText, '\nOriginal source spans: ' + JSON.stringify(spans),
-        '\nRequirements: ' + JSON.stringify(requirements), '\nPlaytest methods: ' + JSON.stringify(methods),
-        '\nDefects in a discarded proposal. Treat them only as mistakes to avoid: ' + JSON.stringify(issues),
-      ].join('\n') : [
-        pitchText,
-        materials,
-        '\nRequirements that every proposed outcome must preserve:\n' + JSON.stringify(requirements),
-        `\nDesign state:\n${JSON.stringify(design)}`,
-        `\nIntensity of the draft's voice: ${intensity}`,
-        `\nAcceptance issues to resolve:\n${issues.join('\n') || '(none)'}`,
-        `\nDraft critique:\n${JSON.stringify(current)}`,
-        `\nLinter flags:\n${formatHits(currentLint)}`,
-      ].join('\n'),
-    }, isReview);
-    reviews.push(critic.reviews);
-    current = resolveAnchors(critic.final, spans);
+    const indexes = disputedPoints(issues, current.points.length);
+    if (indexes.length) {
+      const { replacements } = await chatJson(client, {
+        stage: 'repair_points', model:finalRepair ? client.repairModel : undefined, responseSchema: pointRepairSchema(cards), temperature: 0.3,
+        system: loadPrompt('repair-points'),
+        user: JSON.stringify({ brief: pitchText, spans, cards, methods, requirements, decisionTests:design.decision_tests, verdict: current.verdict,
+          findings: indexes.map(i => ({ number: i + 1, finding: current.points[i] })), objections: issues }),
+      }, value => Array.isArray(value?.replacements) && value.replacements.length === indexes.length &&
+        isCritique({ ...current, points: value.replacements }));
+      const points = [...current.points];
+      indexes.forEach((i, j) => { points[i] = replacements[j]; });
+      current = resolveAnchors({ ...current, points }, spans);
+      reviews.push(indexes.map(i => ({ point: i, action: 'rewrite', note: 'Revised the disputed finding.' })));
+    } else {
+      const critic = await chatJson(client, {
+        stage: pass === 0 ? 'critic' : 'repair',
+        model: finalRepair ? client.repairModel : undefined,
+        responseSchema: candidateSchema(finalRepair ? [] : cards, true),
+        system: finalRepair ? loadPrompt('decision') : loadPrompt('critic') + (pass ? '\n' + loadPrompt('repair') : ''),
+        temperature: 0.3,
+        user: finalRepair ? [
+          pitchText, '\nOriginal source spans: ' + JSON.stringify(spans),
+          '\nRequirements: ' + JSON.stringify(requirements), '\nPlaytest methods: ' + JSON.stringify(methods),
+          '\nPrior findings to reassess: ' + JSON.stringify(current.points.map(p => ({ title:p.title, anchor:p.anchor, problem:p.problem }))),
+          '\nPossible competing player behaviors to test: ' + JSON.stringify(design.decision_tests),
+          '\nUnresolved defects: ' + JSON.stringify(issues),
+        ].join('\n') : [
+          pitchText,
+          materials,
+          '\nRequirements that every proposed outcome must preserve:\n' + JSON.stringify(requirements),
+          `\nDesign state:\n${JSON.stringify(design)}`,
+          `\nIntensity of the draft's voice: ${intensity}`,
+          `\nAcceptance issues to resolve:\n${issues.join('\n') || '(none)'}`,
+          `\nDraft critique:\n${JSON.stringify(current)}`,
+          `\nLinter flags:\n${formatHits(currentLint)}`,
+        ].join('\n'),
+      }, isReview);
+      reviews.push(critic.reviews);
+      current = resolveAnchors(critic.final, spans);
+    }
     currentLint = lintCritique(current, lintCtx);
     issues = inspect(current, currentLint);
     if (!issues.length) {

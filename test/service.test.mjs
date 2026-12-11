@@ -88,13 +88,14 @@ test('jobs survive restart, a stale lease cannot publish, repeated worker loss i
 
 test('a repeated semantic defect is withheld and a repair receives the specific objection', async () => {
   const inputs = [];
-  const client = { chat: async req => {
+  const client = { repairModel:'final-editor', chat: async req => {
     inputs.push(req);
     return req.stage === 'audit' ? '{"checks":[],"issues":["The fix removes the two-player premise."]}' : mockChat(req);
   } };
   await assert.rejects(runRoast(client,input), { name:'Error', message:/withheld.*two-player/ });
   assert.equal(inputs.filter(r => r.stage === 'audit').length,3);
   assert.match(inputs.find(r=>r.stage==='repair').user,/fix removes the two-player/);
+  assert.deepEqual(inputs.filter(r=>r.model === 'final-editor').map(r=>r.stage), ['repair']);
 });
 
 test('fabricated source ids and anchors cannot reach a customer, verified facts come from the catalog', async () => {

@@ -165,6 +165,47 @@ test('strategy preview survives review, export and zero-call recall', async t =>
   assert.equal(reply.status, 200);
   assert.equal(reply.body.result.answer, preview.body.summary);
   assert.equal(reply.body.usage.providerAttempts, 0);
+  const question = 'What if Deep vault succeeds 20% of the time?';
+  const standalone = await api('/v1/strategy/question', { body: { strategy, question } });
+  assert.equal(standalone.status, 200);
+  assert.deepEqual(standalone.body.candidate.currency.actions, ['Crystal vein']);
+  assert.ok(Math.abs(standalone.body.delta.unlockPercentagePoints + 4.5) < 1e-10);
+  assert.equal(standalone.body.candidate.observations, null);
+  const variant = await api('/v1/reviews/' + id + '/questions', { nonce: 'route-change', body: { question } });
+  assert.equal(variant.status, 200);
+  assert.equal(variant.body.result.answer, standalone.body.answer);
+  assert.equal(variant.body.usage.providerAttempts, 0);
+  assert.deepEqual(db.get('studio', id).result.strategy.input, strategy);
+  const revisedExport = await api('/v1/reviews/' + id + '/brief');
+  assert.ok(revisedExport.body.includes(question));
+  assert.ok(revisedExport.body.includes(standalone.body.answer));
+  assert.ok(!revisedExport.body.includes('Show me the player strategy'));
+});
+
+test('recorded timing replays identically through the HTTP worksheet, review export and local recall', async t => {
+  const { base, db } = await start(t);
+  const api = client(base, { authorization:'Bearer ' + db.issue('rhythm-studio') });
+  const body = JSON.parse(readFileSync(new URL('../examples/rhythm-timing.json', import.meta.url)));
+  const preview = await api('/v1/timing', { body });
+  assert.equal(preview.status, 200);
+  assert.equal(preview.body.candidate.rescued, 6);
+  const { body:project } = await api('/v1/projects', { nonce:'timing', body:{ ...brief, context:{ timing:body } } });
+  const path = '/v1/reviews/' + project.job.id;
+  const immediate = await api(path + '/worksheets');
+  assert.equal(immediate.body.state, 'queued');
+  assert.equal(immediate.body.timing.candidate.rescued, 6);
+  const outsider = client(base, { authorization:'Bearer ' + db.issue('other-studio') });
+  assert.equal((await outsider(path + '/worksheets')).status, 404);
+  await processNext(db,mock);
+  assert.deepEqual((await api(path + '/worksheets')).body.timing, immediate.body.timing);
+  assert.ok((await api(path + '/brief')).body.includes(preview.body.summary));
+  const reply = await api(path + '/questions', { nonce:'recall', body:{ question:'How many inputs were late?' } });
+  assert.equal(reply.body.result.answer, preview.body.summary);
+  assert.equal(reply.body.usage.providerAttempts, 0);
+  await api(path + '/questions', { nonce:'design', body:{ question:'How should we plan the next timing test?' } });
+  const input = db.claim(1000).input;
+  assert.equal(input.constraints.timing, undefined);
+  assert.equal(input.timing.current.late, 7);
 });
 
 test('balance worksheets survive a review and explicit recall is immediate, metered at zero and isolated', async t => {

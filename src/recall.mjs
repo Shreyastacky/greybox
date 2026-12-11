@@ -1,6 +1,8 @@
 import { describeBalance } from './balance-summary.mjs';
 import { answerBalanceQuestion } from './balance-question.mjs';
 import { strategyBrief } from './strategy.mjs';
+import { answerStrategyQuestion } from './strategy-question.mjs';
+import { timingBrief } from './timing.mjs';
 
 // Only explicit requests to retrieve an existing record take this route.
 // Questions about causes, recommendations or changes go to the design assistant.
@@ -8,6 +10,9 @@ export function recallAnswer(material, reviewId) {
   const question = material.question.trim().toLowerCase().replace(/[.?!]+$/, '').replace(/\s+/g, ' ');
   function result(source, answer) {
     return { provider: 'local', model: null, source, reviewId, answer };
+  }
+  if (material.timing && /^(?:show (?:me )?(?:the |my )?timing (?:results|worksheet)|how many inputs were late)$/.test(question)) {
+    return result('timing', timingBrief(material.timing));
   }
   if (material.strategy && /^(?:show (?:me )?(?:the |my )?player strategy|which opening gives the best unlock chance)$/.test(question)) {
     return result('strategy', strategyBrief(material.strategy));
@@ -26,6 +31,6 @@ export function recallAnswer(material, reviewId) {
     if (!material.worksheet) return result('worksheet', 'This review has no balance worksheet.');
     return result('worksheet', describeBalance(material.worksheet));
   }
-  const calculated = answerBalanceQuestion(question, material.worksheet);
+  const calculated = answerStrategyQuestion(material.question, material.strategy) ?? answerBalanceQuestion(question, material.worksheet);
   return calculated ? { provider: 'local', model: null, reviewId, ...calculated } : null;
 }

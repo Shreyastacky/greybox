@@ -19,11 +19,13 @@ Return ONLY a JSON object with exactly these keys:
   "unknowns": ["missing information that could change the advice; at most 3"],
   "decision_anchor": "copy one continuous quote showing a player action, mechanic, rule or concrete delivery constraint, or null if none exists",
   "clarification_questions": ["only for a brief with NO decision_anchor; otherwise exactly []"],
-  "commitments": ["up to four source quotes for genuinely fixed targets: required language/access/device, intentional player roles, or an explicitly mandatory feature"]
+  "commitments": ["up to four source quotes for genuinely fixed targets: required language/access/device, intentional player roles, or an explicitly mandatory feature"],
+  "decision_tests": [{"anchor":"B ID for the rule being tested","intended":"one concrete move a player might make and the cue or incentive for it","shortcut":"another plausible move under those exact rules that bypasses the intended decision","observation":"one controlled change in the situation and the visible difference between those two behaviors"}]
 }
 
 Rules:
 - Use the supplied B IDs for decision_anchor and commitments when possible. The server resolves those IDs into the original source text.
+- Trace a first play and a repeat play under the original rule. Keep zero to two distinct decision_tests, each tied to a source anchor. If the brief contains two interacting loops, consider what the player does in each. Check who acts, what information they have and where the reward goes. If a rule is ambiguous, express that uncertainty instead of silently choosing an interpretation. These are competing hypotheses. Never predict an exact share of players, a time to boredom, or engineering effort. Return [] when the pitch supplies no testable behavior.
 - A description of the current mechanic is not automatically a requirement to ship that implementation verbatim. Put tunable rules, quantities and timings in core_loop. Keep team size and timeline in constraints. Prefer a short literal quote when a full B span would mix a requirement with a tunable detail. Return [] for commitments when there are no fixed targets.
 - A game with one stated mechanic is reviewable even when the win condition or business model is unknown. Missing details for a reviewable pitch belong only in unknowns. A mood alone, such as "whimsical and sad", has no decision anchor. Ask for one player action in that case.
 - Use "unknown" rather than guessing. An empty list is fine.

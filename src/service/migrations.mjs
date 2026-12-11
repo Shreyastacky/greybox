@@ -52,6 +52,13 @@ export const migrations = Object.freeze([
   `
     ALTER TABLE playtests ADD COLUMN cohort TEXT;
   `,
+  `
+    CREATE TABLE provider_pacing (account TEXT PRIMARY KEY, next_start INTEGER NOT NULL);
+  `,
+  `
+    ALTER TABLE model_calls ADD COLUMN provider TEXT;
+    ALTER TABLE model_calls ADD COLUMN model TEXT;
+  `,
 ]);
 
 export function migrate(db) {

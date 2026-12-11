@@ -16,6 +16,7 @@ const args = parseArgs(process.argv.slice(2));
 const cfg = getConfig({
   provider: args.provider,
   model: args.model,
+  repairModel: args['repair-model'],
   judgeModel: args['judge-model'],
   judgeProvider: args['judge-provider'],
   codexModel: args['codex-model'],
@@ -46,7 +47,7 @@ const records = await runEval(client, items, { modes, intensity, gradeDraft: !pa
 const summary = summarise(records, modes);
 
 const meta = {
-  suite, dataset, engine, auditModel: client.auditModel,
+  suite, dataset, engine, auditModel: client.auditModel, repairModel: client.repairModel,
   ...(paired ? { comparison: comparePairs(records, items.map(i => i.id)) } : {}),
   date: new Date().toISOString(),
   provider: client.provider,

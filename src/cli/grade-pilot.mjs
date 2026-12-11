@@ -15,7 +15,8 @@ if (args._.length !== 1 || typeof args['judge-model'] !== 'string') {
   throw new Error('Usage: node src/cli/grade-pilot.mjs <service-pilot.json> --judge-model MODEL [--judge-provider PROVIDER]');
 }
 const source = JSON.parse(readFileSync(args._[0],'utf8'));
-const items = loadSuite('pilot');
+const suite = source.suite ?? 'pilot';
+const items = loadSuite(suite);
 if (source.dataset !== digest(items) || !Array.isArray(source.records)) throw new Error('The pilot corpus does not match this snapshot.');
 const cfg = getConfig({judgeProvider:args['judge-provider'], judgeModel:args['judge-model']});
 const client = makeClient(cfg);
@@ -31,7 +32,7 @@ for (const row of source.records) {
   if (!item || ids.has(row.id)) throw new Error('Unknown or duplicate pilot case.');
   ids.add(row.id);
   if (records.some(r=>r.id === row.id && !r.error)) continue;
-  const rec = { id:row.id, mode:'full', deliveryState:row.state, generationMs:row.usage?.durationMs, ms:row.usage?.durationMs };
+  const rec = { id:row.id, mode:'full', deliveryState:row.state, generationUsage:row.usage, generationMs:row.usage?.durationMs, ms:row.usage?.durationMs };
   if (row.state !== 'succeeded') rec.error = row.error ?? row.state;
   else {
     try {
@@ -47,8 +48,9 @@ for (const row of source.records) {
     }
   }
   records = [...records.filter(r=>r.id!==row.id),rec];
-  const meta = {suite:'pilot',sourceDigest,rubric,dataset:source.dataset,engine:source.engine,provider:source.provider,model:source.model,
+  const meta = {suite,sourceDigest,rubric,dataset:source.dataset,engine:source.engine,provider:source.provider,model:source.model,
     auditModel:source.records.find(r=>r.result?.quality?.auditModel)?.result.quality.auditModel,
+    repairModel:source.repairModel ?? source.model,
     judgeModel:client.judgeModel,intensity:'honest',date:new Date().toISOString()};
   mkdirSync(dirname(file),{recursive:true});
   const temporary = file + '.' + randomUUID() + '.tmp';

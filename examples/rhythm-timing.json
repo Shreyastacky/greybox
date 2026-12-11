@@ -1,0 +1,5 @@
+{
+  "offsetsMs": [-90, -5, 15, 35, 55, 60, 65, 70, 75, 85],
+  "current": { "earlyMs": 30, "lateMs": 30 },
+  "candidate": { "earlyMs": 30, "lateMs": 50, "calibrationMs": 30 }
+}

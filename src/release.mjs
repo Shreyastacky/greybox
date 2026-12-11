@@ -11,7 +11,7 @@ export function loadSuite(name) {
 export const digest = value => createHash('sha256').update(JSON.stringify(value)).digest('hex');
 export function engineDigest() {
   const names = ['src/pipeline.mjs','src/prompts.mjs','src/llm.mjs','src/contracts.mjs','src/quality.mjs','src/lint.mjs','src/taxonomy.mjs',
-    'src/eval.mjs','src/inference.mjs','src/commitments.mjs','src/balance.mjs','src/strategy.mjs','src/playtest-methods.mjs','src/worksheet-checks.mjs','knowledge/mechanics.json', ...readdirSync(join(ROOT,'prompts')).sort().map(f => 'prompts/' + f)];
+    'src/eval.mjs','src/inference.mjs','src/commitments.mjs','src/balance.mjs','src/strategy.mjs','src/timing.mjs','src/playtest-methods.mjs','src/worksheet-checks.mjs','knowledge/mechanics.json', ...readdirSync(join(ROOT,'prompts')).sort().map(f => 'prompts/' + f)];
   return digest(names.map(n => [n, readFileSync(join(ROOT,n),'utf8').replace(/\r\n/g,'\n')]));
 }
 
@@ -27,10 +27,10 @@ export function assessRelease(reports) {
     if (matches.length !== 1) { reasons.push(suite + ': supply one report'); continue; }
     const { meta, records } = matches[0];
     const items = loadSuite(suite);
-    configurations.add(JSON.stringify([meta.provider,meta.model,meta.auditModel,meta.judgeModel,meta.intensity]));
+    configurations.add(JSON.stringify([meta.provider,meta.model,meta.auditModel,meta.repairModel ?? meta.model,meta.judgeModel,meta.intensity]));
     const modelName = s => String(s).split(':').at(-1).toLowerCase();
     if (!meta.model || !meta.judgeModel || meta.provider === 'codex' || [meta.provider,meta.judgeModel].some(s => /mock/i.test(s)) ||
-        [meta.model,meta.auditModel].some(model => modelName(meta.judgeModel) === modelName(model))) reasons.push(suite + ': requires a real generator and a separate judge model');
+        [meta.model,meta.auditModel,meta.repairModel].some(model => modelName(meta.judgeModel) === modelName(model))) reasons.push(suite + ': requires a real generator and a separate judge model');
     if (meta.engine !== expectedEngine || meta.dataset !== digest(items)) reasons.push(suite + ': engine or dataset differs from checkout');
     const rows = records.filter(r => r.mode === 'full');
     if (rows.length !== items.length || !items.every(i => rows.some(r => r.id === i.id))) reasons.push(suite + ': incomplete or duplicated full-mode cases');

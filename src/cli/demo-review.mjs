@@ -25,11 +25,10 @@ try {
     db.addPlaytest('demo',job.id,0,'Illustrative cohort supplied by the demo.', {
       scenario: 'current', received: 4, finishedWithoutDrop: 3, leftEarlyWithoutDrop: 3,
     });
+    const q = db.submit('demo','what-if','question',job.id,{ question: 'What if we guarantee the drop by attempt 15?' },cfg.queueProfile);
     const handoff = decisionBrief(db.decisionRecord('demo',job.id));
     console.log(handoff);
     if (typeof args.out === 'string') writeFileSync(args.out, handoff);
-    const q = db.submit('demo','what-if','question',job.id,{ question: 'What if we guarantee the drop by attempt 15?' },cfg.queueProfile);
-    console.log('Follow-up: What if the first relic is guaranteed by run 15?\n' + q.result.answer);
     console.error('Review provider:', review.result.provider, '| Review calls:', review.usage.calls, '| Follow-up calls:', q.usage.calls);
   } else {
     console.log(describeBalance(calculateBalance(balance)));

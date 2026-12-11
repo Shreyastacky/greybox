@@ -35,7 +35,7 @@ function fakeProvider(requests, { broken = () => false } = {}) {
 
 test('project lifecycle over the OpenAI-compatible wire format threads playtests into follow-ups and revisions', async t => {
   const requests = [];
-  const cfg = { provider: 'custom', baseUrl: await listen(t, fakeProvider(requests)), apiKey: 'fixture', model: 'fixture', timeoutMs: 3000 };
+  const cfg = { provider: 'custom', baseUrl: await listen(t, fakeProvider(requests)), apiKey: 'fixture', model: 'fixture', auditModel:'fixture-auditor', timeoutMs: 3000 };
   const db = openDatabase(':memory:');
   t.after(() => db.close());
   const key = db.issue('studio');
@@ -59,6 +59,9 @@ test('project lifecycle over the OpenAI-compatible wire format threads playtests
   assert.equal(draftFormat.type, 'json_schema');
   assert.equal(draftFormat.json_schema.schema.additionalProperties, false);
   assert.equal(review.usage.promptTokens, review.usage.calls * 10, 'usage is metered from provider responses');
+  const models = db.stats().models;
+  assert.equal(models.find(m => m.model === 'fixture-auditor').answered, 1);
+  assert.equal(models.reduce((sum,m) => sum + m.promptTokens,0), review.usage.promptTokens);
 
   await api(`/v1/reviews/${review.id}/playtests`, { point: 0, note: 'Three players ran out of fuel.' });
   await api(`/v1/reviews/${review.id}/questions`, { question: 'How should I tune the fuel?' }, 'q1');
@@ -100,6 +103,27 @@ test('a broken model contract fails the job cleanly and the project can be retri
   await processNext(db, cfg);
   assert.equal(db.get('studio', retry.job.id).state, 'succeeded');
   assert.equal(db.getProject('studio', project.id).revisions.length, 2);
+});
+
+test('a sustained upstream outage stops after three attempts and the review still serves its calculations', async t => {
+  let calls = 0;
+  const upstream = createServer((req,res) => {
+    calls++;
+    res.writeHead(503, { 'Retry-After':'0.001' });
+    res.end('Service unavailable');
+  });
+  const cfg = { provider:'custom', baseUrl:await listen(t,upstream), apiKey:'fixture', model:'fixture', timeoutMs:3000 };
+  const db = openDatabase(':memory:');
+  t.after(() => db.close());
+  const timing = { current:{ earlyMs:10, lateMs:10 }, offsetsMs:[-12,0,7] };
+  const { job } = db.createProject('studio', 'outage', { ...brief, context:{ timing }, intensity:'honest' });
+  await processNext(db,cfg);
+  const failed = db.get('studio',job.id);
+  assert.equal(calls,3);
+  assert.equal(failed.error,'provider_failed');
+  assert.equal(failed.result,null);
+  assert.equal(failed.nextAction.worksheetsUrl,'/v1/reviews/' + job.id + '/worksheets');
+  assert.equal(db.reviewWorksheets('studio',job.id).timing.current.hit,2);
 });
 
 test('the API rejects malformed input before it reaches the queue', async t => {

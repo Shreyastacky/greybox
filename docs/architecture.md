@@ -12,7 +12,8 @@ flowchart LR
       API["HTTP API<br/>router · auth · static · SSE"] --> DB[("SQLite (WAL)<br/>projects · jobs · playtests<br/>feedback · sessions · usage")]
       Workers["Workers × N"] -->|lease, reserve, finish| DB
       Workers --> Engine["Critique engine<br/>extract → draft → gates → audit or edit"]
-      API --> Balance["Local balance calculations"]
+      API --> Mechanics["Local calculations<br/>progression · route choices · recorded input timing"]
+      Engine --> Mechanics
     end
     Engine --> Provider["Model provider<br/>(Gemini, Groq, OpenRouter, custom)"]
     API -. "progress events" .-> Browser
@@ -28,6 +29,8 @@ flowchart LR
 | Job admission | `src/service/admission.mjs` | Owns request identity, revision eligibility, prompt context and tenant limits. Each submission commits under one SQLite write lock. |
 | Project reads | `src/service/project-reader.mjs` | Loads the board in one statement. Groups jobs and playtests for the project timeline within one read snapshot. |
 | Balance and discussion | `src/balance.mjs`, `src/balance-question.mjs`, `src/recall.mjs` | Computes worksheet results and answers explicit retrieval and tuning questions within the admission transaction. A standalone calculation runs synchronously. |
+| Player strategy | `src/strategy.mjs`, `src/strategy-question.mjs` | Uses dynamic programming over remaining turns and currency required. Reports optimal openings, contingent moves and changes under one proposed rule edit. |
+| Input timing | `src/timing.mjs` | Replays matched taps against two windows. An interval count finds the constant calibration that recovers the most hits on the supplied recording. The review model sees aggregate results. |
 | Team handoff | `src/decision-brief.mjs` | Exports one accepted review and its recorded evidence from a consistent database snapshot. |
 | Storage | `src/service/database.mjs`, `src/service/migrations.mjs` | Owns transactions, schema upgrades, worker leases, metering, feedback, playtests and sessions. |
 | Execution | `src/service/worker.mjs` | Claims one job, runs it under a deadline and call budget, publishes a result or a clear terminal state. |
@@ -59,7 +62,9 @@ tenant (string, from a studio key or session)
 3. A worker leases the job, runs the engine under a four-minute deadline and a twelve-call budget, and commits the result only if its lease is still valid.
 4. The stream sends `done` with the full job, and the studio re-renders the project.
 
-The writer receives up to two relevant playtest methods and up to two matching catalog facts. A clean draft can go directly to the acceptance reader. A failed audit sends its objections to the editor. The last repair starts from the original brief, requirements and objections, which prevents rejected text from becoming its starting proposal. The public output records whether the audit accepted the draft or an edit.
+The extractor ties competing player behaviors to source quotes. The writer receives these hypotheses, up to two relevant playtest methods and up to two matching catalog facts. The acceptance reader can approve a clean draft directly. An objection limited to particular points sends those findings to the editor, and the backend merges the replacements at their original positions. Global objections trigger a full edit. Every assembled candidate must clear the original checks and audit. An operator can select a separate model for the final attempt.
+
+Each worker reserves provider request slots against the shared database. A job waiting for a slot keeps its lease and deadline. Provider and model token receipts are recorded per attempt. A separate authenticated worksheet read serves a designer's calculations while a review is queued or if it fails. The decision export includes the accepted review, its playtest evidence and the calculated variants explored for that revision.
 
 ## Web studio
 

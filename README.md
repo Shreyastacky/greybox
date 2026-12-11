@@ -2,6 +2,8 @@
 
 **A game-design workbench for small teams deciding what to prototype next.** Bring a pitch, the constraints you have to ship under, and the numbers behind a mechanic. Greybox can compare two balance settings, review the player decision, record what happened in a playtest, and export a brief your team can build from.
 
+See the three runnable design tasks, measured comparison with direct Gemini and criteria for a paid launch in the [pilot guide](docs/launch.md).
+
 ## Run it
 
 Use Node.js 22.13 or later. There are no packages to install.
@@ -11,6 +13,10 @@ Use Node.js 22.13 or later. There are no packages to install.
 Run `npm run demo:strategy` for a two-turn mining session. A player maximizing average currency should take the Deep vault twice for an expected 12.6 currency. A player chasing the 10-currency unlock should open at the Crystal vein, then take the guaranteed Quarry payout after a success or gamble on the vault after a miss. That policy unlocks the reward 80.5% of the time under the supplied rules.
 
 Edit the [route rewards, odds and illustrative playtest counts](examples/mining-routes.json) to try your own design. The solver runs locally without a model call. Each action has a fixed duration and independent outcomes, and players can choose again after seeing each result.
+
+### Why are players missing a beat?
+
+Run `npm run demo:timing` to replay ten illustrative taps. The original window accepts two. A proposed window accepts seven, rescuing six misses and losing one previous hit. Shifting calibration by 45 ms reaches seven hits with the original window widths. A second recording would tell the designer whether the shift generalizes. [Timing fixture](examples/rhythm-timing.json)
 
 ### Present the balance demo
 

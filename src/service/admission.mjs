@@ -62,9 +62,11 @@ export function createAdmission({ db, transaction, now, dailyLimit, pendingLimit
           ORDER BY finished DESC,rowid DESC LIMIT 4`).all(tenant, parent);
         const playtests = db.prepare('SELECT point,note FROM playtests WHERE job=? ORDER BY created DESC,rowid DESC LIMIT 8').all(parent).reverse()
           .map(p => ({ risk: result.output.points[p.point]?.title, observed: p.note }));
-        Object.assign(payload, { pitch: previousInput.pitch, constraints: previousInput.context, critique: result.output,
+        const { timing: recordedInputs, ...constraints } = previousInput.context ?? {};
+        Object.assign(payload, { pitch: previousInput.pitch, constraints, critique: result.output,
           ...(result.worksheet ? { worksheet: result.worksheet } : {}),
           ...(result.strategy ? { strategy: result.strategy } : {}),
+          ...(result.timing ? { timing: result.timing } : {}),
           requirements: result.quality?.requirements ?? [], playtests: [...(feedback ? [feedback] : []), ...playtests],
           recentDiscussion: recent.reverse() });
       } else if (feedback) {

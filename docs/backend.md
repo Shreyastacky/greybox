@@ -40,7 +40,13 @@ $job | ConvertTo-Json -Depth 10
 
 Use `npm run backend` for the configured API generator. The default bind address is loopback. A deployment can terminate HTTPS at a reverse proxy on the same host. `api` and `worker` are separate CLI commands for running the admission process and one or more inference workers against the same local database. `serve` runs both. The service has no runtime package dependencies.
 
-Each new job is pinned to the provider, generator, auditor and quality version that admitted it. This engine uses `review-v5`. When upgrading a running service, drain the existing `review-v4` queue with its matching worker before retiring that build. When upgrading an older database that predates profiles, start the first service with the original configuration so it can adopt the unassigned backlog.
+Each new job is pinned to the provider, generator, auditor and quality version that admitted it. During an upgrade, drain outstanding jobs with their matching worker before retiring that build. When upgrading a database that predates profiles, start the first service with the original configuration so it can adopt the unassigned backlog.
+
+To send only the last repair attempt to another model on the same endpoint, set `LLM_REPAIR_MODEL`. Choosing a different repair model gives that worker a distinct queue profile. The usual deadline, attempt budget and final independent acceptance check still apply. Calculated tuning alternatives from the review discussion are included in that revision's exported decision brief.
+
+`LLM_DELAY_MS` spaces provider requests across workers sharing the same SQLite database, endpoint and API key. A retry also reserves a slot. The database stores a credential fingerprint. Sustained transport or upstream service failures stop a stage after three failed attempts, subject to the existing review deadline and request budget.
+
+`node src/cli/backend.mjs stats` includes attempts, answered calls and token usage grouped by provider and requested model. This supports pricing different generator, editor and audit models at their respective rates. Calls recorded before per-model metering appear under a null identity.
 
 ## Execution path
 
@@ -84,6 +90,9 @@ All `/v1` routes need a bearer key or a browser session. The service stores only
 | `GET /v1/projects/{id}` | Every revision with its brief, review, feedback, playtests and questions. |
 | `POST /v1/balance` | Calculate a current and optional candidate loot or currency progression scenario synchronously. Accepts the same worksheet as `context.balance`. |
 | `POST /v1/strategy` | Calculate the best opening for expected currency and for reaching an unlock. Returns each route's value, next moves after success and failure, and an optional projection from observed opening counts. |
+| `POST /v1/timing` | Replay recorded input offsets against the current and optional proposed hit windows. Returns early and late misses, hits recovered and lost, and the best fixed calibration for the current window on this sample. |
+| `GET /v1/reviews/:id/worksheets` | Retrieve the review's supplied calculations immediately, even while the writer is queued or if the provider fails. For delivered reviews this returns the saved results. Requires the owning tenant. |
+| `POST /v1/strategy/question` | Submit `strategy` and `question` for a reversible change. Try “What if Deep vault succeeds 20% of the time?”, “What if the unlock costs 12?” or “What if we have 3 turns?” The same questions work in a review with a saved strategy. |
 | `POST /v1/balance/playtest` | Provide `balance` and `cohort` to compare observed first drops with the configured rule. Runs locally and synchronously without a review job. |
 | `POST /v1/balance/question` | Accepts a `question` and optional `balance` worksheet. Answers supported probability and tuning questions locally. A request for a relative change without a worksheet returns `needsInput`. |
 | `GET /v1/reviews/{id}/brief` | Download the accepted review as a plain-text decision brief with its worksheet, observations and designer feedback. Reads have no model cost. |
@@ -148,6 +157,8 @@ Supported standalone questions include “What are the odds of at least one drop
 In a review discussion, “Show me the recommended test”, “Show my playtest notes” and “Show me the balance numbers” retrieve the saved record. These requests and supported calculations complete at admission with status 200, review provenance and zero provider calls. They count toward daily submissions. Open-ended questions return a queued job.
 
 Post the [mining example](../examples/mining-routes.json) directly to `/v1/strategy`, or attach it as `context.strategy` when submitting a review. Start at zero currency with 1–30 turns, an unlock costing 1–500, and two to four repeatable actions. Each action supplies its duration in turns, success percentage, and nonnegative integer currency rewards on success and failure. Optional `openingCounts` follow action order. The projection assumes optimal subsequent play. To retrieve the saved calculation, ask “Show me the player strategy” or export the decision brief.
+
+For rhythm or timing-sensitive mechanics, post the [timing example](../examples/rhythm-timing.json) to `/v1/timing`, or attach it as `context.timing`. Each offset is input time minus the intended target time in integer milliseconds, with positive values representing late taps. Match each input to its intended target before submission. The API compares the same 1–2000 recorded inputs under both rules and fits a constant correction within ±500 ms. A fresh recording is needed to evaluate that correction on new inputs. Ask “Show me the timing results” on a saved review to retrieve the worksheet locally.
 
 The API includes a locally authored `nextAction` playtest guide on a review withheld for quality or interrupted by a provider, contract or deadline failure. The failed job retains its error and a null result. The guide can help the designer collect observations while a review is unavailable.
 

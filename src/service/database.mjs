@@ -1,5 +1,8 @@
 import { migrate } from './migrations.mjs';
 import { measureCohort, cohortSummary } from '../playtest-cohort.mjs';
+import { calculateBalance } from '../balance.mjs';
+import { analyzeStrategy } from '../strategy.mjs';
+import { analyzeTiming } from '../timing.mjs';
 import { createProjectReader, presentJob } from './project-reader.mjs';
 import { createAdmission } from './admission.mjs';
 import { DatabaseSync } from 'node:sqlite';
@@ -167,9 +170,11 @@ export function openDatabase(file, { dailyLimit = 30, pendingLimit = 4, now = Da
       `).get(since);
       const stages = db.prepare(`SELECT stage,count(*) reserved,sum(answered) answered,
         sum(prompt) promptTokens,sum(completion) completionTokens FROM model_calls GROUP BY stage`).all();
+      const models = db.prepare(`SELECT provider,model,count(*) reserved,sum(answered) answered,
+        sum(prompt) promptTokens,sum(completion) completionTokens FROM model_calls GROUP BY provider,model`).all();
       const projects = db.prepare('SELECT count(*) projects, count(DISTINCT tenant) tenants FROM projects').get();
       const playtests = db.prepare('SELECT count(*) n FROM playtests').get().n;
-      return { jobs, feedback, stages, projects: { ...projects, playtests }, adoption:{ since:new Date(since).toISOString(), ...adoption } };
+      return { jobs, feedback, stages, models, projects: { ...projects, playtests }, adoption:{ since:new Date(since).toISOString(), ...adoption } };
     },
     feedback(tenant, id, decision, note) {
       if (!['used','testing','discarded'].includes(decision)) throw new RequestError(400, 'Choose used, testing or discarded.');
@@ -180,10 +185,27 @@ export function openDatabase(file, { dailyLimit = 30, pendingLimit = 4, now = Da
         return { decision, note };
       });
     },
+    reviewWorksheets(tenant, id) {
+      const row = find(tenant,id);
+      if (row.kind !== 'review') throw missing();
+      const { context = {} } = JSON.parse(row.payload);
+      const saved = json(row.output);
+      return { reviewId:id, state:row.state,
+        ...(context.balance ? { worksheet:saved?.worksheet ?? calculateBalance(context.balance) } : {}),
+        ...(context.strategy ? { strategy:saved?.strategy ?? analyzeStrategy(context.strategy) } : {}),
+        ...(context.timing ? { timing:saved?.timing ?? analyzeTiming(context.timing) } : {}) };
+    },
     decisionRecord(tenant, id) {
       return transaction(() => {
         const row = review(tenant, id);
         return { input: JSON.parse(row.payload), result: JSON.parse(row.output),
+          comparisons: db.prepare(`SELECT json_extract(payload,'$.question') AS question,
+            json_extract(output,'$.answer') AS answer FROM jobs
+            WHERE tenant=? AND parent=? AND kind='question' AND state='succeeded'
+            AND json_extract(output,'$.provider')='local'
+            AND (json_extract(output,'$.source')='strategy_comparison'
+              OR (json_extract(output,'$.source')='calculator' AND json_type(output,'$.worksheet.candidate')='object'))
+            ORDER BY created,rowid`).all(tenant,id),
           notes: db.prepare('SELECT point,note FROM playtests WHERE job=? ORDER BY created,rowid').all(id),
           feedback: db.prepare('SELECT decision,note FROM feedback WHERE job=?').get(id) };
       }, { readOnly: true });
@@ -244,14 +266,21 @@ export function openDatabase(file, { dailyLimit = 30, pendingLimit = 4, now = Da
       const time = now();
       return db.prepare("UPDATE jobs SET expires=? WHERE id=? AND lease=? AND state='running' AND expires>?").run(time+leaseMs, job.id, job.lease,time).changes === 1;
     },
-    reserveCall(job, stage, limit) {
+    reserveProviderSlot(account, spacingMs) {
+      const time = now();
+      const { next_start } = db.prepare(`INSERT INTO provider_pacing(account,next_start) VALUES (?,?+?)
+        ON CONFLICT(account) DO UPDATE SET next_start=max(provider_pacing.next_start,?)+?
+        RETURNING next_start`).get(account,time,spacingMs,time,spacingMs);
+      return next_start - spacingMs - time;
+    },
+    reserveCall(job, stage, limit, provider = null, model = null) {
       return transaction(() => {
         const owner = db.prepare("SELECT 1 FROM jobs WHERE id=? AND state='running' AND lease=? AND expires>?").get(job.id,job.lease,now());
         if (!owner) return { error:'lease_lost' };
         const { count } = db.prepare('SELECT count(*) count FROM model_calls WHERE job=?').get(job.id);
         if (count >= limit) return { error:'model_budget' };
         const seq = count+1;
-        db.prepare('INSERT INTO model_calls(job,seq,stage) VALUES (?,?,?)').run(job.id,seq,stage);
+        db.prepare('INSERT INTO model_calls(job,seq,stage,provider,model) VALUES (?,?,?,?,?)').run(job.id,seq,stage,provider,model);
         return { seq };
       });
     },

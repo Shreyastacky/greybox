@@ -7,8 +7,16 @@ const nullableText = { type: ['string', 'null'] };
 const list = items => ({ type: 'array', items });
 const shape = properties => ({ type: 'object', additionalProperties: false, properties, required: Object.keys(properties) });
 
+export const designSchema = shape({
+  title:text, fantasy:text, verbs:list(text), core_loop:list(text), session_shape:text,
+  constraints:shape({platform:text, team:text, timeline:text, other:text}),
+  references:list(text), key_terms:list(text), unknowns:list(text), decision_anchor:nullableText,
+  clarification_questions:list(text), commitments:list(text),
+  decision_tests:list(shape({ anchor:text, intended:text, shortcut:text, observation:text })),
+});
+
 export function candidateSchema(cards, edited = false) {
-  const prediction = shape({ prediction: text });
+  const prediction = shape({ prediction: { ...text, description:'A qualitative, observable action under the stated rule. Put proposed numerical cutoffs in cheap_test.' } });
   const evidence = cards.length ? { anyOf: [
     prediction, shape({ source_id: { type: 'string', enum: cards.map(c => c.id) }, lesson: text }),
   ] } : prediction;
@@ -16,6 +24,12 @@ export function candidateSchema(cards, edited = false) {
     points: list(shape({ title: text, anchor: text, problem: text, evidence, tradeoff: text, fix: text, cheap_test: text,
       impact: { type: 'string', enum: ['high','medium','low'] } })), questions: list(text) });
   return edited ? shape({ reviews: list(shape({ point: { type: 'integer' }, action: { type: 'string', enum: ['keep','rewrite','cut'] }, note: text })), final: candidate }) : candidate;
+}
+
+// Arrays preserve the order of the requested replacements. The backend owns
+// their indexes so a writer cannot delete or reorder an unaffected finding.
+export function pointRepairSchema(cards) {
+  return shape({ replacements: candidateSchema(cards).properties.points });
 }
 function isEvidence(e) {
   if (!record(e)) return false;
@@ -29,6 +43,9 @@ export function isDesign(d) {
     fields(d.constraints, ['team', 'platform', 'timeline', 'other']) &&
     (d.decision_anchor === null || (string(d.decision_anchor) && d.decision_anchor.trim().length > 0)) &&
     strings(d.commitments) && d.commitments.length <= 4 &&
+    Array.isArray(d.decision_tests) && d.decision_tests.length <= 2 &&
+    d.decision_tests.every(probe => fields(probe, ['anchor','intended','shortcut','observation']) &&
+      Object.values(probe).every(v => typeof v === 'string' && v.trim().length > 0)) &&
     strings(d.clarification_questions) && d.clarification_questions.length <= 2 &&
     d.clarification_questions.every(q => q.trim().length > 0 && q.length <= 400) &&
     ['verbs', 'core_loop', 'key_terms', 'references', 'unknowns'].every(k => strings(d[k]));

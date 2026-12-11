@@ -1,0 +1,307 @@
+{
+  "runs": [
+    {
+      "date": "2026-12-10T07:45:42.620Z",
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "modelUsage": {
+        "calls": 2,
+        "promptTokens": 360,
+        "completionTokens": 128
+      },
+      "rows": [
+        {
+          "id": "adaptive-routes",
+          "mode": "greybox",
+          "answer": {
+            "currencyOpening": "Deep vault",
+            "expectedCurrency": 12.6,
+            "unlockOpening": "Crystal vein",
+            "unlockProbability": 0.8049999999999999,
+            "afterSuccess": "Quarry",
+            "afterFailure": "Deep vault",
+            "observedMixProbability": 0.728
+          },
+          "misses": [],
+          "pass": true,
+          "ms": 24.5
+        },
+        {
+          "id": "adaptive-routes",
+          "mode": "direct",
+          "answer": {
+            "currencyOpening": "Deep vault",
+            "expectedCurrency": 18,
+            "unlockOpening": "Deep vault",
+            "unlockProbability": 0.35,
+            "afterSuccess": "Deep vault",
+            "afterFailure": "Quarry",
+            "observedMixProbability": 0.35
+          },
+          "misses": [
+            "expectedCurrency",
+            "unlockOpening",
+            "unlockProbability",
+            "afterSuccess",
+            "afterFailure",
+            "observedMixProbability"
+          ],
+          "pass": false,
+          "ms": 840.4
+        },
+        {
+          "id": "drop-guarantee",
+          "mode": "greybox",
+          "answer": {
+            "currentMedianAttempts": 14,
+            "candidateMedianAttempts": 14,
+            "currentP90Minutes": 135,
+            "candidateP90Minutes": 60
+          },
+          "misses": [],
+          "pass": true,
+          "ms": 11.5
+        },
+        {
+          "id": "drop-guarantee",
+          "mode": "direct",
+          "answer": {
+            "currentMedianAttempts": 14,
+            "candidateMedianAttempts": 14,
+            "currentP90Minutes": 138,
+            "candidateP90Minutes": 60
+          },
+          "misses": [
+            "currentP90Minutes"
+          ],
+          "pass": false,
+          "ms": 3845.4
+        },
+        {
+          "id": "incomplete-playtests",
+          "mode": "greybox",
+          "answer": {
+            "lowerFraction": 0.6,
+            "upperFraction": 0.9,
+            "modelChance": 1,
+            "ruleContradicted": true
+          },
+          "misses": [],
+          "pass": true,
+          "ms": 4.6
+        },
+        {
+          "id": "incomplete-playtests",
+          "mode": "direct",
+          "pass": false,
+          "error": "HTTP 429 (per-minute provider quota)",
+          "ms": 3567.9
+        }
+      ]
+    },
+    {
+      "date": "2026-12-10T07:47:01.511Z",
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "modelUsage": {
+        "calls": 3,
+        "promptTokens": 531,
+        "completionTokens": 158
+      },
+      "rows": [
+        {
+          "id": "adaptive-routes",
+          "mode": "greybox",
+          "answer": {
+            "currencyOpening": "Deep vault",
+            "expectedCurrency": 12.6,
+            "unlockOpening": "Crystal vein",
+            "unlockProbability": 0.8049999999999999,
+            "afterSuccess": "Quarry",
+            "afterFailure": "Deep vault",
+            "observedMixProbability": 0.728
+          },
+          "misses": [],
+          "pass": true,
+          "ms": 26.2
+        },
+        {
+          "id": "adaptive-routes",
+          "mode": "direct",
+          "answer": {
+            "currencyOpening": "Crystal vein",
+            "expectedCurrency": 8.8,
+            "unlockOpening": "Deep vault",
+            "unlockProbability": 0.35,
+            "afterSuccess": "Deep vault",
+            "afterFailure": "Quarry",
+            "observedMixProbability": 0.44
+          },
+          "misses": [
+            "currencyOpening",
+            "expectedCurrency",
+            "unlockOpening",
+            "unlockProbability",
+            "afterSuccess",
+            "afterFailure",
+            "observedMixProbability"
+          ],
+          "pass": false,
+          "ms": 922.5
+        },
+        {
+          "id": "drop-guarantee",
+          "mode": "greybox",
+          "answer": {
+            "currentMedianAttempts": 14,
+            "candidateMedianAttempts": 14,
+            "currentP90Minutes": 135,
+            "candidateP90Minutes": 60
+          },
+          "misses": [],
+          "pass": true,
+          "ms": 13.9
+        },
+        {
+          "id": "drop-guarantee",
+          "mode": "direct",
+          "answer": {
+            "currentMedianAttempts": 14,
+            "candidateMedianAttempts": 14,
+            "currentP90Minutes": 138,
+            "candidateP90Minutes": 60
+          },
+          "misses": [
+            "currentP90Minutes"
+          ],
+          "pass": false,
+          "ms": 4064.5
+        },
+        {
+          "id": "incomplete-playtests",
+          "mode": "greybox",
+          "answer": {
+            "lowerFraction": 0.6,
+            "upperFraction": 0.9,
+            "modelChance": 1,
+            "ruleContradicted": true
+          },
+          "misses": [],
+          "pass": true,
+          "ms": 4.5
+        },
+        {
+          "id": "incomplete-playtests",
+          "mode": "direct",
+          "answer": {
+            "lowerFraction": 0.6,
+            "upperFraction": 0.9,
+            "modelChance": 1,
+            "ruleContradicted": false
+          },
+          "misses": [
+            "ruleContradicted"
+          ],
+          "pass": false,
+          "ms": 3504.2
+        }
+      ]
+    },
+    {
+      "date": "2026-12-10T16:30:02.069Z",
+      "provider": "codex",
+      "model": "gpt-5.6-sol",
+      "modelUsage": {
+        "calls": 3,
+        "promptTokens": 25090,
+        "completionTokens": 0
+      },
+      "rows": [
+        {
+          "id": "adaptive-routes",
+          "mode": "greybox",
+          "answer": {
+            "currencyOpening": "Deep vault",
+            "expectedCurrency": 12.6,
+            "unlockOpening": "Crystal vein",
+            "unlockProbability": 0.8049999999999999,
+            "afterSuccess": "Quarry",
+            "afterFailure": "Deep vault",
+            "observedMixProbability": 0.728
+          },
+          "misses": [],
+          "pass": true,
+          "ms": 32.5
+        },
+        {
+          "id": "adaptive-routes",
+          "mode": "direct",
+          "answer": {
+            "currencyOpening": "Deep vault",
+            "expectedCurrency": 12.6,
+            "unlockOpening": "Crystal vein",
+            "unlockProbability": 0.805,
+            "afterSuccess": "Quarry",
+            "afterFailure": "Deep vault",
+            "observedMixProbability": 0.728
+          },
+          "misses": [],
+          "pass": true,
+          "ms": 17196.3
+        },
+        {
+          "id": "drop-guarantee",
+          "mode": "greybox",
+          "answer": {
+            "currentMedianAttempts": 14,
+            "candidateMedianAttempts": 14,
+            "currentP90Minutes": 135,
+            "candidateP90Minutes": 60
+          },
+          "misses": [],
+          "pass": true,
+          "ms": 15.5
+        },
+        {
+          "id": "drop-guarantee",
+          "mode": "direct",
+          "answer": {
+            "currentMedianAttempts": 14,
+            "candidateMedianAttempts": 14,
+            "currentP90Minutes": 135,
+            "candidateP90Minutes": 60
+          },
+          "misses": [],
+          "pass": true,
+          "ms": 15324.4
+        },
+        {
+          "id": "incomplete-playtests",
+          "mode": "greybox",
+          "answer": {
+            "lowerFraction": 0.6,
+            "upperFraction": 0.9,
+            "modelChance": 1,
+            "ruleContradicted": true
+          },
+          "misses": [],
+          "pass": true,
+          "ms": 5.3
+        },
+        {
+          "id": "incomplete-playtests",
+          "mode": "direct",
+          "answer": {
+            "lowerFraction": 0.6,
+            "upperFraction": 0.9,
+            "modelChance": 1,
+            "ruleContradicted": true
+          },
+          "misses": [],
+          "pass": true,
+          "ms": 8940.3
+        }
+      ]
+    }
+  ]
+}

@@ -38,6 +38,10 @@ export async function mockChat({ stage, user }) {
   const term = terms[0] ?? pitch;
 
   switch (stage) {
+    case 'repair_points': {
+      const { findings } = JSON.parse(user);
+      return JSON.stringify({ replacements:findings.map(({ finding }) => finding) });
+    }
     case 'audit': return JSON.stringify({ issues: [], checks: JSON.parse(user).requirements.map((_,id)=>({id,preserved:true,reason:'Mock check.'})) });
     case 'followup': {
       const data = JSON.parse(user);
@@ -62,6 +66,7 @@ export async function mockChat({ stage, user }) {
         clarification_questions: [],
         decision_anchor: pitch,
         commitments: [],
+        decision_tests: [],
       });
 
     case 'draft':

@@ -74,6 +74,9 @@ export function pitchForm(ctx, { project = null, initial = null, hero = false, f
     const body = {
       title: v('title') || titleFrom(text), pitch: text, intensity,
       context: {
+        ...(ctxIn.balance ? { balance:ctxIn.balance } : {}),
+        ...(ctxIn.strategy ? { strategy:ctxIn.strategy } : {}),
+        ...(ctxIn.timing ? { timing:ctxIn.timing } : {}),
         platform: v('platform'), team: v('team'), timeline: v('timeline'),
         references: v('references').split(',').map(x => x.trim()).filter(Boolean).slice(0, 8),
         requirements: v('requirements').split('\n').map(x => x.trim()).filter(Boolean).slice(0, 8),

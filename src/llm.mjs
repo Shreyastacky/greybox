@@ -17,6 +17,7 @@ const PRESETS = {
 export function makeClient(cfg) {
   const client = makeBaseClient(cfg);
   client.auditModel = cfg.provider === 'mock' ? 'mock' : cfg.auditModel || client.model;
+  client.repairModel = cfg.provider === 'mock' ? 'mock' : cfg.repairModel || client.model;
   if (cfg.judgeProvider && cfg.judgeProvider !== cfg.provider) {
     const judgeClient = makeBaseClient({ ...cfg, provider: cfg.judgeProvider, model: cfg.judgeModel,
       apiKey: cfg.judgeApiKey, baseUrl: cfg.judgeBaseUrl, reasoningEffort: cfg.judgeReasoningEffort });
@@ -48,14 +49,23 @@ function makeBaseClient(cfg) {
   async function chat({ system, user, json = true, temperature = 0.7, model, stage,
     signal = cfg.signal, onAttempt = cfg.onAttempt, maxOutputTokens = cfg.maxOutputTokens, responseSchema, maxAttempts = 6 }) {
     let schema = responseSchema;
+    let transientFailures = 0;
     const sleep = ms => wait(ms, undefined, { signal });
     for (let attempt = 0; attempt < maxAttempts; attempt++) {
-      // Reserve a slot before yielding so simultaneous projects respect the
-      // configured provider spacing, including retries.
-      const now = Date.now();
-      const scheduled = Math.max(now, nextCallAt);
-      nextCallAt = scheduled + (cfg.delayMs || 0);
-      if (scheduled > now) await sleep(scheduled - now);
+      signal?.throwIfAborted();
+      const spacing = Math.ceil(cfg.delayMs || 0);
+      if (spacing > 0) {
+        let delay;
+        if (cfg.reserveProviderSlot) {
+          delay = cfg.reserveProviderSlot(spacing);
+        } else {
+          const now = Date.now();
+          const scheduled = Math.max(now,nextCallAt);
+          nextCallAt = scheduled + spacing;
+          delay = scheduled - now;
+        }
+        if (delay > 0) await sleep(delay);
+      }
       const body = {
         model: model ?? cfg.model,
         temperature,
@@ -72,7 +82,7 @@ function makeBaseClient(cfg) {
 
       let res;
       signal?.throwIfAborted();
-      const attemptId = onAttempt?.(stage);
+      const attemptId = onAttempt?.(stage, body.model);
       try {
         const timeout = AbortSignal.timeout(cfg.timeoutMs);
         res = await fetch(`${baseUrl}/chat/completions`, {
@@ -84,7 +94,7 @@ function makeBaseClient(cfg) {
       } catch (err) {
         signal?.throwIfAborted();
         const timedOut = err.name === 'TimeoutError';
-        if (attempt >= Math.min(maxAttempts - 1, timedOut ? 2 : 5)) {
+        if (++transientFailures >= 3 || attempt === maxAttempts - 1) {
           throw new Error(`[${stage}] ${timedOut ? `no response within ${Math.round(cfg.timeoutMs / 1000)}s` : `network error: ${err.message}`}`);
         }
         process.stderr.write(`  [${stage}] ${timedOut ? 'timed out' : 'network error'}, retrying\n`);
@@ -114,7 +124,7 @@ function makeBaseClient(cfg) {
       if (res.status === 429 || res.status >= 500) {
         const retryAfter = Number(res.headers.get('retry-after'));
         const backoff = Number.isFinite(retryAfter) && retryAfter > 0 ? retryAfter * 1000 : 3000 * 2 ** attempt;
-        if (attempt < maxAttempts - 1) {
+        if (++transientFailures < 3 && attempt < maxAttempts - 1) {
           process.stderr.write(`  [${stage}] ${res.status}, retrying in ${Math.round(backoff / 1000)}s\n`);
           await sleep(backoff);
           continue;
