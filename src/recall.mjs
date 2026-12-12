@@ -3,13 +3,19 @@ import { answerBalanceQuestion } from './balance-question.mjs';
 import { strategyBrief } from './strategy.mjs';
 import { answerStrategyQuestion } from './strategy-question.mjs';
 import { timingBrief } from './timing.mjs';
+import { compareQueueQuestion } from './matchmaking.mjs';
 
 // Only explicit requests to retrieve an existing record take this route.
 // Questions about causes, recommendations or changes go to the design assistant.
-export function recallAnswer(material, reviewId) {
+export function recallAnswer(material, reviewId, queueInputs) {
   const question = material.question.trim().toLowerCase().replace(/[.?!]+$/, '').replace(/\s+/g, ' ');
   function result(source, answer) {
     return { provider: 'local', model: null, source, reviewId, answer };
+  }
+  const comparison = compareQueueQuestion(question,queueInputs);
+  if (comparison) return { ...result(comparison.source,comparison.answer),...comparison };
+  if (material.matchmaking && /^(?:show (?:me )?(?:the |my )?(?:matchmaking|queue) (?:replay|plan|worksheet)|how many (?:players|attempts) (?:got a match|matched|timed out))$/.test(question)) {
+    return result('matchmaking',material.matchmaking.summary);
   }
   if (material.timing && /^(?:show (?:me )?(?:the |my )?timing (?:results|worksheet)|how many inputs were late)$/.test(question)) {
     return result('timing', timingBrief(material.timing));

@@ -5,7 +5,9 @@ import { calculateBalance } from '../balance.mjs';
 import { analyzeStrategy, strategyBrief } from '../strategy.mjs';
 import { answerStrategyQuestion } from '../strategy-question.mjs';
 import { analyzeTiming, timingBrief } from '../timing.mjs';
+import { analyzeMatchmaking, matchmakingBrief } from '../matchmaking.mjs';
 import { summarizeChoiceCounts } from '../choice-evidence.mjs';
+import { pairedPlaytest } from '../paired-playtest.mjs';
 import { decisionBrief } from '../decision-brief.mjs';
 import { answerBalanceQuestion } from '../balance-question.mjs';
 import { measureCohort, cohortSummary } from '../playtest-cohort.mjs';
@@ -40,6 +42,11 @@ export function createService(db, profile = null, options = {}) {
     .add('GET', '/v1/usage', ({ who }) => [200, db.usage(who.tenant)])
     .add('POST', '/v1/balance', async ({ req }) => [200, calculateBalance(await readBody(req))])
     .add('POST', '/v1/playtest/choices', async ({ req }) => [200, summarizeChoiceCounts(await readBody(req))])
+    .add('POST', '/v1/playtest/pairs', async ({ req }) => [200, pairedPlaytest(await readBody(req))])
+    .add('POST', '/v1/matchmaking', async ({ req }) => {
+      const result = analyzeMatchmaking(await readBody(req));
+      return [200,{ ...result,summary:matchmakingBrief(result) }];
+    })
     .add('POST', '/v1/timing', async ({ req }) => {
       const timing = analyzeTiming(await readBody(req));
       return [200, { ...timing, summary:timingBrief(timing) }];
@@ -121,6 +128,12 @@ export function createService(db, profile = null, options = {}) {
     })
     .add('POST', '/v1/reviews/:id/playtests', async ({ who, req, params }) => {
       const body = await readBody(req);
+      if (body.pairs !== undefined) {
+        if (body.cohort !== undefined) throw new RequestError(400,'Record paired decisions and drop outcomes separately.');
+        const paired = pairedPlaytest({ pairs:body.pairs });
+        const note = [field(body.note,'Observation',1200,false),paired.summary].filter(Boolean).join('\n');
+        return [201,{ ...db.addPlaytest(who.tenant,params.id,body.point,note),paired }];
+      }
       return [201, db.addPlaytest(who.tenant, params.id, body.point, field(body.note, 'Observation', 1200, body.cohort === undefined), body.cohort)];
     });
 

@@ -3,7 +3,8 @@ import { measureCohort, cohortSummary } from '../playtest-cohort.mjs';
 import { calculateBalance } from '../balance.mjs';
 import { analyzeStrategy } from '../strategy.mjs';
 import { analyzeTiming } from '../timing.mjs';
-import { createProjectReader, presentJob } from './project-reader.mjs';
+import { analyzeMatchmaking, matchmakingBrief, queueCollectionPlan } from '../matchmaking.mjs';
+import { createProjectReader, presentJob, playtestGuide } from './project-reader.mjs';
 import { createAdmission } from './admission.mjs';
 import { DatabaseSync } from 'node:sqlite';
 import { createHash, randomBytes, randomUUID } from 'node:crypto';
@@ -188,9 +189,18 @@ export function openDatabase(file, { dailyLimit = 30, pendingLimit = 4, now = Da
     reviewWorksheets(tenant, id) {
       const row = find(tenant,id);
       if (row.kind !== 'review') throw missing();
-      const { context = {} } = JSON.parse(row.payload);
+      const { pitch,context = {} } = JSON.parse(row.payload);
       const saved = json(row.output);
-      return { reviewId:id, state:row.state,
+      let matchmaking;
+      if (context.matchmaking) {
+        const replay = analyzeMatchmaking(context.matchmaking);
+        matchmaking = {kind:'replay',...replay,summary:matchmakingBrief(replay)};
+      } else {
+        const plan = queueCollectionPlan(pitch);
+        if (plan) matchmaking = {kind:'collection',summary:plan};
+      }
+      return { reviewId:id, state:row.state, guide:playtestGuide(pitch,context),
+        ...(matchmaking ? { matchmaking } : {}),
         ...(context.balance ? { worksheet:saved?.worksheet ?? calculateBalance(context.balance) } : {}),
         ...(context.strategy ? { strategy:saved?.strategy ?? analyzeStrategy(context.strategy) } : {}),
         ...(context.timing ? { timing:saved?.timing ?? analyzeTiming(context.timing) } : {}) };
@@ -203,7 +213,7 @@ export function openDatabase(file, { dailyLimit = 30, pendingLimit = 4, now = Da
             json_extract(output,'$.answer') AS answer FROM jobs
             WHERE tenant=? AND parent=? AND kind='question' AND state='succeeded'
             AND json_extract(output,'$.provider')='local'
-            AND (json_extract(output,'$.source')='strategy_comparison'
+            AND (json_extract(output,'$.source') IN ('strategy_comparison','queue_comparison')
               OR (json_extract(output,'$.source')='calculator' AND json_type(output,'$.worksheet.candidate')='object'))
             ORDER BY created,rowid`).all(tenant,id),
           notes: db.prepare('SELECT point,note FROM playtests WHERE job=? ORDER BY created,rowid').all(id),

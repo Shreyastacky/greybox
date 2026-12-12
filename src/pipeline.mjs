@@ -9,6 +9,7 @@ import { chatJson } from './llm.mjs';
 import { calculateBalance } from './balance.mjs';
 import { analyzeStrategy } from './strategy.mjs';
 import { analyzeTiming } from './timing.mjs';
+import { matchmakingContext, queueFinding, queueForecastIssues, groundQueueClaims } from './matchmaking.mjs';
 import { playtestMethods } from './playtest-methods.mjs';
 import { worksheetIssues } from './worksheet-checks.mjs';
 import { candidateSchema, designSchema, pointRepairSchema, isDesign, isCritique, isReview } from './contracts.mjs';
@@ -32,11 +33,12 @@ export async function runRoast(client, { pitch, context = {}, intensity = 'hones
   const worksheet = context.balance ? calculateBalance(context.balance) : undefined;
   const strategy = context.strategy ? analyzeStrategy(context.strategy) : undefined;
   const timing = context.timing ? analyzeTiming(context.timing) : undefined;
-  const { timing: recordedInputs, ...auditContext } = context;
-  const pitchText = formatPitch({ pitch, context }, { worksheet, strategy, timing });
+  const matchmaking = mode === 'baseline' ? undefined : matchmakingContext(pitch,context);
+  const { timing: recordedInputs, matchmaking: arrivals, ...auditContext } = context;
+  const pitchText = formatPitch({ pitch, context }, { worksheet, strategy, timing, matchmaking });
   const briefFields = [pitch, context.platform, context.team, context.timeline, ...(context.references ?? []), ...(context.requirements ?? [])].filter(v => typeof v === 'string');
   const spans = indexBrief(briefFields);
-  const methods = playtestMethods(pitch, context);
+  const methods = playtestMethods(pitch,context,{ supplyCovered: Boolean(matchmaking),compact:true });
   const cards = relevantEvidence(pitch, context.references);
   const materials = '\nSource anchors (use the ID as the anchor):\n' + JSON.stringify(spans) +
     (methods.length ? '\nPossible playtest methods. Adapt only those that test this brief:\n' + methods.join('\n') : '') +
@@ -61,12 +63,25 @@ export async function runRoast(client, { pitch, context = {}, intensity = 'hones
   const requirements = requiredConditions(pitch,context,design.commitments);
   const lintCtx = { pitchText, keyTerms: design.key_terms ?? [] };
 
-  const draft = resolveAnchors(await chatJson(client, {
+  const prerequisite = matchmaking?.kind === 'collection' ? queueFinding(pitch) : null;
+  const writerScope = prerequisite
+    ? '\nAn entry test will be added separately: ' + JSON.stringify(prerequisite) +
+      '\nWrite one additional finding for the first meaningful decision AFTER a match forms. Hold the rules fixed. Change what one participant learns and record how another responds. Speed alone cannot show that their choice used the information. Keep the verdict conditional.'
+    : '';
+  const prepare = raw => {
+    const resolved = resolveAnchors(raw,spans);
+    return prerequisite ? groundQueueClaims(resolved) : resolved;
+  };
+  const draft = prepare(await chatJson(client, {
     stage: 'draft',
     responseSchema: candidateSchema(cards),
     system: roastPrompt(intensity),
-    user: `${pitchText}${materials}\n\nDesign state (hypotheses require checking against the brief):\n${JSON.stringify(design)}`,
-  }, isCritique), spans);
+    user: `${pitchText}${materials}\n\nDesign state (hypotheses require checking against the brief):\n${JSON.stringify(design)}${writerScope}`,
+  }, isCritique));
+  if (prerequisite && draft.points.length < 3 &&
+      !draft.points.some(p => /\b(?:matchmaking|queue|lobby|lobbies)\b/i.test(p.title + ' ' + p.problem))) {
+    draft.points.unshift(prerequisite);
+  }
   const draftLint = lintCritique(draft, lintCtx);
   if (mode === 'draft') return { mode, design, output: draft, lint: draftLint };
 
@@ -76,12 +91,14 @@ export async function runRoast(client, { pitch, context = {}, intensity = 'hones
   const checks = [];
   const inspect = (candidate, lint) => [
     ...inspectCandidate(candidate, briefFields, lint), ...commitmentIssues(candidate, pitch, context),
+    ...(matchmaking ? queueForecastIssues([candidate.verdict,candidate.protect,...candidate.points.flatMap(p =>
+      [p.title,p.problem,p.evidence.lesson,p.tradeoff,p.fix,p.cheap_test])].join('\n')) : []),
     ...worksheetIssues([candidate.verdict, candidate.protect, ...candidate.points.flatMap(p =>
       [p.title,p.problem,p.tradeoff,p.fix,p.cheap_test,p.evidence.lesson])], worksheet),
   ];
-  const audit = candidate => auditAnswer(client, { brief: pitch, context:auditContext, worksheet, strategy, timing, requirements, candidate, task: 'critique' });
+  const audit = candidate => auditAnswer(client, { brief: pitch, context:auditContext, worksheet, strategy, timing, matchmaking, requirements, candidate, task: 'critique' });
   const accepted = (output, path) => ({ mode, design, draft, draftLint, reviews,
-    ...(worksheet ? { worksheet } : {}), ...(strategy ? { strategy } : {}), ...(timing ? { timing } : {}), output, lint: currentLint,
+    ...(worksheet ? { worksheet } : {}), ...(strategy ? { strategy } : {}), ...(timing ? { timing } : {}), ...(matchmaking ? { matchmaking } : {}), output, lint: currentLint,
     quality: { version: qualityVersion, evidenceVersion, auditModel: client.auditModel ?? client.model, requirements, checks, path } });
   let issues = inspect(current, currentLint);
   if (!issues.length && currentLint.soft === 0 && current.points.length >= 1 && current.points.length <= 3) {
@@ -104,7 +121,7 @@ export async function runRoast(client, { pitch, context = {}, intensity = 'hones
         isCritique({ ...current, points: value.replacements }));
       const points = [...current.points];
       indexes.forEach((i, j) => { points[i] = replacements[j]; });
-      current = resolveAnchors({ ...current, points }, spans);
+      current = prepare({ ...current, points });
       reviews.push(indexes.map(i => ({ point: i, action: 'rewrite', note: 'Revised the disputed finding.' })));
     } else {
       const critic = await chatJson(client, {
@@ -131,7 +148,7 @@ export async function runRoast(client, { pitch, context = {}, intensity = 'hones
         ].join('\n'),
       }, isReview);
       reviews.push(critic.reviews);
-      current = resolveAnchors(critic.final, spans);
+      current = prepare(critic.final);
     }
     currentLint = lintCritique(current, lintCtx);
     issues = inspect(current, currentLint);

@@ -1,0 +1,15 @@
+{
+  "groupSize": 2,
+  "endSeconds": 65,
+  "current": { "pooling": "separate", "timeoutSeconds": 10 },
+  "candidate": { "pooling": "shared", "timeoutSeconds": 10 },
+  "arrivals": [
+    { "atSeconds": 0, "pool": "A" },
+    { "atSeconds": 4, "pool": "B" },
+    { "atSeconds": 8, "pool": "A" },
+    { "atSeconds": 25, "pool": "B", "leaveAtSeconds": 26 },
+    { "atSeconds": 40, "pool": "A" },
+    { "atSeconds": 43, "pool": "B" },
+    { "atSeconds": 60, "pool": "A" }
+  ]
+}

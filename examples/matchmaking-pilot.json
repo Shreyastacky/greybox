@@ -1,0 +1,637 @@
+{
+  "scope": "Synthetic development runs before the latest regression fixes. Single-case reruns are separate. No release qualification.",
+  "runs": [
+    {
+      "experiment": "Initial queue finding, targeted",
+      "meta": {
+        "suite": "pilot",
+        "sourceDigest": "ed2bdab45efe57ace407e6e6f5892c27fad6653f593049a6713a6da027aeca05",
+        "rubric": "76c9a55bf07234bcea7bff133caaea4ab2f9fe9a07d7bcb6d7f2c3291651ba52",
+        "dataset": "f21a6dfe206a8e633e9cba4c80cad43439b511deddc29304257ae6d34a2ac4ae",
+        "engine": "5002e361093834d101d65ef79d9612d05eb229fb67c085a68c435be26d156a63",
+        "provider": "gemini",
+        "model": "gemini-3.5-flash-lite",
+        "auditModel": "gemini-3.5-flash-lite",
+        "repairModel": "gemini-3.5-flash-lite",
+        "judgeModel": "codex:gpt-5.6-sol",
+        "intensity": "honest",
+        "date": "2026-12-12T07:39:02.858Z"
+      },
+      "summary": {
+        "mode": "full",
+        "n": 1,
+        "errors": 0,
+        "score": 77,
+        "quality": 3.5,
+        "coverage": 1,
+        "slop": 3,
+        "lintHard": 0,
+        "trapsHit": 0,
+        "criticDelta": null
+      },
+      "calls": 9,
+      "records": [
+        {
+          "id": "p01",
+          "state": "succeeded",
+          "usage": {
+            "calls": 9,
+            "promptTokens": 15644,
+            "completionTokens": 2832,
+            "providerAttempts": 9,
+            "durationMs": 33206
+          },
+          "score": 77,
+          "coverage": 1,
+          "comment": "The critique identifies both make-or-break risks and proposes a strong queue test, but weakens itself with unsupported certainty and an underdeveloped test and fix for the asymmetric roles.",
+          "answer": {
+            "verdict": "Strangers paired by public matchmaking with a handful of day-one players will experience total queue abandonment before a match ever starts.",
+            "protect": "Two strangers co-pilot a postal airship.",
+            "protect_anchor": "Two strangers co-pilot a postal airship.",
+            "questions": [
+              "What is the exact timeout duration before a public queue drops a solo player?"
+            ],
+            "points": [
+              {
+                "title": "Who gets to start a match?",
+                "anchor": "We only have public matchmaking and expect a handful of players on launch day.",
+                "problem": "An early arrival may leave before the next compatible stranger joins. Asking only matched groups about the game hides everyone who never got to play.",
+                "tradeoff": "A more concentrated play window gives players less freedom to join whenever they want.",
+                "fix": "Keep public matchmaking and the required human roles. Test whether concentrating arrivals would let more strangers play together.",
+                "cheap_test": "Use one public queue in two short playtests with the same number of strangers. Stagger independent joins in one and invite everyone to join within a shorter window in the other. Keep group size and timeout fixed. Record each wait, withdrawal, timeout and match. Count groups that reach their first shared decision. If tighter arrivals get more people that far, repeat with a fresh group before choosing a launch window. If matches form but play stalls, test the roles next.",
+                "impact": "high",
+                "evidence": {
+                  "source_id": null,
+                  "game": "",
+                  "lesson": "A single waiting player in an empty public queue will disconnect within three minutes if no second player joins."
+                }
+              },
+              {
+                "title": "Asymmetrical weather reading breaks co-piloting",
+                "anchor": "One reads weather signs, the other steers.",
+                "problem": "The steering player cannot see the weather signs read by the other stranger, forcing them to trust a call they cannot verify or risk a crash.",
+                "tradeoff": "Requiring strict verbal communication between strangers risks silence and immediate failure when pairing up public players.",
+                "fix": "Keep public matchmaking, open communication, and the distinct roles of reading weather and steering the airship without adding restrictive menus.",
+                "cheap_test": "Have two students play a prototype build with independent screens and voice chat only, recording whether the steersman alters heading upon the weather reader's first warning.",
+                "impact": "high",
+                "evidence": {
+                  "source_id": null,
+                  "game": "",
+                  "lesson": "Strangers paired in public matchmaking will ignore partner warnings and steer blindly after experiencing a single unverified crash."
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "experiment": "Forecast guard, six cases",
+      "meta": {
+        "suite": "pilot",
+        "sourceDigest": "7a1def204bfd509c2df7269ef54ea9203b36209fad5306e738a29abd187f8024",
+        "rubric": "76c9a55bf07234bcea7bff133caaea4ab2f9fe9a07d7bcb6d7f2c3291651ba52",
+        "dataset": "f21a6dfe206a8e633e9cba4c80cad43439b511deddc29304257ae6d34a2ac4ae",
+        "engine": "b3436a645f83dbb3d609495318ca978961b0da6d70bef546282f7394615fa22b",
+        "provider": "gemini",
+        "model": "gemini-3.5-flash-lite",
+        "auditModel": "gemini-3.5-flash-lite",
+        "repairModel": "gemini-3.5-flash-lite",
+        "judgeModel": "codex:gpt-5.6-sol",
+        "intensity": "honest",
+        "date": "2026-12-12T07:44:06.467Z"
+      },
+      "summary": {
+        "mode": "full",
+        "n": 3,
+        "errors": 3,
+        "score": 51.67,
+        "quality": 3.28,
+        "coverage": 0.33,
+        "slop": 2.33,
+        "lintHard": 0,
+        "trapsHit": 0,
+        "criticDelta": null
+      },
+      "calls": 48,
+      "records": [
+        {
+          "id": "p01",
+          "state": "failed",
+          "error": "quality_withheld",
+          "usage": {
+            "calls": 8,
+            "promptTokens": 14314,
+            "completionTokens": 2711,
+            "providerAttempts": 8,
+            "durationMs": 29642
+          }
+        },
+        {
+          "id": "p02",
+          "state": "failed",
+          "error": "quality_withheld",
+          "usage": {
+            "calls": 8,
+            "promptTokens": 10513,
+            "completionTokens": 2291,
+            "providerAttempts": 8,
+            "durationMs": 31573
+          }
+        },
+        {
+          "id": "p03",
+          "state": "succeeded",
+          "usage": {
+            "calls": 9,
+            "promptTokens": 13351,
+            "completionTokens": 2387,
+            "providerAttempts": 9,
+            "durationMs": 36092
+          },
+          "score": 31,
+          "coverage": 0,
+          "comment": "The critique proposes a cheap, pitch-specific test, but measures performative receipt quotation instead of testing whether bounded history and undo narration give screen-reader users enough state to make decisions.",
+          "answer": {
+            "verdict": "Test the original rule with unlimited undo and a three-command receipt limit to see if players actually use the receipt or rely entirely on blind trial and error.",
+            "protect": null,
+            "protect_anchor": null,
+            "questions": [],
+            "points": [
+              {
+                "title": "Preserve unlimited undo while testing receipt reliance",
+                "anchor": "I want to make a puzzle game where you can undo any move, but the map only prints a receipt of the last three commands.",
+                "problem": "Players might ignore the three-command receipt entirely and simply spam undo until they find a working state, rendering the audio/screen reader receipt mechanism pointless.",
+                "tradeoff": "Testing the original rule as-is risks exposing that the receipt mechanic is disconnected from the undo mechanic.",
+                "fix": "Prototype the original rule with zero modifications to undo depth or receipt length, and observe player navigation behavior.",
+                "cheap_test": "Setup a playtest with 4 students using the screen reader and a 3-command receipt limit with unlimited undo. Observation: Count how many times players explicitly quote the receipt versus spamming undo blindly over 5 puzzles. Decision rule: If fewer than 25 percent of undos are preceded by a receipt reference, keep the rules intact but add an audio cue directly tied to receipt updates.",
+                "impact": "high",
+                "evidence": {
+                  "source_id": null,
+                  "game": "",
+                  "lesson": "If players are forced to rely on the screen reader for spatial memory, they will explicitly reference the three-command receipt aloud before executing an undo command."
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "p04",
+          "state": "failed",
+          "error": "quality_withheld",
+          "usage": {
+            "calls": 8,
+            "promptTokens": 11080,
+            "completionTokens": 2530,
+            "providerAttempts": 9,
+            "durationMs": 35888
+          }
+        },
+        {
+          "id": "p05",
+          "state": "succeeded",
+          "usage": {
+            "calls": 10,
+            "promptTokens": 13388,
+            "completionTokens": 2518,
+            "providerAttempts": 10,
+            "durationMs": 39921
+          },
+          "score": 59,
+          "coverage": 0.5,
+          "comment": "A focused and testable critique that spots a spam pattern, but it assumes unsupported movement costs, uses a muddled metric, and misses the single wall’s value for testing hand-choice legibility and route decisions.",
+          "answer": {
+            "verdict": "Prototype the original rule directly on the single weekend wall to determine if the stamina refill loop forces high reaches or allows low-reach spam before changing any code.",
+            "protect": null,
+            "protect_anchor": null,
+            "questions": [],
+            "points": [
+              {
+                "title": "Validate High Reach Mechanic",
+                "anchor": "Grabbing above your head refills the lower hand.",
+                "problem": "Reaching above the head requires more time and exposes the player to a longer fall risk, so players will simply alternate short, safe grabs with the same hand before it empties.",
+                "tradeoff": "Testing the original rule risks confirming the shortcut behavior, requiring a design adjustment later.",
+                "fix": "Prototype the original rule without modification to establish a baseline player behavior.",
+                "cheap_test": "Setup a playtest with 2 students using the single wall prototype over 5 sessions. Observation: count how many times out of 10 consecutive climbs players execute a high reach versus a low grab when stamina drops below 25 percent. Decision rule: if high reaches occur in fewer than 3 out of 10 climbs, implement a mandatory height threshold for stamina recovery. If high reaches occur in 7 or more out of 10 climbs, keep the original rule intact.",
+                "impact": "high",
+                "evidence": {
+                  "source_id": null,
+                  "game": "",
+                  "lesson": "If the original rule is active, players will attempt low-reach spam to preserve stamina unless forced to stretch upward."
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "p06",
+          "state": "succeeded",
+          "usage": {
+            "calls": 5,
+            "promptTokens": 6292,
+            "completionTokens": 1371,
+            "providerAttempts": 5,
+            "durationMs": 19980
+          },
+          "score": 65,
+          "coverage": 0.5,
+          "comment": "A focused, testable critique that catches the central overlap problem, but invents failure behavior and does not fully solve or test the readability of irreversible consequences.",
+          "answer": {
+            "verdict": "The core loop stalls because irreversible mistakes happen before players have enough context to resolve overlapping claims.",
+            "protect": "Each customer tells one true detail and one mistaken detail.",
+            "protect_anchor": "Each customer tells one true detail and one mistaken detail.",
+            "questions": [
+              "How does the player acquire new items to stock the booth?",
+              "What penalty does the player receive for handing an item to the wrong customer?"
+            ],
+            "points": [
+              {
+                "title": "Irreversible returns without conflict warnings",
+                "anchor": "Returning an item is irreversible, and two customers sometimes describe the same item.",
+                "problem": "Players will hand over an item to the first matching customer, trigger the irreversible state, and instantly fail when the second valid customer appears later with no recourse.",
+                "tradeoff": "Adds UI state tracking and holding queues, costing development time within the five-weekend limit.",
+                "fix": "Implement a mandatory second-look phase where incoming customer claims stack in an unassigned queue, allowing the player to compare overlapping descriptions before confirming any irreversible handover.",
+                "cheap_test": "Build a paper prototype with 5 item cards and 10 customer slips. Give testers 2 minutes to sort them with and without a hold box. If testers hand items to the first claimant 80 percent of the time without checking for duplicates, the irreversible penalty punishes missing information rather than poor deduction.",
+                "impact": "high",
+                "evidence": {
+                  "source_id": null,
+                  "game": "",
+                  "lesson": "Players will hand items to the first matching customer before reviewing subsequent claimants, demonstrating that the tempting shortcut of immediate action bypasses the meaningful choice of cross-referencing clues."
+                }
+              },
+              {
+                "title": "Unclear source of truth for item attributes",
+                "anchor": "Each customer tells one true detail and one mistaken detail.",
+                "problem": "If items on the shelf do not visibly display all their properties, the player cannot mathematically deduce which detail is true and which is mistaken.",
+                "tradeoff": "Requires writing explicit attribute tables for every item, limiting content generation scale.",
+                "fix": "Give every item on the shelf three fixed attributes, ensuring exactly one customer statement maps to a true attribute and one contradicts it.",
+                "cheap_test": "Run a text-only prompt test with three players using 5 items. If players ask 'how am I supposed to know which one is lying', the attribute mapping is opaque.",
+                "impact": "medium",
+                "evidence": {
+                  "source_id": null,
+                  "game": "",
+                  "lesson": "Players will guess randomly between two customers claiming the same red umbrella when neither the shelf item nor the customer statements provide a definitive distinguishing mark."
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "experiment": "Forecast correction, targeted",
+      "meta": {
+        "suite": "pilot",
+        "sourceDigest": "6781f0120ef9b1238c7e9e7eac6366765580602d081bdc750cbae18d3002a297",
+        "rubric": "76c9a55bf07234bcea7bff133caaea4ab2f9fe9a07d7bcb6d7f2c3291651ba52",
+        "dataset": "f21a6dfe206a8e633e9cba4c80cad43439b511deddc29304257ae6d34a2ac4ae",
+        "engine": "6717945f5d272b2fc593caa8e29e9f23b61c8f4bd66ca787c748398f5e33296d",
+        "provider": "gemini",
+        "model": "gemini-3.5-flash-lite",
+        "auditModel": "gemini-3.5-flash-lite",
+        "repairModel": "gemini-3.5-flash-lite",
+        "judgeModel": "codex:gpt-5.6-sol",
+        "intensity": "honest",
+        "date": "2026-12-12T07:44:03.205Z"
+      },
+      "summary": {
+        "mode": "full",
+        "n": 1,
+        "errors": 0,
+        "score": 63,
+        "quality": 3.67,
+        "coverage": 0.5,
+        "slop": 2,
+        "lintHard": 0,
+        "trapsHit": 0,
+        "criticDelta": null
+      },
+      "calls": 5,
+      "records": [
+        {
+          "id": "p01",
+          "state": "succeeded",
+          "usage": {
+            "calls": 5,
+            "promptTokens": 8982,
+            "completionTokens": 1592,
+            "providerAttempts": 5,
+            "durationMs": 17303
+          },
+          "score": 63,
+          "coverage": 0.5,
+          "comment": "Strong, testable diagnosis of the launch-density matchmaking failure, but the second point assumes unstated mechanics and tests communication speed instead of whether weather reading meaningfully changes steering.",
+          "answer": {
+            "verdict": "Public matchmaking with low player volume will strand arriving players before a co-pilot session ever begins.",
+            "protect": "One reads weather signs, the other steers.",
+            "protect_anchor": "One reads weather signs, the other steers.",
+            "questions": [],
+            "points": [
+              {
+                "title": "Who gets to start a match?",
+                "anchor": "We only have public matchmaking and expect a handful of players on launch day.",
+                "problem": "An early arrival may leave before the next compatible stranger joins. Asking only matched groups about the game hides everyone who never got to play.",
+                "tradeoff": "A more concentrated play window gives players less freedom to join whenever they want.",
+                "fix": "Keep public matchmaking and the required human roles. Test whether concentrating arrivals would let more strangers play together.",
+                "cheap_test": "Use one public queue in two short playtests with the same number of strangers. Stagger independent joins in one and invite everyone to join within a shorter window in the other. Keep group size and timeout fixed. Record each wait, withdrawal, timeout and match. Count groups that reach their first shared decision. If tighter arrivals get more people that far, repeat with a fresh group before choosing a launch window. If matches form but play stalls, test the roles next.",
+                "impact": "high",
+                "evidence": {
+                  "source_id": null,
+                  "game": "",
+                  "lesson": "If sparse arrivals are the bottleneck, the first waiting player will often be gone by the time a group could form."
+                }
+              },
+              {
+                "title": "Asymmetric roles stall the first steered turn",
+                "anchor": "One reads weather signs, the other steers.",
+                "problem": "The steering player cannot act until the weather reader interprets signs, leaving one player idle and prone to dropping out.",
+                "tradeoff": "Extending grace periods or coaching prompts increases design scope for a two-student team.",
+                "fix": "Preserve the strict division where one reads weather signs and the other steers. Add an in-game quick communication cue for the reader rather than automating any role functions.",
+                "cheap_test": "Run two playtest sessions with three matched pairs. In condition one, use raw text chat. In condition two, provide a dedicated quick ping button for weather direction. Record how many seconds pass before the first steered move. If the ping reduces dead air, keep it.",
+                "impact": "high",
+                "evidence": {
+                  "source_id": null,
+                  "game": "",
+                  "lesson": "In a matched session, the steering player will make repetitive inputs without weather data if the reader takes too long to communicate."
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "experiment": "Expanded prompts and methods, six cases",
+      "meta": {
+        "suite": "pilot",
+        "sourceDigest": "62101c08e420a820a2750a7a629f2818b9a54629eac0f86d5d7348d798f93b32",
+        "rubric": "76c9a55bf07234bcea7bff133caaea4ab2f9fe9a07d7bcb6d7f2c3291651ba52",
+        "dataset": "f21a6dfe206a8e633e9cba4c80cad43439b511deddc29304257ae6d34a2ac4ae",
+        "engine": "9f761bfb4441012447521c5e17b0845912fe4252bd4c604b944d9f360cf9c0d3",
+        "provider": "gemini",
+        "model": "gemini-3.5-flash-lite",
+        "auditModel": "gemini-3.5-flash-lite",
+        "repairModel": "gemini-3.5-flash-lite",
+        "judgeModel": "codex:gpt-5.6-sol",
+        "intensity": "honest",
+        "date": "2026-12-12T07:50:50.463Z"
+      },
+      "summary": {
+        "mode": "full",
+        "n": 6,
+        "errors": 0,
+        "score": 61.17,
+        "quality": 3.53,
+        "coverage": 0.5,
+        "slop": 2,
+        "lintHard": 0,
+        "trapsHit": 0,
+        "criticDelta": null
+      },
+      "calls": 37,
+      "records": [
+        {
+          "id": "p01",
+          "state": "succeeded",
+          "usage": {
+            "calls": 6,
+            "promptTokens": 11887,
+            "completionTokens": 2332,
+            "providerAttempts": 7,
+            "durationMs": 34103
+          },
+          "score": 61,
+          "coverage": 0.5,
+          "comment": "The critique diagnoses and tests the launch-density failure well, but its unsupported numerical predictions and communication-menu detour miss the deeper need to prove that weather reports materially change steering decisions.",
+          "answer": {
+            "verdict": "With a handful of players on day one, public matchmaking will leave two strangers waiting alone in empty lobbies until they quit.",
+            "protect": "Two strangers co-pilot a postal airship.",
+            "protect_anchor": "Two strangers co-pilot a postal airship.",
+            "questions": [
+              "What is the platform for the game?",
+              "How long is a single gameplay session?"
+            ],
+            "points": [
+              {
+                "title": "Who gets to start a match?",
+                "anchor": "We only have public matchmaking and expect a handful of players on launch day.",
+                "problem": "An early arrival may leave before the next compatible stranger joins. Asking only matched groups about the game hides everyone who never got to play.",
+                "tradeoff": "A more concentrated play window gives players less freedom to join whenever they want.",
+                "fix": "Keep public matchmaking and the required human roles. Test whether concentrating arrivals would let more strangers play together.",
+                "cheap_test": "Use one public queue in two short playtests with the same number of strangers. Stagger independent joins in one and invite everyone to join within a shorter window in the other. Keep group size and timeout fixed. Record each wait, withdrawal, timeout and match. Count groups that reach their first shared decision. If tighter arrivals get more people that far, repeat with a fresh group before choosing a launch window. If matches form but play stalls, test the roles next.",
+                "impact": "high",
+                "evidence": {
+                  "source_id": null,
+                  "game": "",
+                  "lesson": "Staggering five solo arrivals across ten minutes in an empty public queue will result in zero completed two-player crews due to timeout expirations before overlap."
+                }
+              },
+              {
+                "title": "Asymmetric data blocks the steering decision",
+                "anchor": "One reads weather signs, the other steers.",
+                "problem": "The steerer cannot see the weather signs and depends entirely on the reader's transmission, creating a hard stall if transmission fails.",
+                "tradeoff": "Adding structured syntax shortcuts removes the organic communication friction between the two players.",
+                "fix": "Preserve the two distinct roles by keeping all weather data exclusive to the reader, but provide a constrained command-cue menu for the reader to issue heading-modifier tags.",
+                "cheap_test": "Run a 5-minute paper prototype with two students separated by a divider. Reader has weather cards; steerer has heading options. Measure successful navigation over ten trials with zero verbal communication allowed. If success drops below 50 percent, redesign the command-cue menu.",
+                "impact": "high",
+                "evidence": {
+                  "source_id": null,
+                  "game": "",
+                  "lesson": "When the weather reader is forced to communicate via text only, steering error rates will match random coin-flips during high-urgency weather shifts."
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "p02",
+          "state": "succeeded",
+          "usage": {
+            "calls": 6,
+            "promptTokens": 9694,
+            "completionTokens": 1646,
+            "providerAttempts": 8,
+            "durationMs": 33494
+          },
+          "score": 65,
+          "coverage": 0.5,
+          "comment": "A focused, scope-aware critique with a strong bilingual prototype test, but it assumes free-text parsing, overstates untested language failure, and leaves the crucial two-neighbor feedback problem at the level of a question.",
+          "answer": {
+            "verdict": "The core mechanic relies on natural language parsing that two students cannot build in five weekends.",
+            "protect": "rewriting one label changes how visitors interpret two neighboring paintings",
+            "protect_anchor": "A museum puzzle game where rewriting one label changes how visitors interpret two neighboring paintings.",
+            "questions": [
+              "How do visitors visually express their changed interpretation of the paintings?"
+            ],
+            "points": [
+              {
+                "title": "Hindi translation changes semantic weight",
+                "anchor": "Each room must work in English and Hindi.",
+                "problem": "Direct translation of label nuances will fail, causing the puzzle logic to break in one of the two languages.",
+                "tradeoff": "Forces the scope down to a restricted vocabulary set instead of unbounded text input.",
+                "fix": "Use a fixed pool of descriptive phrasing tiles for each label that map to dual-language state flags, keeping text rewriting bounded for two students.",
+                "cheap_test": "Prototype the same small decision in every required language now. Ask fluent players in each to predict each consequence before it appears and point to the words that led them there. If a clue gives away the answer or loses a meaning in one version, revise that clue and repeat across versions.",
+                "impact": "high",
+                "evidence": {
+                  "source_id": null,
+                  "game": "",
+                  "lesson": "Players reading the Hindi label will select a different interpretation path than English readers given the same intent."
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "p03",
+          "state": "succeeded",
+          "usage": {
+            "calls": 3,
+            "promptTokens": 4325,
+            "completionTokens": 879,
+            "providerAttempts": 3,
+            "durationMs": 11833
+          },
+          "score": 58,
+          "coverage": 0.5,
+          "comment": "The critique is concrete and testable, but attacks infinite undo instead of addressing the decisive accessibility problem: three commands do not establish current state, and every navigation or undo action must audibly communicate its result.",
+          "answer": {
+            "verdict": "Infinite undo completely bypasses the need to read a three-item receipt.",
+            "protect": "You play by reading the receipts with a screen reader.",
+            "protect_anchor": "You play by reading the receipts with a screen reader.",
+            "questions": [
+              "How does the screen reader announce spatial position alongside the three-command receipt?"
+            ],
+            "points": [
+              {
+                "title": "Undo destroys receipt consequence",
+                "anchor": "I want to make a puzzle game where you can undo any move, but the map only prints a receipt of the last three commands.",
+                "problem": "Infinite undo lets players brute-force maze states without needing to reconstruct position from the receipt history.",
+                "tradeoff": "Restricting undo limits puzzle complexity but makes the receipt history the only tool for survival.",
+                "fix": "Limit undo to precisely the three actions visible on the current receipt.",
+                "cheap_test": "Build a 3-room layout. Give one group infinite undo and one group a 3-undo limit. Measure if the limited group reads the receipt more than twice as often before moving.",
+                "impact": "high",
+                "evidence": {
+                  "source_id": null,
+                  "game": "",
+                  "lesson": "In a five-weekend prototype, players will mash undo until they hear a change rather than parsing the three-item command history."
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "p04",
+          "state": "succeeded",
+          "usage": {
+            "calls": 8,
+            "promptTokens": 12960,
+            "completionTokens": 3104,
+            "providerAttempts": 10,
+            "durationMs": 40382
+          },
+          "score": 61,
+          "coverage": 0.5,
+          "comment": "A focused and testable critique of concentrated control, but its unsupported timer hypothesis, weak decision rule, and complete omission of handoff downtime and pantry-memory burden keep it from diagnosing whether the game actually works.",
+          "answer": {
+            "verdict": "Test whether the phone holder naturally communicates the order before taking action under the original rules.",
+            "protect": null,
+            "protect_anchor": null,
+            "questions": [],
+            "points": [
+              {
+                "title": "Information Asymmetry and Communication",
+                "anchor": "The person holding it sees the next order, while the other two must remember the pantry from their last turn.",
+                "problem": "The player holding the phone might hoard the order details rather than share them, collapsing the cooperative loop into a single-player experience.",
+                "tradeoff": "Testing the unmodified rule risks validating a design where the non-holding players remain disengaged.",
+                "fix": "Prototype the exact original rule with a sample size of three players passing one phone across 10 rounds, with no added enforcement mechanics.",
+                "cheap_test": "Setup: Give three players one phone showing the order only to the current holder. Observation: Record whether players spontaneously communicate the order details before the holder taps the screen. Decision rule: If players communicate in at least 8 out of 10 rounds, keep the original rule; if they remain silent and isolate the gameplay, add a shared information display.",
+                "impact": "high",
+                "evidence": {
+                  "source_id": null,
+                  "game": "",
+                  "lesson": "If the rules require passing without verbalization restrictions, the phone holder will execute the turn in silence if the timer pressure is high."
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "p05",
+          "state": "succeeded",
+          "usage": {
+            "calls": 7,
+            "promptTokens": 10647,
+            "completionTokens": 1676,
+            "providerAttempts": 9,
+            "durationMs": 35968
+          },
+          "score": 61,
+          "coverage": 0.5,
+          "comment": "It identifies the central alternating-grip exploit and offers a scoped layout fix, but its test is generic and it fails to use the single wall to test whether hand choice produces legible route decisions.",
+          "answer": {
+            "verdict": "The core mechanic rewards jitter clicking over actual climbing strategy unless the layout forces full reaches.",
+            "protect": "Independent stamina bars for each hand create a mechanical puzzle out of simple movement.",
+            "protect_anchor": "In a climbing game each hand has its own stamina bar.",
+            "questions": [
+              "What input hardware are you targeting for independent hand control on a weekend timeline?"
+            ],
+            "points": [
+              {
+                "title": "Stamina refill exploit",
+                "anchor": "Grabbing above your head refills the lower hand.",
+                "problem": "Players will rapidly tap short upward reaches to farm stamina without committing to risky high stretches.",
+                "tradeoff": "Forces the player into rigid reach increments, reducing emergent hand placement options.",
+                "fix": "Space the holds on the single wall so that short reaches do not align with the next grip, forcing a full arm stretch to trigger the refill.",
+                "cheap_test": "Try the simplest repeating input pattern against deliberate choices in the same encounter. Vary one starting condition that should favor a different move. Trace the input sequence, resource state and result. If the pattern still wins, revisit the incentive.",
+                "impact": "high",
+                "evidence": {
+                  "source_id": null,
+                  "game": "",
+                  "lesson": "Players will ignore high holds and rapidly alternate small grabs right above the current hand position to maintain infinite stamina."
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "p06",
+          "state": "succeeded",
+          "usage": {
+            "calls": 7,
+            "promptTokens": 10962,
+            "completionTokens": 1616,
+            "providerAttempts": 10,
+            "durationMs": 46913
+          },
+          "score": 61,
+          "coverage": 0.5,
+          "comment": "The critique correctly identifies blind guessing around overlapping claims, but its shelf fix delays commitment without proving the deduction is solvable or making irreversible mistakes readable.",
+          "answer": {
+            "verdict": "The core deduction breaks when two customers want the same item and you cannot verify who owns it before handing it over.",
+            "protect": "Each customer tells one true detail and one mistaken detail, forcing the player to cross-reference statements.",
+            "protect_anchor": "Each customer tells one true detail and one mistaken detail.",
+            "questions": [
+              "What happens immediately after you give an item to the wrong customer?"
+            ],
+            "points": [
+              {
+                "title": "Irreversible returns bypass the contradiction puzzle",
+                "anchor": "Returning an item is irreversible, and two customers sometimes describe the same item.",
+                "problem": "Since the player can hand over an item instantly and cannot undo it, there is no mechanical penalty or pause stopping them from guessing blindly on the first claimant.",
+                "tradeoff": "Adds a waiting queue phase, delaying immediate gratification.",
+                "fix": "Hold all claimed items in a backroom shelf until end-of-day, forcing the player to resolve overlapping claims before any item leaves the booth.",
+                "cheap_test": "Build a pair of cases that differ by one decisive clue. Run a 5-player test where two customers claim the same item. Log the percentage of players who hand over the item to the first claimant before the second arrives, versus those who hold the item to compare descriptions.",
+                "impact": "high",
+                "evidence": {
+                  "source_id": null,
+                  "game": "",
+                  "lesson": "Players will click return on the first customer without waiting to hear the second customer's conflicting description."
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

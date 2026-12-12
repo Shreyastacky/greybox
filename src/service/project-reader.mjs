@@ -1,16 +1,20 @@
 import { playtestMethods } from '../playtest-methods.mjs';
+import { queueCollectionPlan } from '../matchmaking.mjs';
 const json = text => (text == null ? null : JSON.parse(text));
+
+export function playtestGuide(pitch,context = {}) {
+  const queuePlan = context.matchmaking ? null : queueCollectionPlan(pitch);
+  const methods = playtestMethods(pitch,context,{ supplyCovered: Boolean(queuePlan || context.matchmaking) });
+  if (queuePlan) methods.unshift(queuePlan);
+  if (!methods.length) methods.push('Prototype one repeatable player choice. Ask the player to predict its consequence, observe the outcome, then record what they choose on the next attempt.');
+  return { source:'playtest_guide',pitch,methods };
+}
 
 export function presentJob(row, usage, stage = null) {
   let nextAction;
   if (row.kind === 'review' && row.state === 'failed' && ['quality_withheld','model_contract','provider_failed','model_budget','worker_interrupted','deadline'].includes(row.error)) {
     const { pitch, context } = JSON.parse(row.payload);
-    const methods = playtestMethods(pitch, context);
-    nextAction = { source: 'playtest_guide', pitch,
-      ...(context?.balance || context?.strategy || context?.timing ? { worksheetsUrl:'/v1/reviews/' + row.id + '/worksheets' } : {}),
-      methods: methods.length ? methods : [
-      'Prototype one repeatable player choice. Ask the player to predict its consequence, observe the outcome, then record what they choose on the next attempt.',
-    ] };
+    nextAction = { ...playtestGuide(pitch,context), worksheetsUrl:'/v1/reviews/' + row.id + '/worksheets' };
   }
   return { id: row.id, kind: row.kind, state: row.state, project: row.project ?? null,
     stage, createdAt: new Date(row.created).toISOString(),

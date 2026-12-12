@@ -1,0 +1,288 @@
+{
+  "reports": [
+    {
+      "date": "2026-12-12T07:37:03.035Z",
+      "provider": "codex",
+      "model": "gpt-5.6-sol",
+      "rows": [
+        {
+          "id": "matchmaking",
+          "mode": "greybox",
+          "answer": {
+            "gained": 3,
+            "lost": 1,
+            "currentMatched": 2,
+            "currentTimeouts": 3,
+            "currentWithdrawals": 1,
+            "currentWaiting": 1,
+            "currentP90": 8,
+            "candidateMatched": 4,
+            "candidateTimeouts": 1,
+            "candidateWithdrawals": 1,
+            "candidateWaiting": 1,
+            "candidateP90": 4
+          },
+          "misses": [],
+          "pass": true,
+          "ms": 19.4
+        },
+        {
+          "id": "matchmaking",
+          "mode": "direct",
+          "answer": {
+            "currentMatched": 2,
+            "currentTimeouts": 3,
+            "currentWithdrawals": 1,
+            "currentWaiting": 1,
+            "currentP90": 8,
+            "candidateMatched": 4,
+            "candidateTimeouts": 1,
+            "candidateWithdrawals": 1,
+            "candidateWaiting": 1,
+            "candidateP90": 4,
+            "gained": 3,
+            "lost": 1
+          },
+          "misses": [],
+          "pass": true,
+          "ms": 14318.6
+        },
+        {
+          "id": "adaptive-routes",
+          "mode": "greybox",
+          "answer": {
+            "currencyOpening": "Deep vault",
+            "expectedCurrency": 12.6,
+            "unlockOpening": "Crystal vein",
+            "unlockProbability": 0.8049999999999999,
+            "afterSuccess": "Quarry",
+            "afterFailure": "Deep vault",
+            "observedMixProbability": 0.728
+          },
+          "misses": [],
+          "pass": true,
+          "ms": 23.2
+        },
+        {
+          "id": "adaptive-routes",
+          "mode": "direct",
+          "answer": {
+            "currencyOpening": "Deep vault",
+            "expectedCurrency": 12.6,
+            "unlockOpening": "Crystal vein",
+            "unlockProbability": 0.805,
+            "afterSuccess": "Quarry",
+            "afterFailure": "Deep vault",
+            "observedMixProbability": 0.728
+          },
+          "misses": [],
+          "pass": true,
+          "ms": 12661.1
+        },
+        {
+          "id": "drop-guarantee",
+          "mode": "greybox",
+          "answer": {
+            "currentMedianAttempts": 14,
+            "candidateMedianAttempts": 14,
+            "currentP90Minutes": 135,
+            "candidateP90Minutes": 60
+          },
+          "misses": [],
+          "pass": true,
+          "ms": 5.9
+        },
+        {
+          "id": "drop-guarantee",
+          "mode": "direct",
+          "answer": {
+            "currentMedianAttempts": 14,
+            "candidateMedianAttempts": 14,
+            "currentP90Minutes": 135,
+            "candidateP90Minutes": 60
+          },
+          "misses": [],
+          "pass": true,
+          "ms": 16937.5
+        },
+        {
+          "id": "incomplete-playtests",
+          "mode": "greybox",
+          "answer": {
+            "lowerFraction": 0.6,
+            "upperFraction": 0.9,
+            "modelChance": 1,
+            "ruleContradicted": true
+          },
+          "misses": [],
+          "pass": true,
+          "ms": 5.7
+        },
+        {
+          "id": "incomplete-playtests",
+          "mode": "direct",
+          "answer": {
+            "lowerFraction": 0.6,
+            "upperFraction": 0.9,
+            "modelChance": 1,
+            "ruleContradicted": true
+          },
+          "misses": [],
+          "pass": true,
+          "ms": 9986.1
+        }
+      ]
+    },
+    {
+      "date": "2026-12-12T07:38:05.070Z",
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "rows": [
+        {
+          "id": "matchmaking",
+          "mode": "greybox",
+          "answer": {
+            "gained": 3,
+            "lost": 1,
+            "currentMatched": 2,
+            "currentTimeouts": 3,
+            "currentWithdrawals": 1,
+            "currentWaiting": 1,
+            "currentP90": 8,
+            "candidateMatched": 4,
+            "candidateTimeouts": 1,
+            "candidateWithdrawals": 1,
+            "candidateWaiting": 1,
+            "candidateP90": 4
+          },
+          "misses": [],
+          "pass": true,
+          "ms": 16.4
+        },
+        {
+          "id": "matchmaking",
+          "mode": "direct",
+          "answer": {
+            "currentMatched": 2,
+            "currentTimeouts": 4,
+            "currentWithdrawals": 1,
+            "currentWaiting": 0,
+            "currentP90": 8,
+            "candidateMatched": 2,
+            "candidateTimeouts": 4,
+            "candidateWithdrawals": 1,
+            "candidateWaiting": 0,
+            "candidateP90": 43,
+            "gained": 0,
+            "lost": 0
+          },
+          "misses": [
+            "currentTimeouts",
+            "currentWaiting",
+            "candidateMatched",
+            "candidateTimeouts",
+            "candidateWaiting",
+            "candidateP90",
+            "gained",
+            "lost"
+          ],
+          "pass": false,
+          "ms": 983.2
+        },
+        {
+          "id": "adaptive-routes",
+          "mode": "greybox",
+          "answer": {
+            "currencyOpening": "Deep vault",
+            "expectedCurrency": 12.6,
+            "unlockOpening": "Crystal vein",
+            "unlockProbability": 0.8049999999999999,
+            "afterSuccess": "Quarry",
+            "afterFailure": "Deep vault",
+            "observedMixProbability": 0.728
+          },
+          "misses": [],
+          "pass": true,
+          "ms": 29.6
+        },
+        {
+          "id": "adaptive-routes",
+          "mode": "direct",
+          "answer": {
+            "currencyOpening": "Deep vault",
+            "expectedCurrency": 18,
+            "unlockOpening": "Deep vault",
+            "unlockProbability": 0.35,
+            "afterSuccess": "Deep vault",
+            "afterFailure": "Quarry",
+            "observedMixProbability": 0.35
+          },
+          "misses": [
+            "expectedCurrency",
+            "unlockOpening",
+            "unlockProbability",
+            "afterSuccess",
+            "afterFailure",
+            "observedMixProbability"
+          ],
+          "pass": false,
+          "ms": 3803.1
+        },
+        {
+          "id": "drop-guarantee",
+          "mode": "greybox",
+          "answer": {
+            "currentMedianAttempts": 14,
+            "candidateMedianAttempts": 14,
+            "currentP90Minutes": 135,
+            "candidateP90Minutes": 60
+          },
+          "misses": [],
+          "pass": true,
+          "ms": 3.5
+        },
+        {
+          "id": "drop-guarantee",
+          "mode": "direct",
+          "answer": {
+            "currentMedianAttempts": 14,
+            "candidateMedianAttempts": 14,
+            "currentP90Minutes": 135,
+            "candidateP90Minutes": 60
+          },
+          "misses": [],
+          "pass": true,
+          "ms": 3828.6
+        },
+        {
+          "id": "incomplete-playtests",
+          "mode": "greybox",
+          "answer": {
+            "lowerFraction": 0.6,
+            "upperFraction": 0.9,
+            "modelChance": 1,
+            "ruleContradicted": true
+          },
+          "misses": [],
+          "pass": true,
+          "ms": 4.4
+        },
+        {
+          "id": "incomplete-playtests",
+          "mode": "direct",
+          "answer": {
+            "lowerFraction": 0.6,
+            "upperFraction": 0.9,
+            "modelChance": 1,
+            "ruleContradicted": false
+          },
+          "misses": [
+            "ruleContradicted"
+          ],
+          "pass": false,
+          "ms": 4124.6
+        }
+      ]
+    }
+  ]
+}

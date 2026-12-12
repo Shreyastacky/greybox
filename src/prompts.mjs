@@ -4,6 +4,7 @@ import { ROOT } from './env.mjs';
 import { calculateBalance } from './balance.mjs';
 import { analyzeStrategy, strategyBrief } from './strategy.mjs';
 import { analyzeTiming, timingBrief } from './timing.mjs';
+import { matchmakingContext } from './matchmaking.mjs';
 import { CATEGORIES, renderTaxonomyForPrompt } from './taxonomy.mjs';
 
 export const INTENSITIES = {
@@ -38,6 +39,8 @@ export function formatPitch({ pitch, context = {} }, computed = {}) {
   if (context.balance) lines.push('Calculated balance worksheet (use these results within their assumptions): ' + JSON.stringify(computed.worksheet ?? calculateBalance(context.balance)));
   if (context.strategy) lines.push('Player strategy under the supplied rules (independent outcomes, repeatable actions, fixed durations, no extra costs):\n' + strategyBrief(computed.strategy ?? analyzeStrategy(context.strategy)));
   if (context.timing) lines.push('Measured timing worksheet:\n' + timingBrief(computed.timing ?? analyzeTiming(context.timing)));
+  const matchmaking = computed.matchmaking ?? (context.matchmaking ? matchmakingContext(pitch,context) : undefined);
+  if (matchmaking) lines.push((matchmaking.kind === 'replay' ? 'Calculated queue replay: ' : 'Matchmaking playtest question: ') + matchmaking.summary);
   if (context.requirements?.length) lines.push('Required design constraints: ' + JSON.stringify(context.requirements));
   return lines.join('\n');
 }

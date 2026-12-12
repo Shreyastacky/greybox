@@ -3,6 +3,7 @@ import { balanceInputs, calculateBalance } from './balance.mjs';
 import { RequestError } from './request-error.mjs';
 import { strategyInputs } from './strategy.mjs';
 import { timingInputs } from './timing.mjs';
+import { matchmakingInputs } from './matchmaking.mjs';
 export { RequestError };
 
 export function field(value, label, max, required = true) {
@@ -31,5 +32,6 @@ export function brief(input) {
   if (ctx.balance !== undefined) context.balance = balanceInputs(calculateBalance(ctx.balance));
   if (ctx.strategy !== undefined) context.strategy = strategyInputs(ctx.strategy);
   if (ctx.timing !== undefined) context.timing = timingInputs(ctx.timing);
+  if (ctx.matchmaking !== undefined) context.matchmaking = matchmakingInputs(ctx.matchmaking);
   return { title, pitch, context, intensity };
 }

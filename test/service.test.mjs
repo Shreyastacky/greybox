@@ -195,6 +195,19 @@ test('pilot regressions catch inaccessible fallbacks and a mistaken solo-team as
   assert.match(commitmentIssues({points:[{fix:'Limit the undo stack to exactly three moves.',cheap_test:'Try a puzzle.'}]},undoPitch)[0],/unlimited undo/);
 });
 
+test('a tunable display limit cannot silently become an undo limit or require a speculative technology', () => {
+  const pitch = 'You can undo any move. Read the receipts with a screen reader.';
+  const check = (fix,cheap_test) => commitmentIssues({points:[{fix,cheap_test}]},pitch);
+  assert.match(check('Limit undo to precisely the three actions visible on the current receipt.','Try one room.')[0],/unlimited undo/);
+  assert.match(check('Keep the receipt.','Give one group infinite undo and one group a 3-undo limit.')[0],/unlimited undo/);
+  assert.deepEqual(check('Remove the 3-undo limit.','Do not cap undo to three.'),[]);
+  assert.match(check('Do not limit the text. Limit undo to three moves.','Try both.')[0],/unlimited undo/);
+  const verdict = 'The core mechanic relies on natural language parsing that two students cannot build in five weekends.';
+  assert.match(commitmentIssues({verdict,points:[]},'Rewrite a label.')[0],/technical implementation/);
+  assert.deepEqual(commitmentIssues({verdict,points:[]},'Use natural language parsing.'),[]);
+  assert.deepEqual(commitmentIssues({verdict:'If this requires NLP, test it first.',points:[]},'Rewrite a label.'),[]);
+});
+
 test('a requirement violation blocks acceptance even when the auditor reports no general issues', async () => {
   const requirements=['Both languages must support the full puzzle.'];
   const responses=[{checks:[],issues:[]},{checks:[{id:0,preserved:false,reason:'The test drops Hindi.'}],issues:[]}];

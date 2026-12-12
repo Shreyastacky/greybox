@@ -18,6 +18,7 @@ export function decisionBrief({ input, result, notes, feedback, comparisons = []
   if (result.worksheet) lines.push('', 'Calculated balance', describeBalance(result.worksheet));
   if (result.strategy) lines.push('', 'Player strategy', strategyBrief(result.strategy));
   if (result.timing) lines.push('', 'Recorded input timing', timingBrief(result.timing));
+  if (result.matchmaking) lines.push('',result.matchmaking.kind === 'replay' ? 'Matchmaking replay' : 'Matchmaking playtest',result.matchmaking.summary);
   if (comparisons.length) {
     lines.push('', 'Alternatives explored for this revision');
     for (const { question, answer } of comparisons) lines.push('', question, answer);

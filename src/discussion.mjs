@@ -2,6 +2,7 @@ import { loadPrompt } from './prompts.mjs';
 import { auditAnswer, QualityError } from './quality.mjs';
 import { recommendationIssues } from './commitments.mjs';
 import { worksheetIssues } from './worksheet-checks.mjs';
+import { queueForecastIssues } from './matchmaking.mjs';
 
 export async function answerQuestion(client, material) {
   const constraints = { ...material.constraints,
@@ -15,6 +16,7 @@ export async function answerQuestion(client, material) {
       issues = ['Write a concise, nonempty answer.'];
     } else {
       issues = [...recommendationIssues(response, material.pitch ?? '', constraints), ...worksheetIssues([response], material.worksheet)];
+      if (material.matchmaking) issues.push(...queueForecastIssues(response));
       if (!issues.length) issues = await auditAnswer(client, {
         ...material, requirements: constraints.requirements, task: 'follow-up', candidate: response,
       });

@@ -11,7 +11,7 @@ export function loadSuite(name) {
 export const digest = value => createHash('sha256').update(JSON.stringify(value)).digest('hex');
 export function engineDigest() {
   const names = ['src/pipeline.mjs','src/prompts.mjs','src/llm.mjs','src/contracts.mjs','src/quality.mjs','src/lint.mjs','src/taxonomy.mjs',
-    'src/eval.mjs','src/inference.mjs','src/commitments.mjs','src/balance.mjs','src/strategy.mjs','src/timing.mjs','src/playtest-methods.mjs','src/worksheet-checks.mjs','knowledge/mechanics.json', ...readdirSync(join(ROOT,'prompts')).sort().map(f => 'prompts/' + f)];
+    'src/eval.mjs','src/inference.mjs','src/commitments.mjs','src/balance.mjs','src/strategy.mjs','src/timing.mjs','src/matchmaking.mjs','src/playtest-methods.mjs','src/worksheet-checks.mjs','knowledge/mechanics.json', ...readdirSync(join(ROOT,'prompts')).sort().map(f => 'prompts/' + f)];
   return digest(names.map(n => [n, readFileSync(join(ROOT,n),'utf8').replace(/\r\n/g,'\n')]));
 }
 

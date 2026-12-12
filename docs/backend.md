@@ -91,7 +91,8 @@ All `/v1` routes need a bearer key or a browser session. The service stores only
 | `POST /v1/balance` | Calculate a current and optional candidate loot or currency progression scenario synchronously. Accepts the same worksheet as `context.balance`. |
 | `POST /v1/strategy` | Calculate the best opening for expected currency and for reaching an unlock. Returns each route's value, next moves after success and failure, and an optional projection from observed opening counts. |
 | `POST /v1/timing` | Replay recorded input offsets against the current and optional proposed hit windows. Returns early and late misses, hits recovered and lost, and the best fixed calibration for the current window on this sample. |
-| `GET /v1/reviews/:id/worksheets` | Retrieve the review's supplied calculations immediately, even while the writer is queued or if the provider fails. For delivered reviews this returns the saved results. Requires the owning tenant. |
+| `POST /v1/matchmaking` | Replay queue entries under one or two policies and inspect each attempt, including unfinished waits. |
+| `GET /v1/reviews/:id/worksheets` | Retrieve the review's supplied calculations immediately, even while the writer is queued or if the provider fails. The owning tenant can also retrieve the full queue replay from the saved trace. |
 | `POST /v1/strategy/question` | Submit `strategy` and `question` for a reversible change. Try “What if Deep vault succeeds 20% of the time?”, “What if the unlock costs 12?” or “What if we have 3 turns?” The same questions work in a review with a saved strategy. |
 | `POST /v1/balance/playtest` | Provide `balance` and `cohort` to compare observed first drops with the configured rule. Runs locally and synchronously without a review job. |
 | `POST /v1/balance/question` | Accepts a `question` and optional `balance` worksheet. Answers supported probability and tuning questions locally. A request for a relative change without a worksheet returns `needsInput`. |
@@ -171,6 +172,29 @@ The model extracts a decision anchor and commitments from numbered pieces of the
 There are at most two editorial repairs. The final repair asks for the smallest defensible experiment that preserves the designer's premise. Follow-up answers run through the same known-contradiction checks for recommendations before the model audit. A failed check supplies a concrete correction for one retry. Two failed attempts withhold the answer and retain the reasons for the operator. These checks can still miss a poor recommendation.
 
 The [mechanics catalog](../knowledge/mechanics.json) contains eight attributed facts. A reference ID resolves to its canonical game, fact and publisher/developer URL. The model supplies the analogy. When no card fits, the point supplies a falsifiable hypothesis. This distinction lets a designer challenge the reasoning without having to guess where a factual claim came from.
+
+### Paired decisions
+
+`GET /v1/reviews/:id/worksheets` returns a local `guide` immediately, including when the review is queued or withheld. Its methods are selected from the submitted pitch and requirements. Treat them as suggestions for collecting evidence. A generated review has its own acceptance checks.
+
+For a decision with exactly two actions, choose two comparable situations with opposite correct moves. Set the targets before testing. Have the same player or team try both. Reverse the order for some participants. If either action could be equally good, use a qualitative note instead.
+
+Post [this fixture](../examples/paired-choices.json) to `POST /v1/playtest/pairs` for a local calculation or run `npm run demo:pairs -- pairs.json`. Each of 1–1,000 rows has the correct sequence in `order` (`AB` or `BA`), and the actual `first` and `second` choices (`A`, `B` or null if missing). The upper bound counts only pairs with no known miss. The breakdown by order can reveal a fixed sequence that looks successful in one order. Success alone cannot prove the cue caused the choice.
+
+To save a result, add a zero-based `point` and an optional `note` explaining what A and B mean to that same body and send it to `POST /v1/reviews/:id/playtests`. The response includes the structured calculation. Greybox stores the summary and note for recall, revision and export. Raw rows stay out of the saved observation. Keep your source data for reanalysis. Submit a drop cohort separately.
+
+### Replay matchmaking
+
+Run `npm run demo:matchmaking` or supply a trace with `npm run demo:matchmaking -- queue.json`. The [sample](../examples/queue-replay.json) is also a complete body for `POST /v1/matchmaking`. Use the same object in `context.matchmaking` for a project or review. Times are whole seconds since recording started.
+
+- `groupSize` is the number of solo entries needed to start a session, from 2 to 128. Supply up to 1,000 `arrivals` within the service's 64 KiB request limit. Count each requeue as a separate attempt. Each row has `atSeconds`, an optional `pool` label and an optional absolute `leaveAtSeconds` for voluntary withdrawal.
+- `current` and optional `candidate` each supply `timeoutSeconds` and `pooling`. Separate queues match only within a label, defaulting to a single pool for unlabeled entries. Shared queues treat all entries as compatible. Use the shared scenario only when those players could reasonably play together.
+- Each queue starts empty and forms groups in arrival order. Simultaneous entries use input order. Arrivals match before withdrawals or timeouts at the same second. A simultaneous withdrawal and timeout counts as a withdrawal. At `endSeconds`, a remaining attempt is still waiting. Its wait is elapsed time so far.
+- The 90th percentile uses nearest rank across matched attempts only. With no matches it is null. The `gained` and `lost` lists identify one-based input rows. The comparison holds arrival and withdrawal times fixed. Unknown withdrawals stay eligible until timeout or cutoff. Extending a timeout can therefore overestimate how many people would stay. Match formation alone cannot establish that a group finished loading or enjoyed the session.
+
+The model receives a summary. The studio can retrieve individual results at `GET /v1/reviews/:id/worksheets`. “Show me the queue replay”, “What if we merge the queues?” and “What if the queue timeout is 30 seconds?” run locally. Each change starts from the current policy and is included in the exported decision brief. For a brief that explicitly anticipates low public matchmaking participation and supplies no trace, Greybox provides a collection plan.
+
+When upgrading, drain existing workers before switching the API and workers together to `review-v7-queue`. Jobs retain the worker profile they were submitted under.
 
 ## Release evidence
 

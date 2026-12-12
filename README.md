@@ -2,11 +2,21 @@
 
 **A game-design workbench for small teams deciding what to prototype next.** Bring a pitch, the constraints you have to ship under, and the numbers behind a mechanic. Greybox can compare two balance settings, review the player decision, record what happened in a playtest, and export a brief your team can build from.
 
-See the three runnable design tasks, measured comparison with direct Gemini and criteria for a paid launch in the [pilot guide](docs/launch.md).
+**Supervised pilot.** Try the local calculations and compare recorded answers from direct GPT and Gemini in the [pilot guide](docs/launch.md). The [latest six-brief experiment](docs/quality-pilot.md#december-12-matchmaking-and-playtest-trials) delivered all six reviews and missed the quality threshold. A designer should check the generated advice before using it.
 
 ## Run it
 
 Use Node.js 22.13 or later. There are no packages to install.
+
+### Did the clue actually change the move?
+
+Run `npm run demo:pairs`. Imagine a lighthouse game where you can light one of two reefs. In two otherwise similar situations, a signal changes which reef needs help. The same player tries both. Reverse the order for another player. In the [six illustrative pairs](examples/paired-choices.json), two got both decisions right. Even if every missing observation favored the player, at most three pairs could have succeeded. Greybox separates repeated moves from reversed responses so you can pick a missed decision to replay. [Record a paired test](docs/backend.md#paired-decisions)
+
+### Could a queue change leave someone behind?
+
+Run `npm run demo:matchmaking` to replay [seven queue entries](examples/queue-replay.json). Sharing the two queues doubles matched attempts from two to four. The third arrival still loses a match because their original partner now pairs with someone else. The replay shows who matched, withdrew, timed out or was still waiting when recording ended.
+
+Send the same input to `POST /v1/matchmaking` or attach it to a review under `context.matchmaking`. Ask “What if the queue timeout is 30 seconds?” to replay the original arrivals locally. [Queue assumptions and API](docs/backend.md#replay-matchmaking)
 
 ### Which route would a player take?
 

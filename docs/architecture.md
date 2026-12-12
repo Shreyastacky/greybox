@@ -12,7 +12,7 @@ flowchart LR
       API["HTTP API<br/>router · auth · static · SSE"] --> DB[("SQLite (WAL)<br/>projects · jobs · playtests<br/>feedback · sessions · usage")]
       Workers["Workers × N"] -->|lease, reserve, finish| DB
       Workers --> Engine["Critique engine<br/>extract → draft → gates → audit or edit"]
-      API --> Mechanics["Local calculations<br/>progression · route choices · recorded input timing"]
+      API --> Mechanics["Local calculations<br/>progression · strategy · timing · matchmaking · playtest outcomes"]
       Engine --> Mechanics
     end
     Engine --> Provider["Model provider<br/>(Gemini, Groq, OpenRouter, custom)"]
@@ -31,6 +31,8 @@ flowchart LR
 | Balance and discussion | `src/balance.mjs`, `src/balance-question.mjs`, `src/recall.mjs` | Computes worksheet results and answers explicit retrieval and tuning questions within the admission transaction. A standalone calculation runs synchronously. |
 | Player strategy | `src/strategy.mjs`, `src/strategy-question.mjs` | Uses dynamic programming over remaining turns and currency required. Reports optimal openings, contingent moves and changes under one proposed rule edit. |
 | Input timing | `src/timing.mjs` | Replays matched taps against two windows. An interval count finds the constant calibration that recovers the most hits on the supplied recording. The review model sees aggregate results. |
+| Matchmaking | `src/matchmaking.mjs` | Sorts join and exit events for a FIFO replay under each policy. The review stores its trace locally. Model calls receive the summary. |
+| Player observations | `src/paired-playtest.mjs`, `src/choice-evidence.mjs`, `src/playtest-cohort.mjs` | Bounds outcomes when a decision or reward observation is missing. Paired tests retain the order of the two targets in the summary. |
 | Team handoff | `src/decision-brief.mjs` | Exports one accepted review and its recorded evidence from a consistent database snapshot. |
 | Storage | `src/service/database.mjs`, `src/service/migrations.mjs` | Owns transactions, schema upgrades, worker leases, metering, feedback, playtests and sessions. |
 | Execution | `src/service/worker.mjs` | Claims one job, runs it under a deadline and call budget, publishes a result or a clear terminal state. |

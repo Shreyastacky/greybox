@@ -182,6 +182,84 @@ test('strategy preview survives review, export and zero-call recall', async t =>
   assert.ok(!revisedExport.body.includes('Show me the player strategy'));
 });
 
+test('paired observations travel into a team brief, local recall and revision without the raw rows', async t => {
+  const { base,db } = await start(t);
+  const api = client(base,{ authorization:'Bearer ' + db.issue('paired') });
+  const input = JSON.parse(readFileSync(new URL('../examples/paired-choices.json',import.meta.url)));
+  const preview = await api('/v1/playtest/pairs',{body:input});
+  assert.equal(preview.status,200);
+  assert.equal(preview.body.minimumBothCorrect,2);
+  assert.equal(preview.body.maximumBothCorrect,3);
+  const {body:project} = await api('/v1/projects',{body:brief,nonce:'paired'});
+  await processNext(db,mock);
+  const path = '/v1/reviews/'+project.job.id;
+  const body = {...input,point:0,note:'A is left reef, B is right reef.'};
+  const saved = await api(path+'/playtests',{body});
+  assert.equal(saved.status,201);
+  assert.deepEqual(saved.body.paired,preview.body);
+  assert.equal((await api(path+'/playtests',{body:{...body,cohort:{}}})).status,400);
+  const recall = await api(path+'/questions',{body:{question:'Show my playtest notes'},nonce:'notes'});
+  assert.equal(recall.body.usage.calls,0);
+  assert.ok(recall.body.result.answer.includes(preview.body.summary));
+  assert.ok((await api(path+'/brief')).body.includes(saved.body.note));
+  await api('/v1/projects/'+project.project.id+'/revisions',{body:brief,nonce:'again'});
+  const notes = db.claim(1000).input.context.notes;
+  assert.ok(notes.includes(preview.body.summary));
+  assert.ok(!notes.includes('"first"'));
+});
+
+test('matchmaking works before inference and replays new policies locally without leaking raw arrivals', async t => {
+  const { base,db } = await start(t);
+  const api = client(base,{ authorization:'Bearer ' + db.issue('queue-studio') });
+  const sample = JSON.parse(readFileSync(new URL('../examples/queue-replay.json',import.meta.url)));
+  const preview = await api('/v1/matchmaking',{ body:sample });
+  assert.equal(preview.status,200);
+  assert.deepEqual(preview.body.gained,[2,5,6]);
+  const { body:project } = await api('/v1/projects',{nonce:'queue',body:{...brief,context:{matchmaking:sample}}});
+  const path = '/v1/reviews/'+project.job.id;
+  const queued = await api(path+'/worksheets');
+  assert.equal(queued.body.state,'queued');
+  assert.deepEqual(queued.body.matchmaking,{kind:'replay',...preview.body});
+  const outsider = client(base,{ authorization:'Bearer ' + db.issue('other-team') });
+  assert.equal((await outsider(path+'/worksheets')).status,404);
+  await processNext(db,mock);
+  const ask = (question,nonce) => api(path+'/questions',{nonce,body:{question}});
+  const recalled = await ask('Show me the queue replay','replay');
+  assert.equal(recalled.body.result.answer,preview.body.summary);
+  assert.equal(recalled.body.usage.providerAttempts,0);
+  const merged = await ask('What if we combine the queues?','merged');
+  assert.deepEqual(merged.body.result.lost,[3]);
+  const timeout = await ask('What if the queue timeout is 30 seconds?','timeout');
+  assert.equal(timeout.body.result.candidate.pooling,'separate');
+  assert.equal(timeout.body.result.candidate.timeoutSeconds,30);
+  assert.equal(timeout.body.usage.calls,0);
+  assert.ok((await api(path+'/brief')).body.includes(timeout.body.result.answer));
+  assert.deepEqual((await api(path+'/worksheets')).body.matchmaking,queued.body.matchmaking);
+  await ask('Should we add more modes?','advice');
+  const input = db.claim(1000).input;
+  assert.equal(input.constraints.matchmaking,undefined);
+  assert.equal(input.matchmaking.summary,preview.body.summary);
+});
+
+test('a failed review still offers a usable sparse-queue experiment without invented results',async t => {
+  const { base,db } = await start(t);
+  const api = client(base,{ authorization:'Bearer ' + db.issue('sparse-queue') });
+  const pitch = 'Two strangers solve mazes together via public matchmaking with a small launch population.';
+  const {body:job} = await api('/v1/reviews',{nonce:'sparse',body:{pitch}});
+  const first = await api('/v1/reviews/'+job.id+'/worksheets');
+  assert.equal(first.body.state,'queued');
+  assert.equal(first.body.guide.source,'playtest_guide');
+  const claimed = db.claim(60000);
+  db.finish(claimed,null,'provider_failed',{calls:0});
+  const failed = await api('/v1/jobs/'+job.id);
+  const fallback = failed.body.nextAction;
+  assert.equal(failed.body.state,'failed');
+  assert.deepEqual(first.body.guide.methods,fallback.methods);
+  assert.match(fallback.methods[0],/Stagger independent arrivals/);
+  const worksheet = (await api(fallback.worksheetsUrl)).body.matchmaking;
+  assert.deepEqual(worksheet,{ kind:'collection',summary:fallback.methods[0] });
+});
+
 test('recorded timing replays identically through the HTTP worksheet, review export and local recall', async t => {
   const { base, db } = await start(t);
   const api = client(base, { authorization:'Bearer ' + db.issue('rhythm-studio') });

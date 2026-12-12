@@ -75,3 +75,16 @@ The separate GPT-5.6 judge scored the airship and museum reviews at 81, screen-r
 A broader spot check sampled the fifth, fifteenth and twenty-fifth briefs from the 30-case suite. It delivered the Antarctic survival review and withheld the rhythm and VR reviews over experiments that could not justify their conclusions. These measurements used an earlier revision of the guard. [Recorded pilot answers, usage and independent grades](../examples/review-pilot.json) · [Three calculated workbench cases](launch.md)
 
 Two subsequent six-case delivery trials encountered repeated provider timeouts, HTTP 503s and rate limits. Using Gemini 3.5 Flash throughout delivered one review, with three deadline failures and two provider failures. Using Flash-Lite with Flash configured for the last repair delivered two, with three request-budget failures and one deadline failure. Both used the earlier retry policy. Neither configuration qualified for launch. The current backend limits repeated upstream failures per stage, coordinates configured request spacing across workers, and lets a studio retrieve calculated worksheets during an outage.
+
+## December 12 matchmaking and playtest trials
+
+The airship pitch asks two strangers to play different roles on a quiet launch day. A useful review should separate getting a pair into the game from discovering whether information from one role changes what the other does. Two early attempts with a collection plan were withheld. A targeted review with a separate queue experiment scored 77 and covered both risks, but predicted universal abandonment and invented a three-minute cutoff. A guard then caught an unsupported forecast in the first six-case run. A separate targeted rerun with forecast correction scored 63. It measured communication speed and missed whether the information changed the steering decision.
+
+| Gemini 3.5 Flash-Lite, independently graded by GPT-5.6 Sol | Delivered | Answered calls | Mean on deliveries | Key risks covered on deliveries | Worst |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Queue experiment with forecast checks | 3/6 | 48 | 51.7 | 33% | 31 |
+| Expanded playtest instructions and revised writing prompts | 6/6 | 37 | 61.2 | 50% | 58 |
+
+The second run delivered in 11.8–46.9 seconds per brief. It produced an unsupported queue prediction, assumed a museum puzzle required natural language parsing, and proposed limiting undo in the screen-reader game. One review copied a general experiment without specifying the in-game decisions to compare. The release gate rejected these results.
+
+The current build keeps detailed instructions in the instant guide, gives the writer shorter hints and removes the experimental writing prompt changes. Replaying the saved answers against the new checks flagged the queue assertion, parsing assumption and undo cap. A correction still goes through acceptance. These offline checks cannot establish that the next live answers will pass. Neither suite has qualified this revision for paid release. [Recorded answers, grades and usage](../examples/matchmaking-pilot.json) · [Calculation comparison and launch criteria](launch.md)

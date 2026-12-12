@@ -1,4 +1,4 @@
-// Three mechanical questions with independently specified answers. The model
+// Mechanical questions with independently specified answers. The model
 // receives the same inputs and assumptions as the service, without the key.
 import { once } from 'node:events';
 import { readFileSync, mkdirSync, writeFileSync } from 'node:fs';
@@ -12,6 +12,25 @@ import { openDatabase } from '../service/database.mjs';
 const mining = JSON.parse(readFileSync(join(ROOT, 'examples/mining-routes.json'), 'utf8'));
 const balance = JSON.parse(readFileSync(join(ROOT, 'examples/relic-drop.json'), 'utf8'));
 const cases = [
+  {
+    id:'matchmaking', path:'/v1/matchmaking',
+    input:JSON.parse(readFileSync(join(ROOT,'examples/queue-replay.json'),'utf8')),
+    question:'Form a match as soon as groupSize individual attempts wait in the same queue. Use arrival order. Separate queues use pool labels. Shared queues merge all labels. At a given second match before removing withdrawals and timeouts. End at endSeconds. For each policy give the number of matched attempts, timed-out attempts, withdrawals, attempts still waiting and the nearest-rank 90th percentile wait in seconds among matched attempts. Give counts of individual attempts gaining and losing a match when switching policies.',
+    key:{ currentMatched:2,currentTimeouts:3,currentWithdrawals:1,currentWaiting:1,currentP90:8,
+      candidateMatched:4,candidateTimeouts:1,candidateWithdrawals:1,candidateWaiting:1,candidateP90:4,gained:3,lost:1 },
+    extract(r) {
+      const fields = { gained:r.gained.length,lost:r.lost.length };
+      for (const name of ['current','candidate']) {
+        const { counts,matchedWaitP90Seconds } = r[name];
+        fields[name+'Matched'] = counts.matched;
+        fields[name+'Timeouts'] = counts.timedOut;
+        fields[name+'Withdrawals'] = counts.withdrew;
+        fields[name+'Waiting'] = counts.waiting;
+        fields[name+'P90'] = matchedWaitP90Seconds;
+      }
+      return fields;
+    },
+  },
   {
     id: 'adaptive-routes', path: '/v1/strategy', input: mining,
     question: 'Start at zero. Repeat actions while turns remain. Outcomes are independent and visible before choosing again. Give the best opening for expected currency, its expected total, the best opening for unlocking, its unlock probability, and that opening’s best following action after success and after failure. Also give the projected unlock probability with the observed opening mix and optimal subsequent play. Use action names exactly as supplied, probabilities from 0 to 1.',

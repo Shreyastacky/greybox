@@ -51,6 +51,7 @@ export function createAdmission({ db, transaction, now, dailyLimit, pendingLimit
   function enqueue(request, kind, parent, input, profile, projectId, previous = null) {
     const { tenant, nonce, fingerprint } = request;
     const payload = { ...input };
+    let queueInputs;
     const notes = [];
     if (previous) {
       const previousInput = JSON.parse(previous.payload);
@@ -62,11 +63,13 @@ export function createAdmission({ db, transaction, now, dailyLimit, pendingLimit
           ORDER BY finished DESC,rowid DESC LIMIT 4`).all(tenant, parent);
         const playtests = db.prepare('SELECT point,note FROM playtests WHERE job=? ORDER BY created DESC,rowid DESC LIMIT 8').all(parent).reverse()
           .map(p => ({ risk: result.output.points[p.point]?.title, observed: p.note }));
-        const { timing: recordedInputs, ...constraints } = previousInput.context ?? {};
+        const { timing: recordedInputs, matchmaking: arrivals, ...constraints } = previousInput.context ?? {};
+        queueInputs = arrivals;
         Object.assign(payload, { pitch: previousInput.pitch, constraints, critique: result.output,
           ...(result.worksheet ? { worksheet: result.worksheet } : {}),
           ...(result.strategy ? { strategy: result.strategy } : {}),
           ...(result.timing ? { timing: result.timing } : {}),
+          ...(result.matchmaking ? { matchmaking:result.matchmaking } : {}),
           requirements: result.quality?.requirements ?? [], playtests: [...(feedback ? [feedback] : []), ...playtests],
           recentDiscussion: recent.reverse() });
       } else if (feedback) {
@@ -84,7 +87,7 @@ export function createAdmission({ db, transaction, now, dailyLimit, pendingLimit
       (SELECT count(*) FROM jobs WHERE tenant=? AND state IN ('running','queued')) AS pending`)
       .get(tenant, time - time % 86400000, tenant);
     if (counts.daily >= dailyLimit) throw new RequestError(429, 'Daily review limit reached. It resets at 00:00 UTC.');
-    const recalled = kind === 'question' && recallAnswer(payload, parent);
+    const recalled = kind === 'question' && recallAnswer(payload, parent, queueInputs);
     if (!recalled && counts.pending >= pendingLimit) throw new RequestError(429, 'Too many reviews in progress. Wait for one to finish.');
     const id = randomUUID();
     db.prepare('INSERT INTO jobs(id,tenant,nonce,fingerprint,kind,parent,payload,created,profile,project) VALUES (?,?,?,?,?,?,?,?,?,?)')

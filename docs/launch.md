@@ -6,11 +6,26 @@ Greybox helps a small game team decide which mechanic to prototype or change at 
 
 | A designer asks | What the backend delivers | How to try it |
 | --- | --- | --- |
+| Does the player follow a clue or always make the same move? | A paired test shows two confirmed successes in six pairs and at most three after allowing for missing choices. The result separates fixed moves, reversed choices and incomplete trials. | Run `npm run demo:pairs` and [save an observation](backend.md#paired-decisions). |
+| Would combining queues help everyone? | In the seven-entry example three attempts gain a match and one loses a match. The replay gives the affected entries and their wait times. | Run `npm run demo:matchmaking` or submit a [queue trace](../examples/queue-replay.json). |
 | Would a player chasing an unlock take the same route as someone farming currency? | Optimal openings for both goals, the next move after success or failure, and an estimated outcome for an observed mix of opening choices. | Run `npm run demo:strategy`. Ask a review with this scenario “What if Deep vault succeeds 20% of the time?” to see which opening changes. |
 | Would a guaranteed drop help the players who wait longest? | Median and 90th-percentile waits in attempts and minutes under the original and proposed rules. | Run `npm run demo:balance`. In the example, a guarantee on attempt 20 preserves the median and saves 75 minutes at the 90th percentile. |
 | Three testers left early. What can we conclude from this build? | A range for the cohort, separate counts for completed and incomplete sessions, and a rule contradiction when someone completes a guaranteed window empty-handed. | Run `npm run demo:review` for a mock design meeting, or send the counts to `POST /v1/balance/playtest`. A saved playtest travels with the team's decision brief. |
 
-## Direct model comparison
+## Four-case comparison
+
+Greybox and GPT-5.6 Sol each matched the answer key on all four fixed cases. Gemini 3.5 Flash-Lite matched one. In the December 12 runs, Greybox processed each example locally in 3.5–29.6 ms with zero model calls. Direct Gemini API requests took 0.98–4.12 seconds. Direct GPT calls through the development CLI took 9.99–16.94 seconds including startup. Timings describe the tested interfaces.
+
+| Design question | Greybox and direct GPT | Direct Gemini |
+| --- | --- | --- |
+| Who gains or loses when two queues merge? | Three gain a match and one loses a match. | Reported zero changes. |
+| Which opening maximizes unlock probability? | Crystal vein, 80.5%. | Deep vault, 35%. |
+| How does a guarantee change the 90th percentile? | The wait drops from 135 to 60 minutes. | Correct on all requested fields. |
+| Does an empty completed reward window contradict a guaranteed drop? | Yes, even with other sessions unfinished. | Returned the right range and missed the contradiction. |
+
+Each direct model received the same rules, data and requested fields without calculation tools. The harness checks every requested answer against a fixed key. These are single runs on synthetic examples. Open-ended advice and repeat customer use require separate evaluation. [Recorded answers](../examples/workbench-four-cases.json) · [Harness](../src/cli/compare-workbench.mjs)
+
+## Earlier three-case comparison
 
 The shipping backend also interprets playtest choice counts. Run `npm run demo:choices` to see whether missing observations could reverse an apparent preference for a shortcut. This calculator has local regression and HTTP tests. The comparison below covers the three earlier workbench scenarios.
 

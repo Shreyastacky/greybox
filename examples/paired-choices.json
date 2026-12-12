@@ -1,0 +1,10 @@
+{
+  "pairs": [
+    {"order":"AB","first":"A","second":"B"},
+    {"order":"BA","first":"B","second":"A"},
+    {"order":"AB","first":"A","second":"A"},
+    {"order":"BA","first":"A","second":"B"},
+    {"order":"AB","first":"A","second":null},
+    {"order":"BA","first":null,"second":"B"}
+  ]
+}
