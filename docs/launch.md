@@ -17,7 +17,7 @@ Greybox helps a small game team decide which mechanic to prototype or change at 
 
 On [Beacon Ferry](../examples/co-op-signals.json), all three systems recognized that the arrow makes the navigator optional. Greybox and direct GPT-5.6 Sol matched all nine fields. Gemini 3.5 Flash-Lite matched three, reporting 8 instead of 72 for the fixed move and 56 instead of 120 for the current rules. [Recorded answers](../examples/workbench-cues.json) · [Full review and limitations](quality-pilot.md#december-12-co-op-workflow-check)
 
-The two Greybox loopback calls took 17.0 and 18.8 ms with no model. Direct Gemini took 1.17 seconds. Direct GPT took 13.15 seconds including development CLI startup. This separate fifth case used the same scoring method as the four below. Run `node src/cli/compare-workbench.mjs --case co-op-signals` to isolate it. The harness without a case filter runs all five.
+The two Greybox loopback calls took 17.0 and 18.8 ms with no model. Direct Gemini took 1.17 seconds. Direct GPT took 13.15 seconds including development CLI startup. This separate fifth case used the same scoring method as the four below. Run `node src/cli/compare-workbench.mjs --case co-op-signals` to isolate it. The harness now also checks [player decisions](backend.md#replay-player-decisions), for six local cases in total.
 
 For a pilot, demonstrate three differences that the team can inspect directly. Change one cue without rewriting the brief. Take a calculated moderator sheet into a playtest even during a model outage. Bring back incomplete trials and see whether every plausible score beats the best fixed move on the same situations. The comparison measures calculation accuracy and elapsed time. It does not establish that other products lack these workflows.
 
@@ -77,3 +77,5 @@ node src/cli/release.mjs @grades
 ```
 
 Use a separate signed-in development judge for this protocol. A grading outage can be retried on the same saved report. A withheld review stays withheld in that run. Any later rerun or model change gets its own result.
+
+For a full suite, the grader can start as soon as the first delivery reaches disk. Add `--follow` at the end of the grading command to score new rows as they arrive. Use one fresh directory per run. The grader refuses to continue if earlier rows or run settings change, and stops after five minutes without a new delivery. To resume, repeat the same command with the same file. Omit the flag for a fixed subset. A partial report cannot pass the release gate.

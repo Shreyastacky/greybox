@@ -11,6 +11,8 @@
     "demo:balance": "node src/cli/balance.mjs",
     "demo:strategy": "node src/cli/strategy.mjs",
     "demo:cues": "node src/cli/cues.mjs",
+    "demo:guide": "node src/cli/playtest-guide.mjs",
+    "demo:decisions": "node src/cli/decision-replay.mjs",
     "demo:timing": "node src/cli/timing.mjs",
     "demo:choices": "node src/cli/choices.mjs",
     "demo:matchmaking": "node src/cli/matchmaking.mjs",

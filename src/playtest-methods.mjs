@@ -1,3 +1,4 @@
+import { activeMentions } from './decision-probes.mjs';
 // Design methods guide the test setup. They never count as facts about a game.
 const methods = [
   { id:'supply', terms: /\b(matchmak\w*|lobb(?:y|ies)|queue|concurrent|population|auction house)\b/gi,
@@ -28,6 +29,8 @@ const methods = [
 export function playtestMethods(pitch, context = {}, { supplyCovered = false, compact = false } = {}) {
   const text = [pitch, ...(context.requirements ?? [])].join(' ');
   return methods.filter(method => !supplyCovered || method.id !== 'supply')
-    .map(({terms, probe,hint}) => ({probe:compact && hint ? hint : probe, matches: new Set(text.toLowerCase().match(terms) ?? []).size}))
+    .map(({terms, probe,hint}) => {
+      return {probe:compact && hint ? hint : probe, matches:new Set(activeMentions(text.toLowerCase(),terms)).size};
+    })
     .filter(m => m.matches).sort((a,b) => b.matches-a.matches).slice(0,2).map(m => m.probe);
 }

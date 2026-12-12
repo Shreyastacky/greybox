@@ -10,6 +10,8 @@ import { cuePlaytest } from '../cue-playtest.mjs';
 import { analyzeMatchmaking, matchmakingBrief } from '../matchmaking.mjs';
 import { summarizeChoiceCounts } from '../choice-evidence.mjs';
 import { pairedPlaytest } from '../paired-playtest.mjs';
+import { playtestGuide,printGuide } from '../playtest-guide.mjs';
+import { replayDecisions } from '../decision-replay.mjs';
 import { playtestPlan,printPlaytestPlan,sessionNote } from '../playtest-plan.mjs';
 import { decisionBrief } from '../decision-brief.mjs';
 import { answerBalanceQuestion } from '../balance-question.mjs';
@@ -46,6 +48,18 @@ export function createService(db, profile = null, options = {}) {
     .add('POST', '/v1/balance', async ({ req }) => [200, calculateBalance(await readBody(req))])
     .add('POST', '/v1/playtest/choices', async ({ req }) => [200, summarizeChoiceCounts(await readBody(req))])
     .add('POST', '/v1/playtest/pairs', async ({ req }) => [200, pairedPlaytest(await readBody(req))])
+    .add('POST', '/v1/playtest/decisions', async ({ req }) => [200, replayDecisions(await readBody(req))])
+    .add('POST', '/v1/playtest/guide', async ({ req,res,query }) => {
+      const {pitch,context}=brief({title:'Playtest guide',...await readBody(req)});
+      const guide=playtestGuide(pitch,context);
+      const format=query.get('format') ?? 'json';
+      if (format==='json') return [200,guide];
+      if (format!=='txt') throw new RequestError(400,'Choose json or txt.');
+      res.writeHead(200,{'content-type':'text/plain; charset=utf-8','cache-control':'no-store',
+        'content-disposition':'attachment; filename="greybox-guide.txt"'});
+      res.end(printGuide(guide));
+      return null;
+    })
     .add('POST', '/v1/cues', async ({ req }) => [200, analyzeCues(await readBody(req))])
     .add('POST', '/v1/cues/playtest', async ({ req }) => [200, cuePlaytest(await readBody(req))])
     .add('POST', '/v1/matchmaking', async ({ req }) => {
@@ -143,6 +157,13 @@ export function createService(db, profile = null, options = {}) {
     })
     .add('POST', '/v1/reviews/:id/playtests', async ({ who, req, params }) => {
       const body = await readBody(req);
+      if (body.decisions!==undefined) {
+        if (Object.keys(body).some(k=>!['point','note','decisions'].includes(k)))
+          throw new RequestError(400,'Record the decision replay separately from other observations.');
+        const replay=replayDecisions({decisions:body.decisions});
+        const note=[field(body.note,'Observation',1200,false),replay.summary].filter(Boolean).join('\n');
+        return [201,{...db.addPlaytest(who.tenant,params.id,body.point,note),replay}];
+      }
       if (body.trials !== undefined || body.visible !== undefined) {
         if (Object.keys(body).some(k=>!['point','trials','visible'].includes(k)))
           throw new RequestError(400,'Record cue trials separately using the saved rules.');

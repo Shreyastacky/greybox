@@ -94,6 +94,8 @@ All `/v1` routes need a bearer key or a browser session. The service stores only
 | `POST /v1/matchmaking` | Replay queue entries under one or two policies and inspect each attempt, including unfinished waits. |
 | `POST /v1/cues` | Find cues that change the optimal move, reveal an unintended shortcut or leave two situations indistinguishable. |
 | `POST /v1/cues/playtest` | Score one condition using its recorded mix of trials, including missing moves. |
+| `POST /v1/playtest/guide` | Post a pitch and optional review context. Receive a local suggested guide immediately, or add `?format=txt` for a printable sheet. |
+| `POST /v1/playtest/decisions` | Compare plans, registered moves, results and perceived outcomes. Accepts explicit missing observations. |
 | `GET /v1/reviews/:id/worksheets` | Retrieve the review's supplied calculations immediately, even while the writer is queued or if the provider fails. The owning tenant can also retrieve the full queue replay from the saved trace. |
 | `POST /v1/strategy/question` | Submit `strategy` and `question` for a reversible change. Try “What if Deep vault succeeds 20% of the time?”, “What if the unlock costs 12?” or “What if we have 3 turns?” The same questions work in a review with a saved strategy. |
 | `POST /v1/balance/playtest` | Provide `balance` and `cohort` to compare observed first drops with the configured rule. Runs locally and synchronously without a review job. |
@@ -197,6 +199,29 @@ There are at most two editorial repairs. The final repair asks for the smallest 
 
 The [mechanics catalog](../knowledge/mechanics.json) contains eight attributed facts. A reference ID resolves to its canonical game, fact and publisher/developer URL. The model supplies the analogy. When no card fits, the point supplies a falsifiable hypothesis. This distinction lets a designer challenge the reasoning without having to guess where a factual claim came from.
 
+### Plan from a pitch
+
+Run `npm run demo:guide` or send `{"pitch":"Two friends share a tablet. A teammate remembers the route while the driver turns."}` to `POST /v1/playtest/guide`. The endpoint requires authentication, creates no job and uses no model calls. The same guide appears in the review worksheets and in recovery instructions when generation fails.
+
+The local selector has twenty playtest methods. It matches words in the pitch and requirements, offers at most two detailed questions and falls back to a simpler exercise when signals are weak. Check the quoted anchors against the intended design. A method describes a possible experiment. It cannot establish that a feature exists or that players struggle with it.
+
+### Replay player decisions
+
+Choose a target action or a set of acceptable actions for each trial **before** watching the player. Define the outcome separately. For example, in a relay game the designer expects a pass to the open runner. The team can also score by keeping the baton. Ask for a plan before the move, observe the game input, check the actual result and ask what the player thought happened before telling them.
+
+Run `npm run demo:decisions -- decisions.json` or send [the example](../examples/decision-replay.json) to `POST /v1/playtest/decisions`. Supply 1–1,000 rows in `decisions`, within the 64 KiB limit. Each row has four required Boolean fields. Use explicit null for any unrecorded observation. Do not include identifiers.
+
+| Field | True means |
+| --- | --- |
+| `plan` | The player stated a target action before committing. |
+| `move` | The game registered a target action. |
+| `won` | The actual success condition occurred. |
+| `read` | The player believed they had succeeded. |
+
+Each count gives the minimum and maximum across every possible completion of missing observations. `intendedWin` requires all four fields true. When multiple actions qualify, plan and move can be different members of that set. `misread` compares belief to outcome regardless of the move. A changed plan can explain a mismatch. An alternative win could reveal a creative solution. The checks can overlap and cannot prove causes. The `next` list refers to one-based trial numbers in your input.
+
+To attach results to a successful review, send the same object plus a zero-based `point` and optionally a `note` defining the target to `POST /v1/reviews/:id/playtests`. Submit separately from other measurements. The response includes the replay. Only the summary and note travel into the project, decision brief, recall and revision. Keep the original rows to revisit flagged trials.
+
 ### Paired decisions
 
 `GET /v1/reviews/:id/worksheets` returns a local `guide` immediately, including when the review is queued or withheld. Its methods are selected from the submitted pitch and requirements. Treat them as suggestions for collecting evidence. A generated review has its own acceptance checks.
@@ -248,7 +273,7 @@ Run `npm run demo:matchmaking` or supply a trace with `npm run demo:matchmaking 
 
 The model receives a summary. The studio can retrieve individual results at `GET /v1/reviews/:id/worksheets`. “Show me the queue replay”, “What if we merge the queues?” and “What if the queue timeout is 30 seconds?” run locally. Each change starts from the current policy and is included in the exported decision brief. For a brief that explicitly anticipates low public matchmaking participation and supplies no trace, Greybox provides a collection plan.
 
-When upgrading, drain existing workers before switching the API and workers together to `review-v7-cues`. Jobs retain the worker profile they were submitted under. An explicit `LLM_REASONING_EFFORT` forms part of that profile. For service pilots, `--reasoning-effort medium` overrides the local setting. The release gate checks that the two suites used the same generation effort.
+When upgrading, drain existing workers before switching the API and workers together to `review-v7-guides`. Jobs retain the worker profile they were submitted under. An explicit `LLM_REASONING_EFFORT` forms part of that profile. For service pilots, `--reasoning-effort medium` overrides the local setting. The release gate checks that the two suites used the same generation effort.
 
 Use `node src/cli/backend.mjs diagnose JOB_ID` locally. Provider failures record the stage and a cause such as HTTP status 503 or a timeout, without storing the upstream error body. This detail stays out of the studio's job response.
 

@@ -9,25 +9,36 @@ import { loadSuite, digest } from '../release.mjs';
 import { judgeOutput, scoreItem, findTraps, summarise } from '../eval.mjs';
 import { lintCritique } from '../lint.mjs';
 import { formatPitch, loadPrompt } from '../prompts.mjs';
+import { runHeader,streamGrades,verifyPrefix } from '../grade-stream.mjs';
 
 const args = parseArgs(process.argv.slice(2));
 if (args._.length !== 1 || typeof args['judge-model'] !== 'string') {
   throw new Error('Usage: node src/cli/grade-pilot.mjs <service-pilot.json> --judge-model MODEL [--judge-provider PROVIDER]');
 }
-const source = JSON.parse(readFileSync(args._[0],'utf8'));
+const read = () => JSON.parse(readFileSync(args._[0],'utf8'));
+const first = read();
+const follow = args.follow === true;
+if (follow && !first.date) throw new Error('Following a run requires a dated service snapshot.');
+let source = first;
 const suite = source.suite ?? 'pilot';
 const items = loadSuite(suite);
 if (source.dataset !== digest(items) || !Array.isArray(source.records)) throw new Error('The pilot corpus does not match this snapshot.');
 const cfg = getConfig({judgeProvider:args['judge-provider'], judgeModel:args['judge-model']});
 const client = makeClient(cfg);
-const sourceDigest = digest(source);
 const rubric = digest(loadPrompt('judge'));
-const file = join(args.out ?? join(ROOT,'reports'),'grades-' + digest([sourceDigest,client.judgeModel,rubric]).slice(0,24) + '.json');
+const identity = follow ? digest(runHeader(first)) : digest(first);
+const file = join(args.out ?? join(ROOT,'reports'),'grades-' + digest([identity,client.judgeModel,rubric]).slice(0,24) + '.json');
 let records;
-try { records = JSON.parse(readFileSync(file,'utf8')).records; }
+try {
+  const previous = JSON.parse(readFileSync(file,'utf8'));
+  if (follow) verifyPrefix(first,previous.meta);
+  records = previous.records;
+}
 catch (err) { if (err.code !== 'ENOENT') throw err; records = []; }
 const ids = new Set();
-for (const row of source.records) {
+for await (const delivery of streamGrades(first,read,follow ? items.length : first.records.length)) {
+  source=delivery.source;
+  const {row}=delivery;
   const item = items.find(i => i.id === row.id);
   if (!item || ids.has(row.id)) throw new Error('Unknown or duplicate pilot case.');
   ids.add(row.id);
@@ -48,7 +59,7 @@ for (const row of source.records) {
     }
   }
   records = [...records.filter(r=>r.id!==row.id),rec];
-  const meta = {suite,sourceDigest,rubric,dataset:source.dataset,engine:source.engine,provider:source.provider,model:source.model,
+  const meta = {suite,sourceDigest:digest(source),sourceLength:source.records.length,rubric,dataset:source.dataset,engine:source.engine,provider:source.provider,model:source.model,
     auditModel:source.records.find(r=>r.result?.quality?.auditModel)?.result.quality.auditModel,
     repairModel:source.repairModel ?? source.model,reasoningEffort:source.reasoningEffort ?? null,
     judgeModel:client.judgeModel,intensity:'honest',date:new Date().toISOString()};

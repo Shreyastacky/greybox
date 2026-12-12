@@ -10,6 +10,26 @@ import { processNext } from '../src/service/worker.mjs';
 
 const mock = { provider: 'mock' };
 const webRoot = fileURLToPath(new URL('../web/', import.meta.url));
+
+test('a brief alone produces a private local guide without a job, nonce or model',async t=>{
+  const {base,db}=await start(t);
+  const api=client(base,{authorization:'Bearer '+db.issue('guide')});
+  const path='/v1/playtest/guide';
+  const body={pitch:'Each turn the pilot and teammate share a controller. Take turns passing one controller.'};
+  assert.equal((await client(base,{})(path,{body})).status,401);
+  const result=await api(path,{body});
+  assert.equal(result.status,200);
+  assert.deepEqual(result.body.probes.map(p=>p.id),['shared-device','cooperation']);
+  const text=await api(path+'?format=txt',{body});
+  assert.match(text.headers.get('cache-control'),/no-store/);
+  assert.match(text.body,/rotations on one device/);
+  assert.match(text.body,/Player prediction/);
+  assert.equal((await api(path+'?format=html',{body})).status,400);
+  assert.equal((await api(path,{body:{pitch:'  '}})).status,400);
+  assert.equal(db.claim(6000),null);
+  const queued=await api('/v1/reviews',{nonce:'guided',body});
+  assert.deepEqual((await api('/v1/reviews/'+queued.body.id+'/worksheets')).body.guide,result.body);
+});
 const brief = { title: 'Last Light', pitch: 'Each night you steer a lighthouse beam between two reefs. Every rescue burns fuel you need until dawn.',
   context: { team: 'Solo', timeline: 'Six weekends' }, intensity: 'brutal' };
 
@@ -240,6 +260,33 @@ test('strategy preview survives review, export and zero-call recall', async t =>
   assert.ok(revisedExport.body.includes(question));
   assert.ok(revisedExport.body.includes(standalone.body.answer));
   assert.ok(!revisedExport.body.includes('Show me the player strategy'));
+});
+
+test('saved decision replays carry only the summary into the next revision',async t=>{
+  const {base,db}=await start(t);
+  const api=client(base,{authorization:'Bearer '+db.issue('testers')});
+  const other=client(base,{authorization:'Bearer '+db.issue('different')});
+  const input=JSON.parse(readFileSync(new URL('../examples/decision-replay.json',import.meta.url)));
+  const preview=await api('/v1/playtest/decisions',{body:input});
+  assert.equal(preview.status,200);
+  const {body:project}=await api('/v1/projects',{body:brief,nonce:'start'});
+  await processNext(db,mock);
+  const path='/v1/reviews/'+project.job.id;
+  const body={...input,point:0,note:'The target is the lit reef.'};
+  const save=path+'/playtests';
+  assert.equal((await other(save,{body})).status,404);
+  assert.equal((await api(save,{body:{...body,trials:[]}})).status,400);
+  const recorded=await api(save,{body});
+  assert.equal(recorded.status,201);
+  assert.deepEqual(recorded.body.replay,preview.body);
+  const recall=await api(path+'/questions',{body:{question:'Show my playtest notes'},nonce:'saved'});
+  assert.equal(recall.body.usage.calls,0);
+  assert.ok(recall.body.result.answer.includes(preview.body.summary));
+  assert.ok((await api(path+'/brief')).body.includes(recorded.body.note));
+  await api('/v1/projects/'+project.project.id+'/revisions',{body:brief,nonce:'revision'});
+  const notes=db.claim(6000).input.context.notes;
+  assert.ok(notes.includes(preview.body.summary));
+  assert.ok(!notes.includes('"won"'));
 });
 
 test('paired observations travel into a team brief, local recall and revision without the raw rows', async t => {

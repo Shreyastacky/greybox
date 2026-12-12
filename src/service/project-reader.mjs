@@ -1,14 +1,5 @@
-import { playtestMethods } from '../playtest-methods.mjs';
-import { queueCollectionPlan } from '../matchmaking.mjs';
+import { playtestGuide } from '../playtest-guide.mjs';
 const json = text => (text == null ? null : JSON.parse(text));
-
-export function playtestGuide(pitch,context = {}) {
-  const queuePlan = context.matchmaking ? null : queueCollectionPlan(pitch);
-  const methods = playtestMethods(pitch,context,{ supplyCovered: Boolean(queuePlan || context.matchmaking) });
-  if (queuePlan) methods.unshift(queuePlan);
-  if (!methods.length) methods.push('Prototype one repeatable player choice. Ask the player to predict its consequence, observe the outcome, then record what they choose on the next attempt.');
-  return { source:'playtest_guide',pitch,methods };
-}
 
 export function presentJob(row, usage, stage = null) {
   let nextAction;

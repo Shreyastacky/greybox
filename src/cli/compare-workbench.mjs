@@ -13,6 +13,17 @@ const mining = JSON.parse(readFileSync(join(ROOT, 'examples/mining-routes.json')
 const balance = JSON.parse(readFileSync(join(ROOT, 'examples/relic-drop.json'), 'utf8'));
 const cases = [
   {
+    id:'decision-replay',path:'/v1/playtest/decisions',
+    input:JSON.parse(readFileSync(join(ROOT,'examples/decision-replay.json'),'utf8')),
+    question:'Each trial records whether the player intended a target move (plan), performed a target move (move), won (won), and thought they won (read). Each null can independently be true or false. Count incomplete trials, wins, and wins on non-target moves. Give tight minimum and maximum counts of trials satisfying all four conditions, mismatches between read and won, and off-target plans. Count planned target moves followed by non-target moves, and target moves that lost.',
+    key:{incomplete:2,wins:5,alternateWins:2,minAll:1,maxAll:3,minMisread:2,maxMisread:3,minOffPlan:1,maxOffPlan:2,missedExecution:1,targetFailed:1},
+    extract({incomplete,counts:c}) {
+      return {incomplete,wins:c.won.min,alternateWins:c.alternateWin.min,minAll:c.intendedWin.min,maxAll:c.intendedWin.max,
+        minMisread:c.misread.min,maxMisread:c.misread.max,minOffPlan:c.offTargetPlan.min,maxOffPlan:c.offTargetPlan.max,
+        missedExecution:c.missedExecution.min,targetFailed:c.targetFailed.min};
+    },
+  },
+  {
     id:'co-op-signals',path:'/v1/cues',
     input:JSON.parse(readFileSync(join(ROOT,'examples/co-op-signals.json'),'utf8')),
     question:'One move per situation. The signals and scores follow the cue and action order. Identical visible signal tuples must use the same move. Maximize total score, multiplying each score by the situation weight. Give the best fixed action and its total, the best total with current cues, each current cue alone, all cues and only the Auto arrow. With all cues visible, is the Navigator call necessary to reach the best score? Return a boolean for that question. Count all inclusion-minimal subsets of all three cues achieving the best score.',

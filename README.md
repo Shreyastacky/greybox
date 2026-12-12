@@ -8,6 +8,14 @@
 
 Use Node.js 22.13 or later. There are no packages to install.
 
+### Take one sentence into a playtest
+
+Run `npm run demo:guide -- "Two friends share a tablet. A teammate remembers the route while the driver turns."` Greybox suggests two tests. One measures what the waiting player remembers between turns. The other changes a private fact and checks whether the driver changes course. The printable guide works offline and shows which words triggered each suggestion.
+
+### Can a high win rate hide a problem?
+
+Run `npm run demo:decisions`. In [six illustrative attempts](examples/decision-replay.json), players won five times. Twice they succeeded using an unexpected move. In only one to three attempts did they plan a target move, execute a target move and recognize the win. Greybox names a trial to replay and what to check before changing the rules. [Use your own observations](docs/backend.md#replay-player-decisions)
+
 ### Could a helpful hint make a teammate unnecessary?
 
 Run `npm run demo:cues`. In [Beacon Ferry](examples/co-op-signals.json), the helm needs both a navigator's call and a beacon color to score 120. Always turning left scores 72. An automatic arrow keeps the maximum at 120 while letting the helm earn every point alone.

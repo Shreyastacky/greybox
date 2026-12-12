@@ -1,0 +1,10 @@
+{
+  "decisions": [
+    {"plan":true,  "move":true,  "won":true,  "read":true},
+    {"plan":true,  "move":false, "won":true,  "read":true},
+    {"plan":false, "move":false, "won":true,  "read":false},
+    {"plan":true,  "move":true,  "won":false, "read":true},
+    {"plan":null,  "move":true,  "won":true,  "read":true},
+    {"plan":true,  "move":true,  "won":true,  "read":null}
+  ]
+}
