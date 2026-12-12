@@ -2,6 +2,17 @@
 
 The December 10 [pilot data](../examples/review-pilot.json) and [workbench comparison](../examples/workbench-comparison.json) are included with the project. Earlier report filenames in this history refer to the local evaluation archive under `reports/`.
 
+## Decision probes
+
+The [experimental writer and full results](https://github.com/Shreyastacky/greybox/blob/ed8dcb041212476a1013c6c8a1dbafedd3aede67/docs/quality-pilot.md#decision-probes) are on a separate branch. The same engine and model configuration ran both synthetic suites through the service. The development cases shaped the methods during iteration. The default writer on main remains separate.
+
+| Gemini 3.5 Flash-Lite, independently graded by GPT-5.6 Sol | Delivered | Answered generation calls | Mean on deliveries | Key risk coverage | Worst |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Six development briefs | 6/6 | 19 | 86.0 | 100% | 82 |
+| Thirty broader pitches | 28/30 | 134 | 52.2 | 41.6% | 16 |
+
+The wider run failed the delivery and quality thresholds. The service withheld a blink-tracking critique and asked for clarification on a vague RPG. One analogy used a real game's mechanic to support an unrelated claim about development time. Short phrases selected irrelevant experiments for games about memory and damage. The instant guide on main shows the triggering words so a designer can check each suggestion and filters two of those mismatches. The experimental writer remains unsuitable for unattended advice.
+
 ## December 12 co-op workflow check
 
 The first two live Beacon Ferry drafts correctly identified the shortcut. Their experiments measured how often the helm repeated or requested a call. A silent player can still use the call. A later run forecast 90 percent compliance with no supporting trials and described the cost of adding the arrow while recommending its removal.
