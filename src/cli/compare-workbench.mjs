@@ -13,6 +13,18 @@ const mining = JSON.parse(readFileSync(join(ROOT, 'examples/mining-routes.json')
 const balance = JSON.parse(readFileSync(join(ROOT, 'examples/relic-drop.json'), 'utf8'));
 const cases = [
   {
+    id:'co-op-signals',path:'/v1/cues',
+    input:JSON.parse(readFileSync(join(ROOT,'examples/co-op-signals.json'),'utf8')),
+    question:'One move per situation. The signals and scores follow the cue and action order. Identical visible signal tuples must use the same move. Maximize total score, multiplying each score by the situation weight. Give the best fixed action and its total, the best total with current cues, each current cue alone, all cues and only the Auto arrow. With all cues visible, is the Navigator call necessary to reach the best score? Return a boolean for that question. Count all inclusion-minimal subsets of all three cues achieving the best score.',
+    key:{fixedAction:'Left',fixedTotal:72,current:120,navigatorOnly:72,beaconOnly:72,all:120,arrowOnly:120,navigatorNecessaryWithArrow:false,minimalSets:2},
+    extract(r) {
+      const [navigatorOnly,beaconOnly,arrowOnly] = r.changes.map(c=>c.alone);
+      return {fixedAction:r.fixed.choices[0].bestActions[0],fixedTotal:r.fixed.weightedScore,current:r.current.weightedScore,
+        navigatorOnly,beaconOnly,all:r.all.weightedScore,arrowOnly,
+        navigatorNecessaryWithArrow:r.all.minimalSets.every(set=>set.includes('Navigator call')),minimalSets:r.all.minimalSets.length};
+    },
+  },
+  {
     id:'matchmaking', path:'/v1/matchmaking',
     input:JSON.parse(readFileSync(join(ROOT,'examples/queue-replay.json'),'utf8')),
     question:'Form a match as soon as groupSize individual attempts wait in the same queue. Use arrival order. Separate queues use pool labels. Shared queues merge all labels. At a given second match before removing withdrawals and timeouts. End at endSeconds. For each policy give the number of matched attempts, timed-out attempts, withdrawals, attempts still waiting and the nearest-rank 90th percentile wait in seconds among matched attempts. Give counts of individual attempts gaining and losing a match when switching policies.',
@@ -62,6 +74,7 @@ const cases = [
 ];
 
 const args = parseArgs(process.argv.slice(2));
+if (args.case && !cases.some(c=>c.id===args.case)) throw new Error('Unknown workbench case.');
 const cfg = getConfig({ provider: args.provider, model: args.model, codexModel:args['codex-model'] });
 const client = args.direct ? makeClient({ ...cfg, judgeProvider:undefined }) : null;
 if (client?.provider === 'mock') throw new Error('Use a real provider for the direct comparison.');
@@ -95,6 +108,7 @@ try {
   await once(server, 'listening');
   const headers = { authorization:'Bearer ' + db.issue('comparison'), 'content-type':'application/json' };
   for (const c of cases) {
+    if (args.case && c.id !== args.case) continue;
     await measure(c, 'greybox', async () => {
       const r = await fetch('http://127.0.0.1:' + server.address().port + c.path,
         { method:'POST', headers, body:JSON.stringify(c.input) });

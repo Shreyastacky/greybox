@@ -4,7 +4,9 @@ import { timingBrief } from './timing.mjs';
 
 export function decisionBrief({ input, result, notes, feedback, comparisons = [] }) {
   const { output } = result;
-  const lines = [input.title, '', input.pitch, '', 'Review decision', output.verdict];
+  const lines = [input.title, '', input.pitch];
+  if (result.cues) lines.push('', 'Which cues matter?',result.cues.summary);
+  lines.push('',result.cues ? 'Model recommendation for review' : 'Review decision', output.verdict);
   if (result.provider === 'mock') lines.unshift('Demo review generated with the mock model', '');
   if (output.protect) lines.push('', 'What to protect', output.protect);
   for (const [i, point] of output.points.entries()) {

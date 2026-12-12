@@ -1,0 +1,6 @@
+[
+  {"situation":"West at dawn","action":"Left"},
+  {"situation":"East at dawn","action":"Right"},
+  {"situation":"West at dusk","action":"Right"},
+  {"situation":"East at dusk","action":null}
+]

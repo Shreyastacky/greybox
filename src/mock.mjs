@@ -75,7 +75,7 @@ export async function mockChat({ stage, user }) {
         protect: null,
         points: [
           {
-            title: `The ${term} has no decision in it`,
+            title: `Where is the decision around “${term}”?`,
             anchor: term,
             problem: `The ${term} repeats the same way every time, so by the third run the player is executing, not choosing.`,
             evidence: { source_id: null, game: '', lesson: 'If both choices have the same cost, testers will repeat their opening move.' },

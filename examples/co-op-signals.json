@@ -1,0 +1,11 @@
+{
+  "actions": ["Left", "Right"],
+  "cues": ["Navigator call", "Beacon", "Auto arrow"],
+  "visible": ["Navigator call", "Beacon"],
+  "situations": [
+    {"name":"West at dawn", "weight":3, "signals":["west","gold","left"],  "scores":[12,-4]},
+    {"name":"East at dawn", "weight":1, "signals":["east","gold","right"], "scores":[-4,12]},
+    {"name":"West at dusk", "weight":2, "signals":["west","blue","right"], "scores":[-4,12]},
+    {"name":"East at dusk", "weight":4, "signals":["east","blue","left"],  "scores":[12,-4]}
+  ]
+}

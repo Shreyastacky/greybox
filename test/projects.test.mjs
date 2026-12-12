@@ -147,6 +147,66 @@ test('a follow-up receives the eight most recent observations while the project 
   assert.deepEqual(revision.questions, [{ ...db.get('studio', question.id), question: pending.input.question }]);
 });
 
+test('cue tests survive inference outages and calculated follow-ups preserve the original rule table', async t => {
+  const {base,db}=await start(t);
+  const api=client(base,{authorization:'Bearer '+db.issue('ferries')});
+  const other=client(base,{authorization:'Bearer '+db.issue('different')});
+  const cues=JSON.parse(readFileSync(new URL('../examples/co-op-signals.json',import.meta.url)));
+  const preview=await api('/v1/cues',{body:cues});
+  assert.equal(preview.status,200);
+  assert.equal(preview.body.current.weightedScore,120);
+  assert.equal((await api('/v1/cues',{body:{...cues,visible:['unknown']}})).status,400);
+  const body={title:'Ferry',pitch:'The navigator guides a ferry using a beacon.',context:{cues}};
+  const {body:job}=await api('/v1/reviews',{body,nonce:'initial'});
+  const path='/v1/reviews/'+job.id;
+  assert.deepEqual((await api(path+'/worksheets')).body.cues,preview.body);
+  assert.equal((await other(path+'/worksheets')).status,404);
+  db.finish(db.claim(3000),null,'provider_failed',{calls:0});
+  assert.deepEqual((await api(path+'/worksheets')).body.cues,preview.body);
+  const {body:retry}=await api('/v1/reviews',{body,nonce:'retry'});
+  await processNext(db,mock);
+  const review='/v1/reviews/'+retry.id;
+  const plan=(await api(review+'/playtest-plan')).body;
+  assert.deepEqual(plan.cueTrials.trials.map(t=>t.bestActions),[['Left'],['Right']]);
+  assert.deepEqual(plan.cueTrials.trials[0].show,[{cue:'Navigator call',signal:'west'},{cue:'Beacon',signal:'gold'}]);
+  const text=(await api(review+'/playtest-plan?format=txt')).body;
+  assert.match(text,/Navigator call = east/);
+  assert.ok(!text.split('Round 3')[0].includes('Auto arrow ='));
+  assert.match(text,/Auto arrow = left/);
+  assert.deepEqual(plan.cueTrials.repeats.map(c=>c.visible),[['Beacon'],['Beacon','Auto arrow']]);
+  assert.deepEqual((await api(path+'/worksheets')).body.cueTrials,plan.cueTrials);
+  const ask=(question,nonce)=>api(review+'/questions',{nonce,body:{question}});
+  const saved=await ask('Which cues matter?','recall');
+  assert.equal(saved.body.result.answer,preview.body.summary);
+  const alt=await ask('What if we reveal Auto arrow?','candidate');
+  assert.equal(alt.status,200);
+  assert.equal(alt.body.usage.calls,0);
+  assert.deepEqual(alt.body.result.lostDependencies,['Navigator call','Beacon']);
+  assert.equal((await ask('What if we hide Navigator call?','without')).body.result.delta,-48);
+  const trials=JSON.parse(readFileSync(new URL('../examples/co-op-trials.json',import.meta.url)));
+  const measured=await api('/v1/cues/playtest',{body:{cues,trials}});
+  assert.equal(measured.status,200);
+  const log={point:0,trials,visible:plan.cueTrials.visible};
+  assert.equal((await other(review+'/playtests',{body:log})).status,404);
+  for (const bad of [{session:{}},{note:'x'},{pairs:[]},{cohort:{}},{cues},{visible:['missing']}])
+    assert.equal((await api(review+'/playtests',{body:{...log,...bad}})).status,400);
+  const savedReplay=await api(review+'/playtests',{body:log});
+  assert.equal(savedReplay.status,201);
+  assert.deepEqual(savedReplay.body.replay,measured.body);
+  assert.equal(savedReplay.body.note,measured.body.summary);
+  const exported=(await api(review+'/brief')).body;
+  assert.ok(exported.includes(measured.body.summary));
+  assert.ok(exported.includes(preview.body.summary));
+  assert.ok(exported.includes(alt.body.result.answer));
+  assert.deepEqual((await api(review+'/worksheets')).body.cues,preview.body);
+  assert.equal((await ask('Should we add a new role?','advice')).status,202);
+  const material=db.claim(3000).input;
+  assert.equal(material.playtests[0].observed,measured.body.summary);
+  assert.ok(!JSON.stringify(material).includes('East at dusk'));
+  assert.equal(material.constraints.cues,undefined);
+  assert.equal(material.cues.summary,preview.body.summary);
+});
+
 test('strategy preview survives review, export and zero-call recall', async t => {
   const { base, db } = await start(t);
   const api = client(base, { authorization: 'Bearer ' + db.issue('studio') });

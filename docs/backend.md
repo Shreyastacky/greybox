@@ -92,6 +92,8 @@ All `/v1` routes need a bearer key or a browser session. The service stores only
 | `POST /v1/strategy` | Calculate the best opening for expected currency and for reaching an unlock. Returns each route's value, next moves after success and failure, and an optional projection from observed opening counts. |
 | `POST /v1/timing` | Replay recorded input offsets against the current and optional proposed hit windows. Returns early and late misses, hits recovered and lost, and the best fixed calibration for the current window on this sample. |
 | `POST /v1/matchmaking` | Replay queue entries under one or two policies and inspect each attempt, including unfinished waits. |
+| `POST /v1/cues` | Find cues that change the optimal move, reveal an unintended shortcut or leave two situations indistinguishable. |
+| `POST /v1/cues/playtest` | Score one condition using its recorded mix of trials, including missing moves. |
 | `GET /v1/reviews/:id/worksheets` | Retrieve the review's supplied calculations immediately, even while the writer is queued or if the provider fails. The owning tenant can also retrieve the full queue replay from the saved trace. |
 | `POST /v1/strategy/question` | Submit `strategy` and `question` for a reversible change. Try “What if Deep vault succeeds 20% of the time?”, “What if the unlock costs 12?” or “What if we have 3 turns?” The same questions work in a review with a saved strategy. |
 | `POST /v1/balance/playtest` | Provide `balance` and `cohort` to compare observed first drops with the configured rule. Runs locally and synchronously without a review job. |
@@ -205,6 +207,36 @@ Post [this fixture](../examples/paired-choices.json) to `POST /v1/playtest/pairs
 
 To save a result, add a zero-based `point` and an optional `note` explaining what A and B mean to that same body and send it to `POST /v1/reviews/:id/playtests`. The response includes the structured calculation. Greybox stores the summary and note for recall, revision and export. Raw rows stay out of the saved observation. Keep your source data for reanalysis. Submit a drop cohort separately.
 
+### Test player information
+
+Try `npm run demo:cues -- rules.json trials.json` or print just the moderator sheet with `npm run demo:cues -- --plan rules.json`. Omit the filenames to try Beacon Ferry. Use `npm run demo:review -- --cues` to try a mock review and a calculated follow-up.
+
+Send [the rule table](../examples/co-op-signals.json) directly to `POST /v1/cues` or include it in `context.cues`. Use 2–8 actions, 1–8 cues, a possibly empty list of visible cue names, and 2–64 distinct situations. Each situation has a name, a signal per cue in order, an integer score per action from −1,000,000 to 1,000,000 and an optional integer weight from 1 to 100,000 (default 1). Use single-line labels up to 64 characters. Match names exactly. Signal values are case sensitive. The service request limit is 64 KiB.
+
+Model one decision with the same available moves throughout. The player must choose the same move whenever the visible signals match. Scores add across situations. Include any relevant history in the cues. The solver assumes perfect recognition of shown signals and has no model of reaction time, learning or motivation.
+
+- `fixed`, `current` and `all` report weighted totals, means, best actions by group and every minimal cue set attaining that score. An empty set means a fixed move suffices. `perfect` assumes the player knows the exact situation, which may exceed the score possible even with all cues.
+- Each `changes` entry toggles one cue from the original table. `lostDependencies` names previously necessary cues that become individually optional. Check `canIgnoreTogether` before dropping more than one. `playtest` identifies a fixed strategy, indistinguishable situations or a switch between moves.
+- `GET /v1/reviews/:id/worksheets` includes the full calculation and `cueTrials` even if inference fails. Keep situation names and best moves private. Show only the listed signals. Each entry in `repeats` specifies another condition. Randomize order across participants to reduce learning effects.
+- After a successful review, “Which cues matter?”, “What if we hide Navigator call?” and “What if we reveal Auto arrow?” run locally. Each change starts from the original review. The decision brief includes the comparisons. Models receive an explanation that can include situation, cue and action names. The raw signal table stays in the review input.
+
+For an unsaved calculation, post `{"cues": <rule table>, "trials": <array>, "visible": ["Beacon"]}` to `/v1/cues/playtest`, substituting the linked JSON files. For a saved observation, send the following to `POST /v1/reviews/:id/playtests`. It uses the successful review's own rules. Submit each condition separately. Omitting `visible` uses the original visible cues.
+
+```json
+{
+  "point": 0,
+  "visible": ["Navigator call", "Beacon"],
+  "trials": [
+    {"situation":"West at dawn","action":"Left"},
+    {"situation":"East at dawn","action":"Right"},
+    {"situation":"West at dusk","action":"Right"},
+    {"situation":"East at dusk","action":null}
+  ]
+}
+```
+
+Supply 1–1,000 trials with no player identifiers. Use explicit null for a missing action. The lowest and highest legal scores bound each missing move. All comparisons count each recorded trial once, replacing design weights. Here the score is 32–48 against 16 for the best fixed action and 48 for the best consistent response. `without` compares against the best strategy ignoring each shown cue separately. A lucky guess, trial order or an unlisted signal could beat a consistent strategy. This comparison alone cannot prove attention or causality. Only the summary enters saved notes, recall, revisions and exports. Keep the original rows for reanalysis.
+
 ### Replay matchmaking
 
 Run `npm run demo:matchmaking` or supply a trace with `npm run demo:matchmaking -- queue.json`. The [sample](../examples/queue-replay.json) is also a complete body for `POST /v1/matchmaking`. Use the same object in `context.matchmaking` for a project or review. Times are whole seconds since recording started.
@@ -216,7 +248,7 @@ Run `npm run demo:matchmaking` or supply a trace with `npm run demo:matchmaking 
 
 The model receives a summary. The studio can retrieve individual results at `GET /v1/reviews/:id/worksheets`. “Show me the queue replay”, “What if we merge the queues?” and “What if the queue timeout is 30 seconds?” run locally. Each change starts from the current policy and is included in the exported decision brief. For a brief that explicitly anticipates low public matchmaking participation and supplies no trace, Greybox provides a collection plan.
 
-When upgrading, drain existing workers before switching the API and workers together to `review-v7-queue`. Jobs retain the worker profile they were submitted under. An explicit `LLM_REASONING_EFFORT` now forms part of that profile. For service pilots, `--reasoning-effort medium` overrides the local setting. The release gate checks that the two suites used the same generation effort.
+When upgrading, drain existing workers before switching the API and workers together to `review-v7-cues`. Jobs retain the worker profile they were submitted under. An explicit `LLM_REASONING_EFFORT` forms part of that profile. For service pilots, `--reasoning-effort medium` overrides the local setting. The release gate checks that the two suites used the same generation effort.
 
 Use `node src/cli/backend.mjs diagnose JOB_ID` locally. Provider failures record the stage and a cause such as HTTP status 503 or a timeout, without storing the upstream error body. This detail stays out of the studio's job response.
 

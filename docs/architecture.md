@@ -12,7 +12,7 @@ flowchart LR
       API["HTTP API<br/>router · auth · static · SSE"] --> DB[("SQLite (WAL)<br/>projects · jobs · playtests<br/>feedback · sessions · usage")]
       Workers["Workers × N"] -->|lease, reserve, finish| DB
       Workers --> Engine["Critique engine<br/>extract → draft → gates → audit or edit"]
-      API --> Mechanics["Local calculations<br/>progression · strategy · timing · matchmaking · playtest outcomes"]
+      API --> Mechanics["Local calculations<br/>progression · strategy · cue visibility · timing · matchmaking · playtest outcomes"]
       Engine --> Mechanics
     end
     Engine --> Provider["Model provider<br/>(Gemini, Groq, OpenRouter, custom)"]
@@ -30,6 +30,7 @@ flowchart LR
 | Project reads | `src/service/project-reader.mjs` | Loads the board in one statement. Groups jobs and playtests for the project timeline within one read snapshot. |
 | Balance and discussion | `src/balance.mjs`, `src/balance-question.mjs`, `src/recall.mjs` | Computes worksheet results and answers explicit retrieval and tuning questions within the admission transaction. A standalone calculation runs synchronously. |
 | Player strategy | `src/strategy.mjs`, `src/strategy-question.mjs` | Uses dynamic programming over remaining turns and currency required. Reports optimal openings, contingent moves and changes under one proposed rule edit. |
+| Player information | `src/cue-analysis.mjs`, `src/cue-playtest.mjs` | Groups situations by visible signals for each cue subset. Finds the best action per group, including ties. Compares observed play with fixed moves and strategies that ignore each cue on the same trials. |
 | Input timing | `src/timing.mjs` | Replays matched taps against two windows. An interval count finds the constant calibration that recovers the most hits on the supplied recording. The review model sees aggregate results. |
 | Matchmaking | `src/matchmaking.mjs` | Sorts join and exit events for a FIFO replay under each policy. The review stores its trace locally. Model calls receive the summary. |
 | Player observations | `src/paired-playtest.mjs`, `src/choice-evidence.mjs`, `src/playtest-cohort.mjs` | Bounds outcomes when a decision or reward observation is missing. Paired tests retain the order of the two targets in the summary. |
@@ -40,6 +41,12 @@ flowchart LR
 | Evaluation | `src/eval.mjs`, `golden/`, `src/release.mjs` | Offline quality measurement and the release gate. Never in the request path. |
 
 There are no runtime package dependencies: Node 22.13+ built-ins only (`node:http`, `node:sqlite`, `node:crypto`).
+
+### How player information reaches a review
+
+The validated cue table stays in the tenant's review input. At most 256 subsets of eight cues are evaluated over 64 situations and eight moves. Removing a cue can only merge groups, so a subset is minimal when it achieves the target and every single removal loses points. An indistinguishable group may need more than two situations to establish that no action works in every case.
+
+The writer and auditor receive a short explanation with scores and named trial cases. When a finding explicitly describes a dependency on a named shortcut, the engine can substitute the calculated trial before audit. The worksheet and moderator sheet use the local table for the actual signals. Replay uses observed frequencies and keeps only a summary when the team saves a result. The next revision can use that summary even when the team changes its rules.
 
 ## Data model
 

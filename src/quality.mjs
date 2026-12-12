@@ -19,7 +19,7 @@ export function relevantEvidence(pitch, references = []) {
     return { card, score: (named ? 100 : 0) + [...source].filter(w => terms.has(w)).length };
   }).filter(hit => hit.score >= 2).sort((a,b) => b.score - a.score).slice(0,2).map(hit => hit.card);
 }
-export const qualityVersion = 'review-v7-queue';
+export const qualityVersion = 'review-v7-cues';
 export const evidenceVersion = createHash('sha256').update(JSON.stringify(catalog)).digest('hex').slice(0, 12);
 
 export class QualityError extends Error {
@@ -59,8 +59,8 @@ export function inspectCandidate(output, brief, lint) {
       // A numerical condition can specify a build or test arm. A forecast of
       // human behavior needs measurements before it can claim a frequency.
       const outcome = lesson.replace(/^(?:if|when|with|given)\b[^,]+,\s*/i, '');
-      const quantifiedBehavior = /\b(?:\d+(?:\.\d+)?\s*(?:%|per ?cent)|(?:half|a quarter|a third))\s+of\s+(?:(?:the|all|their)\s+)?(?:players?|testers?|participants?|turns?|rounds?|sessions?|teams?|pairs?|groups?|choices?|decisions?)\b/i;
-      if (quantifiedBehavior.test(outcome) && /\b(?:will|would|might|may|expect\w*|predict\w*|likely)\b/i.test(outcome) &&
+      const quantifiedBehavior = /\b(?:\d+(?:\.\d+)?\s*(?:%|per ?cent)|(?:half|a quarter|a third))\s+of\s+(?:(?:the|all|their)\s+)?(?:players?|testers?|participants?|turns?|rounds?|sessions?|teams?|pairs?|groups?|choices?|decisions?|trials?|attempts?)\b/i;
+      if (quantifiedBehavior.test(outcome) &&
           !fields.some(field => field.includes(normalized(outcome)))) {
         issues.push(at + 'state the observable behavioral prediction without an unmeasured frequency. Put a proposed decision threshold in the playtest.');
       }

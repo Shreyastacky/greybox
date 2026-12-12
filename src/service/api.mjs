@@ -5,6 +5,8 @@ import { calculateBalance } from '../balance.mjs';
 import { analyzeStrategy, strategyBrief } from '../strategy.mjs';
 import { answerStrategyQuestion } from '../strategy-question.mjs';
 import { analyzeTiming, timingBrief } from '../timing.mjs';
+import { analyzeCues } from '../cue-analysis.mjs';
+import { cuePlaytest } from '../cue-playtest.mjs';
 import { analyzeMatchmaking, matchmakingBrief } from '../matchmaking.mjs';
 import { summarizeChoiceCounts } from '../choice-evidence.mjs';
 import { pairedPlaytest } from '../paired-playtest.mjs';
@@ -44,6 +46,8 @@ export function createService(db, profile = null, options = {}) {
     .add('POST', '/v1/balance', async ({ req }) => [200, calculateBalance(await readBody(req))])
     .add('POST', '/v1/playtest/choices', async ({ req }) => [200, summarizeChoiceCounts(await readBody(req))])
     .add('POST', '/v1/playtest/pairs', async ({ req }) => [200, pairedPlaytest(await readBody(req))])
+    .add('POST', '/v1/cues', async ({ req }) => [200, analyzeCues(await readBody(req))])
+    .add('POST', '/v1/cues/playtest', async ({ req }) => [200, cuePlaytest(await readBody(req))])
     .add('POST', '/v1/matchmaking', async ({ req }) => {
       const result = analyzeMatchmaking(await readBody(req));
       return [200,{ ...result,summary:matchmakingBrief(result) }];
@@ -139,6 +143,13 @@ export function createService(db, profile = null, options = {}) {
     })
     .add('POST', '/v1/reviews/:id/playtests', async ({ who, req, params }) => {
       const body = await readBody(req);
+      if (body.trials !== undefined || body.visible !== undefined) {
+        if (Object.keys(body).some(k=>!['point','trials','visible'].includes(k)))
+          throw new RequestError(400,'Record cue trials separately using the saved rules.');
+        const {input}=db.decisionRecord(who.tenant,params.id);
+        const replay=cuePlaytest({cues:input.context?.cues,trials:body.trials,visible:body.visible});
+        return [201,{...db.addPlaytest(who.tenant,params.id,body.point,replay.summary),replay}];
+      }
       if (body.session !== undefined) {
         if (body.note !== undefined || body.pairs !== undefined || body.cohort !== undefined)
           throw new RequestError(400,'Record a structured session separately from other observations.');

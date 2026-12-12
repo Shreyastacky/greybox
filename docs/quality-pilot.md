@@ -2,6 +2,14 @@
 
 The December 10 [pilot data](../examples/review-pilot.json) and [workbench comparison](../examples/workbench-comparison.json) are included with the project. Earlier report filenames in this history refer to the local evaluation archive under `reports/`.
 
+## December 12 co-op workflow check
+
+The first two live Beacon Ferry drafts correctly identified the shortcut. Their experiments measured how often the helm repeated or requested a call. A silent player can still use the call. A later run forecast 90 percent compliance with no supporting trials and described the cost of adding the arrow while recommending its removal.
+
+The review pipeline now checks for unmeasured frequencies in predictions, including present-tense claims about trials. For a matching shortcut finding, the server supplies a conditional change, its tradeoff, a prediction and a matched test before audit. This match uses cue names and dependency language. It can miss paraphrases. The separate worksheet is available regardless of that match.
+
+The [last live Gemini run on this synthetic brief](../examples/beacon-ferry-decision.txt) delivered the calculated test and suggested revealing the hint after the player commits. It took three review calls. The arrow follow-up used zero. This was a development example used to adjust the system. The example is neither an independent quality score nor a report of player behavior. The release suites and customer pilot remain separate gates.
+
 ## What failed in the original engine
 
 In the saved ten-pitch evaluation, the independent development judge flagged questionable references in nine reviews. All ten had passed hard lint. Examples included an unsupported percentage of platformer development effort and an invented webcam mechanic in a reference game. The same report recorded 73% must-notice coverage. Original evaluation (`eval-2026-11-30T16-56-05.md`)

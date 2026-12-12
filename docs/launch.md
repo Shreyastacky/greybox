@@ -6,11 +6,20 @@ Greybox helps a small game team decide which mechanic to prototype or change at 
 
 | A designer asks | What the backend delivers | How to try it |
 | --- | --- | --- |
+| Does a hint make a co-op role optional? | Greybox finds the shortcut, selects situations requiring opposite moves and prints the exact signals to show with the teammate present, absent and replaced by the hint. | Run `npm run demo:cues`, then `npm run demo:cues -- --plan`. [Record the trial results](backend.md#test-player-information). |
 | Does the player follow a clue or always make the same move? | A paired test shows two confirmed successes in six pairs and at most three after allowing for missing choices. The result separates fixed moves, reversed choices and incomplete trials. | Run `npm run demo:pairs` and [save an observation](backend.md#paired-decisions). |
 | Would combining queues help everyone? | In the seven-entry example three attempts gain a match and one loses a match. The replay gives the affected entries and their wait times. | Run `npm run demo:matchmaking` or submit a [queue trace](../examples/queue-replay.json). |
 | Would a player chasing an unlock take the same route as someone farming currency? | Optimal openings for both goals, the next move after success or failure, and an estimated outcome for an observed mix of opening choices. | Run `npm run demo:strategy`. Ask a review with this scenario “What if Deep vault succeeds 20% of the time?” to see which opening changes. |
 | Would a guaranteed drop help the players who wait longest? | Median and 90th-percentile waits in attempts and minutes under the original and proposed rules. | Run `npm run demo:balance`. In the example, a guarantee on attempt 20 preserves the median and saves 75 minutes at the 90th percentile. |
 | Three testers left early. What can we conclude from this build? | A range for the cohort, separate counts for completed and incomplete sessions, and a rule contradiction when someone completes a guaranteed window empty-handed. | Run `npm run demo:review` for a mock design meeting, or send the counts to `POST /v1/balance/playtest`. A saved playtest travels with the team's decision brief. |
+
+## Co-op comparison
+
+On [Beacon Ferry](../examples/co-op-signals.json), all three systems recognized that the arrow makes the navigator optional. Greybox and direct GPT-5.6 Sol matched all nine fields. Gemini 3.5 Flash-Lite matched three, reporting 8 instead of 72 for the fixed move and 56 instead of 120 for the current rules. [Recorded answers](../examples/workbench-cues.json) · [Full review and limitations](quality-pilot.md#december-12-co-op-workflow-check)
+
+The two Greybox loopback calls took 17.0 and 18.8 ms with no model. Direct Gemini took 1.17 seconds. Direct GPT took 13.15 seconds including development CLI startup. This separate fifth case used the same scoring method as the four below. Run `node src/cli/compare-workbench.mjs --case co-op-signals` to isolate it. The harness without a case filter runs all five.
+
+For a pilot, demonstrate three differences that the team can inspect directly. Change one cue without rewriting the brief. Take a calculated moderator sheet into a playtest even during a model outage. Bring back incomplete trials and see whether every plausible score beats the best fixed move on the same situations. The comparison measures calculation accuracy and elapsed time. It does not establish that other products lack these workflows.
 
 ## Four-case comparison
 

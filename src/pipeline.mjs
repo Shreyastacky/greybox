@@ -9,6 +9,7 @@ import { chatJson } from './llm.mjs';
 import { calculateBalance } from './balance.mjs';
 import { analyzeStrategy } from './strategy.mjs';
 import { analyzeTiming } from './timing.mjs';
+import { analyzeCues,groundCueTest } from './cue-analysis.mjs';
 import { matchmakingContext, queueFinding, queueForecastIssues, groundQueueClaims } from './matchmaking.mjs';
 import { playtestMethods } from './playtest-methods.mjs';
 import { worksheetIssues } from './worksheet-checks.mjs';
@@ -34,8 +35,10 @@ export async function runRoast(client, { pitch, context = {}, intensity = 'hones
   const strategy = context.strategy ? analyzeStrategy(context.strategy) : undefined;
   const timing = context.timing ? analyzeTiming(context.timing) : undefined;
   const matchmaking = mode === 'baseline' ? undefined : matchmakingContext(pitch,context);
-  const { timing: recordedInputs, matchmaking: arrivals, ...auditContext } = context;
-  const pitchText = formatPitch({ pitch, context }, { worksheet, strategy, timing, matchmaking });
+  const cueAnalysis = context.cues ? analyzeCues(context.cues) : undefined;
+  const cues = cueAnalysis ? {summary:cueAnalysis.summary} : undefined;
+  const { timing: recordedInputs, matchmaking: arrivals, cues: cueTable, ...auditContext } = context;
+  const pitchText = formatPitch({ pitch, context }, { worksheet, strategy, timing, matchmaking, cues });
   const briefFields = [pitch, context.platform, context.team, context.timeline, ...(context.references ?? []), ...(context.requirements ?? [])].filter(v => typeof v === 'string');
   const spans = indexBrief(briefFields);
   const methods = playtestMethods(pitch,context,{ supplyCovered: Boolean(matchmaking),compact:true });
@@ -69,7 +72,7 @@ export async function runRoast(client, { pitch, context = {}, intensity = 'hones
       '\nWrite one additional finding for the first meaningful decision AFTER a match forms. Hold the rules fixed. Change what one participant learns and record how another responds. Speed alone cannot show that their choice used the information. Keep the verdict conditional.'
     : '';
   const prepare = raw => {
-    const resolved = resolveAnchors(raw,spans);
+    const resolved = groundCueTest(resolveAnchors(raw,spans),cueAnalysis?.playtest);
     return prerequisite ? groundQueueClaims(resolved) : resolved;
   };
   const draft = prepare(await chatJson(client, {
@@ -96,8 +99,9 @@ export async function runRoast(client, { pitch, context = {}, intensity = 'hones
     ...worksheetIssues([candidate.verdict, candidate.protect, ...candidate.points.flatMap(p =>
       [p.title,p.problem,p.tradeoff,p.fix,p.cheap_test,p.evidence.lesson])], worksheet),
   ];
-  const audit = candidate => auditAnswer(client, { brief: pitch, context:auditContext, worksheet, strategy, timing, matchmaking, requirements, candidate, task: 'critique' });
+  const audit = candidate => auditAnswer(client, { brief: pitch, context:auditContext, worksheet, strategy, timing, matchmaking, cues, requirements, candidate, task: 'critique' });
   const accepted = (output, path) => ({ mode, design, draft, draftLint, reviews,
+    ...(cues ? {cues} : {}),
     ...(worksheet ? { worksheet } : {}), ...(strategy ? { strategy } : {}), ...(timing ? { timing } : {}), ...(matchmaking ? { matchmaking } : {}), output, lint: currentLint,
     quality: { version: qualityVersion, evidenceVersion, auditModel: client.auditModel ?? client.model, requirements, checks, path } });
   let issues = inspect(current, currentLint);

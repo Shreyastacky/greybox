@@ -1,0 +1,24 @@
+Beacon Ferry
+
+Two players steer a ferry. Only the navigator sees the drift and calls east or west. The helm sees a beacon and must steer left or right using that call. With a gold beacon, west means left and east means right. Blue reverses the rule. I am considering an automatic arrow pointing to the correct turn. Does the navigator still matter?
+
+Which cues matter?
+The best fixed move (Left) scores 72 across 10 weighted decisions. Using Navigator call + Beacon gives a best score of 120. With perfect information the maximum is 120. Hiding Navigator call changes the score to 72. Hiding Beacon changes the score to 72. Revealing Auto arrow leaves the score unchanged. The player can ignore Navigator call and Beacon together and still reach that score. Try West at dawn → Left / East at dawn → Right. Show only Navigator call and Beacon. Vary Navigator call while holding the other shown cues fixed. Ask for a prediction before each move. Record the move and score. Reverse trial order for the next player. Repeat with Navigator call hidden. Then keep it hidden and add Auto arrow. Use fresh players or shuffle repeated trials to limit memorization. If correct moves consistently return, treat the new cue as a likely substitute for Navigator call. Otherwise check whether players understood it. These are optimal scores under the supplied rules and weights. Actual player behavior needs a playtest.
+
+Model recommendation for review
+Adding an automatic arrow destroys the navigator's role because the helm can solve the puzzle alone.
+
+What to protect
+The split-information rule where one player sees drift and the other sees the beacon.
+
+1. Auto arrow can replace Navigator call
+Risk: A player can reach the best score without Navigator call once Auto arrow is visible. A high score alone could hide the loss of that interaction.
+Proposed change: If Navigator call must matter, show Auto arrow as feedback only after the move is locked in.
+Tradeoff: Delayed feedback can help on the next attempt, but it cannot rescue a mistake on this one.
+Playtest: Use West at dawn / East at dawn. Show only Navigator call and Beacon. Vary Navigator call while holding the other shown cues fixed. Ask for a prediction before each move. Record the move and score. Reverse trial order for the next player. Repeat with Navigator call hidden. Then keep it hidden and add Auto arrow. Use fresh players or shuffle repeated trials to limit memorization. If correct moves consistently return, treat the new cue as a likely substitute for Navigator call. Otherwise check whether players understood it.
+Prediction: With Navigator call hidden, players who repeat a move will switch to the correct moves when Auto arrow appears.
+
+Alternatives explored for this revision
+
+What if we reveal Auto arrow?
+The best weighted score stays at 120. Auto arrow alone is enough to get that score. The player can ignore Navigator call and Beacon together and still reach that score.

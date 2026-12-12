@@ -44,6 +44,7 @@ export async function processNext(db, cfg, { leaseMs = 60000, deadlineMs = infer
       const design = { fantasy: d.fantasy ?? null, verbs: d.verbs ?? [], core_loop: d.core_loop ?? [],
         session_shape: d.session_shape ?? null, unknowns: d.unknowns ?? [] };
       output = { ...identity, output: result.output, design, ...(result.worksheet ? { worksheet: result.worksheet } : {}),
+        ...(result.cues ? {cues:result.cues} : {}),
         ...(result.strategy ? { strategy: result.strategy } : {}), ...(result.timing ? { timing: result.timing } : {}),
         ...(result.matchmaking ? { matchmaking:result.matchmaking } : {}), quality: { version: result.quality.version,
         evidenceVersion: result.quality.evidenceVersion, auditModel:result.quality.auditModel,

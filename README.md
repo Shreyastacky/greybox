@@ -8,6 +8,12 @@
 
 Use Node.js 22.13 or later. There are no packages to install.
 
+### Could a helpful hint make a teammate unnecessary?
+
+Run `npm run demo:cues`. In [Beacon Ferry](examples/co-op-signals.json), the helm needs both a navigator's call and a beacon color to score 120. Always turning left scores 72. An automatic arrow keeps the maximum at 120 while letting the helm earn every point alone.
+
+Run `npm run demo:cues -- --plan` for a printable three-round experiment. Hide the call, then add the arrow while keeping the call hidden. Compare moves on the same situations. In [four illustrative turns](examples/co-op-trials.json) without the arrow, one move went unrecorded. The resulting 32–48 points still beat every fixed move on that mix of turns. Both commands work offline. [Test your own rules and record the results](docs/backend.md#test-player-information)
+
 ### Take a review into a playtest
 
 Run `npm run demo:review -- --plan` for a mock moderator sheet. For a real review, download the [playtest plan](docs/backend.md#run-a-playtest) as text or JSON. Each risk keeps its original rule, prediction, instructions and previous observations together. Record what the player expected, what they did and what happened. Greybox carries that evidence into the next revision. Printing and recording use no model calls.

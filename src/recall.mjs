@@ -4,15 +4,19 @@ import { strategyBrief } from './strategy.mjs';
 import { answerStrategyQuestion } from './strategy-question.mjs';
 import { timingBrief } from './timing.mjs';
 import { compareQueueQuestion } from './matchmaking.mjs';
+import { cueQuestion } from './cue-analysis.mjs';
 
 // Only explicit requests to retrieve an existing record take this route.
 // Questions about causes, recommendations or changes go to the design assistant.
-export function recallAnswer(material, reviewId, queueInputs) {
+export function recallAnswer(material, reviewId, queueInputs, cueTable) {
   const question = material.question.trim().toLowerCase().replace(/[.?!]+$/, '').replace(/\s+/g, ' ');
   function result(source, answer) {
     return { provider: 'local', model: null, source, reviewId, answer };
   }
-  const comparison = compareQueueQuestion(question,queueInputs);
+  if (material.cues && /^(?:which cues matter|show (?:me )?(?:the )?cue (?:analysis|test|worksheet))$/.test(question)) {
+    return result('cues',material.cues.summary);
+  }
+  const comparison = cueQuestion(question,cueTable) ?? compareQueueQuestion(question,queueInputs);
   if (comparison) return { ...result(comparison.source,comparison.answer),...comparison };
   if (material.matchmaking && /^(?:show (?:me )?(?:the |my )?(?:matchmaking|queue) (?:replay|plan|worksheet)|how many (?:players|attempts) (?:got a match|matched|timed out))$/.test(question)) {
     return result('matchmaking',material.matchmaking.summary);

@@ -10,6 +10,7 @@
   "scripts": {
     "demo:balance": "node src/cli/balance.mjs",
     "demo:strategy": "node src/cli/strategy.mjs",
+    "demo:cues": "node src/cli/cues.mjs",
     "demo:timing": "node src/cli/timing.mjs",
     "demo:choices": "node src/cli/choices.mjs",
     "demo:matchmaking": "node src/cli/matchmaking.mjs",

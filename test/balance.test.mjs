@@ -95,6 +95,7 @@ test('observed choices, proposed thresholds and numerical forecasts have differe
   };
   assert.match(issues('If the holder calls the order, the others will wait for prompts in more than 70 percent of turns.').join(' '), /unmeasured frequency/);
   assert.match(issues('40% of players will wait for the next handoff.').join(' '), /unmeasured frequency/);
+  assert.match(issues('With the hint visible, the helm follows it on 90 percent of trials.').join(' '), /unmeasured frequency/);
   assert.deepEqual(issues('If 40% of players are assigned to the original rule, the observers can compare which role speaks first.'), []);
   assert.deepEqual(issues('Players may wait for a prompt before naming an ingredient.'), []);
   assert.deepEqual(issues('The worksheet gives a 70% chance to find the ingredient.'), []);

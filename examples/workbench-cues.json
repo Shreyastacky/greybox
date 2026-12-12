@@ -1,0 +1,107 @@
+{
+  "reports": [
+    {
+      "date": "2026-12-12T08:11:07.076Z",
+      "provider": "gemini",
+      "model": "gemini-3.5-flash-lite",
+      "modelUsage": {
+        "calls": 1,
+        "promptTokens": 290,
+        "completionTokens": 85
+      },
+      "rows": [
+        {
+          "id": "co-op-signals",
+          "mode": "greybox",
+          "answer": {
+            "fixedAction": "Left",
+            "fixedTotal": 72,
+            "current": 120,
+            "navigatorOnly": 72,
+            "beaconOnly": 72,
+            "all": 120,
+            "arrowOnly": 120,
+            "navigatorNecessaryWithArrow": false,
+            "minimalSets": 2
+          },
+          "misses": [],
+          "pass": true,
+          "ms": 18.8
+        },
+        {
+          "id": "co-op-signals",
+          "mode": "direct",
+          "answer": {
+            "fixedAction": "Left",
+            "fixedTotal": 8,
+            "current": 56,
+            "navigatorOnly": 8,
+            "beaconOnly": 8,
+            "all": 56,
+            "arrowOnly": 56,
+            "navigatorNecessaryWithArrow": false,
+            "minimalSets": 2
+          },
+          "misses": [
+            "fixedTotal",
+            "current",
+            "navigatorOnly",
+            "beaconOnly",
+            "all",
+            "arrowOnly"
+          ],
+          "pass": false,
+          "ms": 1165.4
+        }
+      ]
+    },
+    {
+      "date": "2026-12-12T08:11:23.187Z",
+      "provider": "codex",
+      "model": "gpt-5.6-sol",
+      "modelUsage": {
+        "calls": 1,
+        "promptTokens": 8873,
+        "completionTokens": 0
+      },
+      "rows": [
+        {
+          "id": "co-op-signals",
+          "mode": "greybox",
+          "answer": {
+            "fixedAction": "Left",
+            "fixedTotal": 72,
+            "current": 120,
+            "navigatorOnly": 72,
+            "beaconOnly": 72,
+            "all": 120,
+            "arrowOnly": 120,
+            "navigatorNecessaryWithArrow": false,
+            "minimalSets": 2
+          },
+          "misses": [],
+          "pass": true,
+          "ms": 17
+        },
+        {
+          "id": "co-op-signals",
+          "mode": "direct",
+          "answer": {
+            "fixedAction": "Left",
+            "fixedTotal": 72,
+            "current": 120,
+            "navigatorOnly": 72,
+            "beaconOnly": 72,
+            "all": 120,
+            "arrowOnly": 120,
+            "navigatorNecessaryWithArrow": false,
+            "minimalSets": 2
+          },
+          "misses": [],
+          "pass": true,
+          "ms": 13149
+        }
+      ]
+    }
+  ]
+}

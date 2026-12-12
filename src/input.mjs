@@ -4,6 +4,7 @@ import { RequestError } from './request-error.mjs';
 import { strategyInputs } from './strategy.mjs';
 import { timingInputs } from './timing.mjs';
 import { matchmakingInputs } from './matchmaking.mjs';
+import { cueInputs } from './cue-analysis.mjs';
 export { RequestError };
 
 export function field(value, label, max, required = true) {
@@ -33,5 +34,6 @@ export function brief(input) {
   if (ctx.strategy !== undefined) context.strategy = strategyInputs(ctx.strategy);
   if (ctx.timing !== undefined) context.timing = timingInputs(ctx.timing);
   if (ctx.matchmaking !== undefined) context.matchmaking = matchmakingInputs(ctx.matchmaking);
+  if (ctx.cues !== undefined) context.cues = cueInputs(ctx.cues);
   return { title, pitch, context, intensity };
 }
