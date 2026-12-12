@@ -8,6 +8,7 @@ import { analyzeTiming, timingBrief } from '../timing.mjs';
 import { analyzeMatchmaking, matchmakingBrief } from '../matchmaking.mjs';
 import { summarizeChoiceCounts } from '../choice-evidence.mjs';
 import { pairedPlaytest } from '../paired-playtest.mjs';
+import { playtestPlan,printPlaytestPlan,sessionNote } from '../playtest-plan.mjs';
 import { decisionBrief } from '../decision-brief.mjs';
 import { answerBalanceQuestion } from '../balance-question.mjs';
 import { measureCohort, cohortSummary } from '../playtest-cohort.mjs';
@@ -99,6 +100,16 @@ export function createService(db, profile = null, options = {}) {
 
     .add('GET', '/v1/jobs/:id', ({ who, params }) => [200, db.get(who.tenant, params.id)])
     .add('GET', '/v1/reviews/:id/worksheets', ({ who, params }) => [200, db.reviewWorksheets(who.tenant, params.id)])
+    .add('GET', '/v1/reviews/:id/playtest-plan', ({ who, res, params, query }) => {
+      const plan = playtestPlan(db.decisionRecord(who.tenant,params.id),params.id);
+      if (!query.has('format') || query.get('format') === 'json') return [200,plan];
+      if (query.get('format') !== 'txt') throw new RequestError(400,'Choose json or txt.');
+      const text = printPlaytestPlan(plan);
+      res.writeHead(200,{ 'content-type':'text/plain; charset=utf-8','cache-control':'no-store',
+        'content-disposition':'attachment; filename="greybox-playtest.txt"' });
+      res.end(text);
+      return null;
+    })
     .add('GET', '/v1/reviews/:id/brief', ({ who, res, params }) => {
       const body = decisionBrief(db.decisionRecord(who.tenant, params.id));
       res.writeHead(200, { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'no-store',
@@ -128,6 +139,11 @@ export function createService(db, profile = null, options = {}) {
     })
     .add('POST', '/v1/reviews/:id/playtests', async ({ who, req, params }) => {
       const body = await readBody(req);
+      if (body.session !== undefined) {
+        if (body.note !== undefined || body.pairs !== undefined || body.cohort !== undefined)
+          throw new RequestError(400,'Record a structured session separately from other observations.');
+        return [201,db.addPlaytest(who.tenant,params.id,body.point,sessionNote(body.session))];
+      }
       if (body.pairs !== undefined) {
         if (body.cohort !== undefined) throw new RequestError(400,'Record paired decisions and drop outcomes separately.');
         const paired = pairedPlaytest({ pairs:body.pairs });

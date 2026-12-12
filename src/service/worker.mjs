@@ -9,6 +9,7 @@ export function workerProfile(cfg) {
   const model = cfg.provider === 'mock' ? 'mock' : cfg.model;
   const profile = [cfg.provider,model,cfg.auditModel || model,qualityVersion];
   if (cfg.provider !== 'mock' && cfg.repairModel && cfg.repairModel !== model) profile.push(cfg.repairModel);
+  if (cfg.provider !== 'mock' && cfg.reasoningEffort) profile.push({ reasoningEffort:cfg.reasoningEffort });
   return JSON.stringify(profile);
 }
 
@@ -22,12 +23,13 @@ export async function processNext(db, cfg, { leaseMs = 60000, deadlineMs = infer
     try { if (!db.renew(job, leaseMs)) controller.abort('lease_lost'); }
     catch { controller.abort('lease_lost'); }
   }, Math.max(10, Math.floor(leaseMs / 3)));
-  let client, output = null, error = null, diagnostic = null, attempts = 0;
+  let client, output = null, error = null, diagnostic = null, attempts = 0, activeStage = null;
   try {
     const account = createHash('sha256').update(JSON.stringify([cfg.baseUrl || cfg.provider,cfg.apiKey])).digest('hex');
     client = makeClient({ ...cfg, judgeProvider: undefined, signal: controller.signal, maxOutputTokens: inferenceLimits.maxOutputTokens,
       reserveProviderSlot: spacing => db.reserveProviderSlot(account,spacing),
       onAttempt(stage, model) {
+        activeStage = stage;
         const reservation = db.reserveCall(job,stage,maxAttempts,cfg.provider,model);
         if (reservation.error) { controller.abort(reservation.error); controller.signal.throwIfAborted(); }
         attempts++;
@@ -58,8 +60,19 @@ export async function processNext(db, cfg, { leaseMs = 60000, deadlineMs = infer
       error = 'model_contract';
       diagnostic = { stage:err.message.match(/^\[(\w+)\]/)?.[1] };
     }
-    else if (controller.signal.aborted) error = controller.signal.reason;
-    else error = 'provider_failed';
+    else if (controller.signal.aborted) {
+      error = controller.signal.reason;
+      diagnostic = { stage:activeStage };
+    } else {
+      error = 'provider_failed';
+      // Never persist an upstream message. It can echo headers or the submitted brief.
+      const message = String(err?.message ?? '');
+      const http = /^\[\w+\] ([45]\d{2})\b/.exec(message);
+      const cause = http ? 'http' : /^\[\w+\] no response within/.test(message) ? 'timeout'
+        : /^\[\w+\] network error/.test(message) ? 'network'
+        : /^\[\w+\] empty response/.test(message) ? 'empty' : 'unknown';
+      diagnostic = { stage:activeStage,cause,...(http ? {status:Number(http[1])} : {}) };
+    }
   } finally {
     clearInterval(heartbeat);
     clearTimeout(deadline);

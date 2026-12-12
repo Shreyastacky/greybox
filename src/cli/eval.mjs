@@ -47,7 +47,7 @@ const records = await runEval(client, items, { modes, intensity, gradeDraft: !pa
 const summary = summarise(records, modes);
 
 const meta = {
-  suite, dataset, engine, auditModel: client.auditModel, repairModel: client.repairModel,
+  suite, dataset, engine, auditModel: client.auditModel, repairModel: client.repairModel,reasoningEffort:cfg.reasoningEffort ?? null,
   ...(paired ? { comparison: comparePairs(records, items.map(i => i.id)) } : {}),
   date: new Date().toISOString(),
   provider: client.provider,

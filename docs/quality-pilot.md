@@ -88,3 +88,16 @@ The airship pitch asks two strangers to play different roles on a quiet launch d
 The second run delivered in 11.8–46.9 seconds per brief. It produced an unsupported queue prediction, assumed a museum puzzle required natural language parsing, and proposed limiting undo in the screen-reader game. One review copied a general experiment without specifying the in-game decisions to compare. The release gate rejected these results.
 
 The current build keeps detailed instructions in the instant guide, gives the writer shorter hints and removes the experimental writing prompt changes. Replaying the saved answers against the new checks flagged the queue assertion, parsing assumption and undo cap. A correction still goes through acceptance. These offline checks cannot establish that the next live answers will pass. Neither suite has qualified this revision for paid release. [Recorded answers, grades and usage](../examples/matchmaking-pilot.json) · [Calculation comparison and launch criteria](launch.md)
+
+## December 12 structured review preview
+
+The preview requests two independent findings. In each experiment the reviewer has to specify a setup, a contrast, an observation and a decision. The second trial kept that structure through editorial repairs and changed the writing and acceptance instructions. Both used Gemini 3.5 Flash-Lite with medium reasoning effort and a separate GPT-5.6 Sol judge on the six development briefs.
+
+| Trial | Delivered | Answered calls | Mean on deliveries | Key risks covered on deliveries | Lowest |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Structured draft | 6/6 | 25 | 60.0 | 58.3% | 27 |
+| Structured draft and edits | 4/6 | 26 | 68.25 | 62.5% | 63 |
+
+The second kitchen review caught both dictation and downtime, scoring 82 after the first scored 27. The airship review dropped from 82 to 63 because its proposed warning could bypass the teammate whose contribution it aimed to test. The museum job failed after repeated provider errors. The lost-and-found answer was withheld. Counting missing deliveries as zero, the second trial averaged 45.5 across all six. These are single observations with multiple variables changed. Neither trial passed the release gate. The default branch retains the earlier writer.
+
+[Case-level evidence and full delivered answers](../examples/structured-pilot.json) · [Preview branch](https://github.com/Shreyastacky/greybox/tree/codex/structured-playtests)

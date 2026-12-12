@@ -5,6 +5,7 @@ import { openDatabase } from '../service/database.mjs';
 import { processNext, workerProfile } from '../service/worker.mjs';
 import { brief } from '../input.mjs';
 import { decisionBrief } from '../decision-brief.mjs';
+import { playtestPlan,printPlaytestPlan } from '../playtest-plan.mjs';
 import { calculateBalance } from '../balance.mjs';
 import { describeBalance } from '../balance-summary.mjs';
 
@@ -26,7 +27,8 @@ try {
       scenario: 'current', received: 4, finishedWithoutDrop: 3, leftEarlyWithoutDrop: 3,
     });
     const q = db.submit('demo','what-if','question',job.id,{ question: 'What if we guarantee the drop by attempt 15?' },cfg.queueProfile);
-    const handoff = decisionBrief(db.decisionRecord('demo',job.id));
+    const record = db.decisionRecord('demo',job.id);
+    const handoff = args.plan ? printPlaytestPlan(playtestPlan(record,job.id)) : decisionBrief(record);
     console.log(handoff);
     if (typeof args.out === 'string') writeFileSync(args.out, handoff);
     console.error('Review provider:', review.result.provider, '| Review calls:', review.usage.calls, '| Follow-up calls:', q.usage.calls);

@@ -2,11 +2,15 @@
 
 **A game-design workbench for small teams deciding what to prototype next.** Bring a pitch, the constraints you have to ship under, and the numbers behind a mechanic. Greybox can compare two balance settings, review the player decision, record what happened in a playtest, and export a brief your team can build from.
 
-**Supervised pilot.** Try the local calculations and compare recorded answers from direct GPT and Gemini in the [pilot guide](docs/launch.md). The [latest six-brief experiment](docs/quality-pilot.md#december-12-matchmaking-and-playtest-trials) delivered all six reviews and missed the quality threshold. A designer should check the generated advice before using it.
+**Supervised pilot.** Try the local calculations and compare recorded answers from direct GPT and Gemini in the [pilot guide](docs/launch.md). The [structured review trials](docs/quality-pilot.md#december-12-structured-review-preview) missed the quality threshold. A designer should check the generated advice before using it.
 
 ## Run it
 
 Use Node.js 22.13 or later. There are no packages to install.
+
+### Take a review into a playtest
+
+Run `npm run demo:review -- --plan` for a mock moderator sheet. For a real review, download the [playtest plan](docs/backend.md#run-a-playtest) as text or JSON. Each risk keeps its original rule, prediction, instructions and previous observations together. Record what the player expected, what they did and what happened. Greybox carries that evidence into the next revision. Printing and recording use no model calls.
 
 ### Did the clue actually change the move?
 

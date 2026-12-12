@@ -208,6 +208,47 @@ test('paired observations travel into a team brief, local recall and revision wi
   assert.ok(!notes.includes('"first"'));
 });
 
+test('the moderator can retrieve each accepted test with its observations, without another model call',async t => {
+  const { base,db } = await start(t);
+  const api = client(base,{ authorization:'Bearer ' + db.issue('facilitator') });
+  const other = client(base,{ authorization:'Bearer ' + db.issue('another') });
+  const {body:project} = await api('/v1/projects',{nonce:'first',body:brief});
+  const path = '/v1/reviews/'+project.job.id;
+  assert.notEqual((await api(path+'/playtest-plan')).status,200);
+  await processNext(db,mock);
+  await api(path+'/playtests',{body:{point:0,note:'Three testers followed the first cue.'}});
+  const result = db.get('facilitator',project.job.id).result;
+  const plan = await api(path+'/playtest-plan');
+  assert.equal(plan.status,200);
+  assert.equal(plan.body.demo,true);
+  assert.equal(plan.body.cards.length,result.output.points.length);
+  const card = plan.body.cards[0];
+  assert.equal(card.instructions,result.output.points[0].cheap_test);
+  assert.deepEqual(card.observations,['Three testers followed the first cue.']);
+  const printed = await api(path+'/playtest-plan?format=txt');
+  assert.match(printed.headers.get('content-disposition'),/greybox-playtest.txt/);
+  assert.match(printed.body,/Three testers followed/);
+  assert.ok(printed.body.includes(card.instructions.split('\n')[0]));
+  assert.equal((await api(path+'/playtest-plan?format=html')).status,400);
+  assert.equal((await other(path+'/playtest-plan?format=txt')).status,404);
+  const reply = await api(path+'/questions',{nonce:'ask',body:{question:'Show me the playtest for risk 1'}});
+  assert.equal(reply.body.usage.providerAttempts,0);
+  assert.ok(reply.body.result.answer.includes(card.instructions));
+  const session = { expected:'A safe crossing.',action:'Lit the west reef.',outcome:'Ran out of fuel before dawn.',
+    uncertainty:'May have missed the fuel display.',next:'Try the same crossing once more.' };
+  for (const body of [{session:{...session,outcome:''}},{session:{...session,name:'private'}},{session,note:'Duplicate'}]) {
+    assert.equal((await api(path+'/playtests',{body:{point:0,...body}})).status,400);
+  }
+  const saved = await api(path+'/playtests',{body:{point:0,session}});
+  assert.equal(saved.status,201);
+  assert.match(saved.body.note,/Observed outcome — Ran out of fuel/);
+  assert.match(saved.body.note,/Team proposal — Try the same crossing/);
+  assert.deepEqual((await api(path+'/playtest-plan')).body.cards[0].observations,[...card.observations,saved.body.note]);
+  assert.ok((await api(path+'/brief')).body.includes(saved.body.note));
+  await api('/v1/projects/'+project.project.id+'/revisions',{body:brief,nonce:'next'});
+  assert.ok(db.claim(1000).input.context.notes.includes(session.outcome));
+});
+
 test('matchmaking works before inference and replays new policies locally without leaking raw arrivals', async t => {
   const { base,db } = await start(t);
   const api = client(base,{ authorization:'Bearer ' + db.issue('queue-studio') });

@@ -28,7 +28,7 @@ function fakeProvider(requests, { broken = () => false } = {}) {
     const stage = sys.content.includes('independent acceptance reader') ? 'audit' : sys.content.includes('structured design state') ? 'extract' :
       sys.content.includes("Greybox's editor") ? 'critic' : body.response_format ? 'draft' : 'followup';
     requests.push({ stage, user: user.content, format: body.response_format });
-    const content = broken(stage) ? '{}' : await mockChat({ stage, user: user.content });
+    const content = broken(stage) ? '{}' : await mockChat({ stage, user: user.content, responseSchema:body.response_format?.json_schema?.schema });
     res.end(JSON.stringify({ choices: [{ message: { content } }], usage: { prompt_tokens: 10, completion_tokens: 5 } }));
   });
 }
@@ -110,7 +110,7 @@ test('a sustained upstream outage stops after three attempts and the review stil
   const upstream = createServer((req,res) => {
     calls++;
     res.writeHead(503, { 'Retry-After':'0.001' });
-    res.end('Service unavailable');
+    res.end('Service unavailable, private upstream detail');
   });
   const cfg = { provider:'custom', baseUrl:await listen(t,upstream), apiKey:'fixture', model:'fixture', timeoutMs:3000 };
   const db = openDatabase(':memory:');
@@ -121,6 +121,9 @@ test('a sustained upstream outage stops after three attempts and the review stil
   const failed = db.get('studio',job.id);
   assert.equal(calls,3);
   assert.equal(failed.error,'provider_failed');
+  assert.deepEqual(db.diagnose(job.id).detail,{stage:'extract',cause:'http',status:503});
+  assert.equal(failed.diagnostic,undefined);
+  assert.ok(!JSON.stringify(failed).includes('private upstream detail'));
   assert.equal(failed.result,null);
   assert.equal(failed.nextAction.worksheetsUrl,'/v1/reviews/' + job.id + '/worksheets');
   assert.equal(db.reviewWorksheets('studio',job.id).timing.current.hit,2);

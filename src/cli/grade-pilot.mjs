@@ -50,7 +50,7 @@ for (const row of source.records) {
   records = [...records.filter(r=>r.id!==row.id),rec];
   const meta = {suite,sourceDigest,rubric,dataset:source.dataset,engine:source.engine,provider:source.provider,model:source.model,
     auditModel:source.records.find(r=>r.result?.quality?.auditModel)?.result.quality.auditModel,
-    repairModel:source.repairModel ?? source.model,
+    repairModel:source.repairModel ?? source.model,reasoningEffort:source.reasoningEffort ?? null,
     judgeModel:client.judgeModel,intensity:'honest',date:new Date().toISOString()};
   mkdirSync(dirname(file),{recursive:true});
   const temporary = file + '.' + randomUUID() + '.tmp';

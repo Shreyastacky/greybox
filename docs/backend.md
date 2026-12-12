@@ -97,6 +97,7 @@ All `/v1` routes need a bearer key or a browser session. The service stores only
 | `POST /v1/balance/playtest` | Provide `balance` and `cohort` to compare observed first drops with the configured rule. Runs locally and synchronously without a review job. |
 | `POST /v1/balance/question` | Accepts a `question` and optional `balance` worksheet. Answers supported probability and tuning questions locally. A request for a relative change without a worksheet returns `needsInput`. |
 | `GET /v1/reviews/{id}/brief` | Download the accepted review as a plain-text decision brief with its worksheet, observations and designer feedback. Reads have no model cost. |
+| `GET /v1/reviews/{id}/playtest-plan` | Return one moderator card per accepted finding, with previous observations. Add `?format=txt` for a printable copy. |
 | `PATCH /v1/projects/{id}` | `title` and/or `archived`. |
 | `POST /v1/projects/{id}/revisions` | Submits the next brief. The server threads the last playtests and feedback into its context. Returns 409 while a review is running or the project is archived. |
 | `POST /v1/reviews/{id}/playtests` | `{"point":0,"note":"…"}` records an observation against one reviewed risk. |
@@ -142,6 +143,27 @@ The example reaches the goal in eight runs under the current rules and five unde
 ### Estimate generation cost
 
 Run `node src/cli/unit-cost.mjs REPORT.json --input-rate INPUT --output-rate OUTPUT` against a saved head-to-head report. Supply your contracted rates per million tokens in the same currency, or blended rates if the audit model has different pricing. The calculation includes recorded generation work on failed deliveries. A grader outage still counts an answer that was delivered. The output excludes evaluation judging, hosting and unreported provider charges. It measures one component of the cost of serving a customer.
+
+### Run a playtest
+
+Open `GET /v1/reviews/{id}/playtest-plan?format=txt` after a successful review. Print a copy for the moderator. Keep predictions and prior results out of the participant's view. In a review discussion, “Show me the test for risk 2” retrieves the second finding's instructions locally. The JSON plan uses a zero-based `point` for saving observations. The first card is point 0.
+
+Record a session using `POST /v1/reviews/{id}/playtests`. For example, a team testing a lighthouse game might send
+
+```json
+{
+  "point": 0,
+  "session": {
+    "expected": "The boat would reach the west reef before dawn.",
+    "action": "The player kept the beam on until the boat arrived.",
+    "outcome": "The lamp ran out of fuel before the boat reached the reef.",
+    "uncertainty": "We could not tell whether the player saw the fuel gauge.",
+    "next": "Ask for a fuel prediction before the next crossing."
+  }
+}
+```
+
+The first three text fields are required. Each accepts up to 220 characters. Submit free-form notes, paired choices and drop cohorts separately. Greybox saves a labeled note so the team's proposal stays distinguishable from the observed result. It appears on the moderator sheet and decision brief. The eight most recent observations carry into a project revision. Omit names and personal details. The moderator sheet contains private studio information.
 
 ### Record playtest outcomes
 
@@ -194,7 +216,9 @@ Run `npm run demo:matchmaking` or supply a trace with `npm run demo:matchmaking 
 
 The model receives a summary. The studio can retrieve individual results at `GET /v1/reviews/:id/worksheets`. “Show me the queue replay”, “What if we merge the queues?” and “What if the queue timeout is 30 seconds?” run locally. Each change starts from the current policy and is included in the exported decision brief. For a brief that explicitly anticipates low public matchmaking participation and supplies no trace, Greybox provides a collection plan.
 
-When upgrading, drain existing workers before switching the API and workers together to `review-v7-queue`. Jobs retain the worker profile they were submitted under.
+When upgrading, drain existing workers before switching the API and workers together to `review-v7-queue`. Jobs retain the worker profile they were submitted under. An explicit `LLM_REASONING_EFFORT` now forms part of that profile. For service pilots, `--reasoning-effort medium` overrides the local setting. The release gate checks that the two suites used the same generation effort.
+
+Use `node src/cli/backend.mjs diagnose JOB_ID` locally. Provider failures record the stage and a cause such as HTTP status 503 or a timeout, without storing the upstream error body. This detail stays out of the studio's job response.
 
 ## Release evidence
 

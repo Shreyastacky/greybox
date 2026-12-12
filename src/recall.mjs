@@ -27,6 +27,12 @@ export function recallAnswer(material, reviewId, queueInputs) {
     const top = material.critique.points[0];
     if (top?.cheap_test) return result('review', top.title + '\n' + top.cheap_test);
   }
+  const requested = /^show (?:me )?(?:the )?(?:playtest|test)(?: plan)? for (?:risk|point|finding) #?([1-9])$/.exec(question);
+  if (requested) {
+    const point = material.critique.points[Number(requested[1])-1];
+    return result('review',point ? point.title + '\n' + point.cheap_test :
+      'This review has no finding numbered ' + requested[1] + '.');
+  }
   if (/^(?:show (?:me )?(?:my |the )?playtest notes|what (?:playtest notes|observations) did (?:i|we) (?:record|save))$/.test(question)) {
     const notes = material.playtests.filter(p => typeof p.observed === 'string');
     const answer = notes.length ? 'Latest recorded observations for this review:\n' +

@@ -1,0 +1,578 @@
+{
+  "scope": "Two development trials. Different prompts and experiment requirements. Neither passed the release gate.",
+  "runs": [
+    {
+      "experiment": "Four-part experiments at initial draft",
+      "meta": {
+        "suite": "pilot",
+        "sourceDigest": "98da2fda3928a63fe02d6c0237be76fd454c23fa6f1f30f9662ca6cb025b2c13",
+        "rubric": "76c9a55bf07234bcea7bff133caaea4ab2f9fe9a07d7bcb6d7f2c3291651ba52",
+        "dataset": "f21a6dfe206a8e633e9cba4c80cad43439b511deddc29304257ae6d34a2ac4ae",
+        "engine": "93d6c1833ab1d21ab7c93898e79b94b4faf7a1c3ca76523f35bc66db870e15f1",
+        "provider": "gemini",
+        "model": "gemini-3.5-flash-lite",
+        "auditModel": "gemini-3.5-flash-lite",
+        "repairModel": "gemini-3.5-flash-lite",
+        "reasoningEffort": "medium",
+        "judgeModel": "codex:gpt-5.6-sol",
+        "intensity": "honest",
+        "date": "2026-12-12T07:59:34.181Z"
+      },
+      "records": [
+        {
+          "id": "p01",
+          "deliveryState": "succeeded",
+          "score": 82,
+          "coverage": 1,
+          "usage": {
+            "calls": 5,
+            "promptTokens": 8804,
+            "completionTokens": 1431,
+            "providerAttempts": 5,
+            "durationMs": 22744
+          },
+          "comment": "A strong, tightly scoped critique that nails the launch-density problem, but its second point invents mechanics and tests acknowledgment more clearly than decision-changing information.",
+          "answer": {
+            "verdict": "Test whether asymmetric weather data forces verbal coordination before building extra matchmaking logic.",
+            "protect": "Two strangers co-pilot a postal airship.",
+            "protect_anchor": "Two strangers co-pilot a postal airship.",
+            "questions": [],
+            "points": [
+              {
+                "title": "Who gets to start a match?",
+                "anchor": "We only have public matchmaking and expect a handful of players on launch day.",
+                "problem": "An early arrival may leave before the next compatible stranger joins. Asking only matched groups about the game hides everyone who never got to play.",
+                "tradeoff": "A more concentrated play window gives players less freedom to join whenever they want.",
+                "fix": "Keep public matchmaking and the required human roles. Test whether concentrating arrivals would let more strangers play together.",
+                "cheap_test": "Use one public queue in two short playtests with the same number of strangers. Stagger independent joins in one and invite everyone to join within a shorter window in the other. Keep group size and timeout fixed. Record each wait, withdrawal, timeout and match. Count groups that reach their first shared decision. If tighter arrivals get more people that far, repeat with a fresh group before choosing a launch window. If matches form but play stalls, test the roles next.",
+                "impact": "high",
+                "evidence": {
+                  "source_id": null,
+                  "game": "",
+                  "lesson": "If sparse arrivals are the bottleneck, some waits may end just before the next compatible player arrives. Check the gap between each exit and the next join."
+                }
+              },
+              {
+                "title": "Weather reader signal loss breaks steering",
+                "anchor": "One reads weather signs, the other steers.",
+                "problem": "The steersman cannot see the weather signs and will guess headings blindly if the reader's warning is ambiguous.",
+                "tradeoff": "Exposing raw weather data to both players removes the functional dependency between roles.",
+                "fix": "Add a binary confirmation ping that the steersman must trigger to acknowledge the weather reader's call.",
+                "cheap_test": "Test verbal coordination by running a session where the weather reader gives a warning via voice chat while the transmission window is cut from five seconds to two seconds before a hazard. Record whether the steersman alters heading based on the reader's warning or ignores it under the tight window. If the steersman ignores the warning in both trials, add a mandatory acknowledgment prompt; otherwise, keep the current voice handoff.",
+                "impact": "high",
+                "evidence": {
+                  "source_id": null,
+                  "game": "",
+                  "lesson": "The steersman maintains the same heading regardless of the weather reader's warning when transmission timing is delayed."
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "p02",
+          "deliveryState": "succeeded",
+          "score": 63,
+          "coverage": 0.5,
+          "usage": {
+            "calls": 3,
+            "promptTokens": 4308,
+            "completionTokens": 835,
+            "providerAttempts": 3,
+            "durationMs": 13224
+          },
+          "comment": "A focused and practical critique of bilingual semantic logic, but it overstates untested behavior and entirely misses the need to make both neighboring interpretation changes visibly legible.",
+          "answer": {
+            "verdict": "Test if players actually read paintings before relying on free-text label editing across both languages.",
+            "protect": "Each room must work in English and Hindi.",
+            "protect_anchor": "Each room must work in English and Hindi.",
+            "questions": [],
+            "points": [
+              {
+                "title": "Players bypass paintings via brute-force typing",
+                "anchor": "A museum puzzle game where rewriting one label changes how visitors interpret two neighboring paintings.",
+                "problem": "Players treat the label as a string matching puzzle instead of interpreting visual themes, bypassing the core fantasy.",
+                "tradeoff": "Restricting free text input costs puzzle flexibility and expressive range.",
+                "fix": "Restrict label editing to selecting predefined thematic phrases rather than open text entry.",
+                "cheap_test": "A player reads two paintings and types a custom label in English to shift visitor interpretation. The player is given a predefined list of thematic fragments instead of open text entry. Record whether time spent looking at the paintings drops when switching from open text to preset fragments. If open text leads to trial-and-error spamming without viewing paintings, restrict input to predefined tokens.",
+                "impact": "high",
+                "evidence": {
+                  "source_id": null,
+                  "game": "",
+                  "lesson": "Players will spam random words into the label box without looking at the neighboring paintings."
+                }
+              },
+              {
+                "title": "Localization breaks causal puzzle logic",
+                "anchor": "Each room must work in English and Hindi.",
+                "problem": "Idiomatic shifts or word-order differences in Hindi will break the causal link between the rewritten label and visitor interpretation.",
+                "tradeoff": "Limiting vocabulary scope across both languages to maintain deterministic puzzle logic.",
+                "fix": "Build the puzzle logic around structural token categories instead of raw translated strings.",
+                "cheap_test": "A bilingual tester solves a room using the English label and observes the resulting visitor interpretation. The same room is tested using the direct Hindi translation of the winning English label. Check whether the visitor interpretation outcome changes incorrectly due to linguistic structure differences. If the translation breaks the puzzle logic, decouple the logic from direct string matching to tokenized concepts.",
+                "impact": "high",
+                "evidence": {
+                  "source_id": null,
+                  "game": "",
+                  "lesson": "A label that functions logically in English will yield unpredictable interpretation changes when translated to Hindi."
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "p03",
+          "deliveryState": "succeeded",
+          "score": 75,
+          "coverage": 1,
+          "usage": {
+            "calls": 4,
+            "promptTokens": 5299,
+            "completionTokens": 1186,
+            "providerAttempts": 5,
+            "durationMs": 21398
+          },
+          "comment": "The critique catches both decisive accessibility and state-tracking risks, but its tests measure them loosely and several confident player-behavior claims are unsupported.",
+          "answer": {
+            "verdict": "Prototype whether players can track puzzle state through audio receipts before building more levels.",
+            "protect": "I want to make a puzzle game where you can undo any move, but the map only prints a receipt of the last three commands.",
+            "protect_anchor": "I want to make a puzzle game where you can undo any move, but the map only prints a receipt of the last three commands.",
+            "questions": [
+              "What specific output format does the target screen reader expect from the game engine?"
+            ],
+            "points": [
+              {
+                "title": "Receipt memory load obscures undo state",
+                "anchor": "I want to make a puzzle game where you can undo any move, but the map only prints a receipt of the last three commands.",
+                "problem": "The player cannot reconstruct the full puzzle state from a rolling three-command window, forcing them to guess past actions.",
+                "tradeoff": "Reduces puzzle complexity by requiring shorter solution chains.",
+                "fix": "Append a cumulative state summary to the three-command receipt.",
+                "cheap_test": "A tester reads a three-command receipt after executing five hidden moves. A second tester reads a receipt that also states the current coordinate position. Record whether the second tester successfully states the path back without trial-and-error. If state summary eliminates random undos, add it to the receipt output.",
+                "impact": "high",
+                "evidence": {
+                  "source_id": null,
+                  "game": "",
+                  "lesson": "Players will abandon reading the receipt and resort to spamming undo until a sound cue changes."
+                }
+              },
+              {
+                "title": "Screen reader verbosity breaks command pace",
+                "anchor": "You play by reading the receipts with a screen reader.",
+                "problem": "Listening to full three-command receipts after every single micro-adjustment exhausts the player's short-term auditory buffer, and a blindfold test fails to verify actual screen-reader compatibility with a target user.",
+                "tradeoff": "Cuts flavor text and detailed feedback from the audio stream.",
+                "fix": "Partner with a target screen-reader user to design and implement a compact audio summary mode that reads only the delta of the last action.",
+                "cheap_test": "Have a target screen-reader user test the compact audio summary mode over a weekend to verify compatibility and state tracking without verbosity fatigue.",
+                "impact": "high",
+                "evidence": {
+                  "source_id": null,
+                  "game": "",
+                  "lesson": "Players using the target screen reader will successfully distinguish navigation states when provided with compact delta cues rather than verbose full receipts, as observed directly by a target screen-reader user during playtests."
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "p04",
+          "deliveryState": "succeeded",
+          "score": 27,
+          "coverage": 0,
+          "usage": {
+            "calls": 5,
+            "promptTokens": 8087,
+            "completionTokens": 1858,
+            "providerAttempts": 6,
+            "durationMs": 30483
+          },
+          "comment": "The critique is concrete and direct, but diagnoses speculative screen-peeking and engineering problems while missing the pitch’s actual make-or-break risks: downtime, memory burden, and quarterbacking.",
+          "answer": {
+            "verdict": "The asymmetric information rule will collapse if the phone screen remains a shared visual space during active turns.",
+            "protect": "The person holding it sees the next order, while the other two must remember the pantry from their last turn.",
+            "protect_anchor": "The person holding it sees the next order, while the other two must remember the pantry from their last turn.",
+            "questions": [],
+            "points": [
+              {
+                "title": "Active-turn screen sharing breaks memory asymmetry",
+                "anchor": "The person holding it sees the next order, while the other two must remember the pantry from their last turn.",
+                "problem": "Players naturally crowd the phone holder to read the order together, rendering the memory restriction dead.",
+                "tradeoff": "Forcing players apart limits natural verbal coordination.",
+                "fix": "Design the UI to display order text at an angle or size that requires the holder to face away from partners to read it.",
+                "cheap_test": "Three players sit around a table with one phone running a prototype. Trial A allows normal posture; Trial B requires non-holders to sit facing away until handoff. Measure how often non-holders reference the screen. If screen visibility persists in Trial A, reduce UI visibility scope.",
+                "impact": "high",
+                "evidence": {
+                  "source_id": null,
+                  "game": "",
+                  "lesson": "Non-holding players will look at the active screen within ten seconds of a turn starting unless physical orientation or UI hiding enforces separation."
+                }
+              },
+              {
+                "title": "State desync risks the five-weekend timeline",
+                "anchor": "Five weekends",
+                "problem": "Two students building hidden state passing and pantry memory across handoffs will hit scope creep on data persistence bugs.",
+                "tradeoff": "Simplifying the state model reduces the depth of memory challenges.",
+                "fix": "Store pantry state as a single integer bitmask rather than a complex object graph to minimize handoff bugs.",
+                "cheap_test": "Implement the handoff state machine in code during weekend one. Log state corruption occurrences across 50 simulated handoffs. If bitmask corruption exceeds 5%, strip out secondary pantry items to ensure stability.",
+                "impact": "high",
+                "evidence": {
+                  "source_id": null,
+                  "game": "",
+                  "lesson": "Implementing robust handoff state serialization within five weekends will consume development time, leaving no room for tuning."
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "p05",
+          "deliveryState": "succeeded",
+          "score": 59,
+          "coverage": 0.5,
+          "usage": {
+            "calls": 4,
+            "promptTokens": 6413,
+            "completionTokens": 1296,
+            "providerAttempts": 4,
+            "durationMs": 19986
+          },
+          "comment": "The critique offers concrete, scoped tests and catches dominant hand alternation, but its central bypass claim conflicts with the stated refill rule and it mistakes the single wall’s experimental value for a progression deficit.",
+          "answer": {
+            "verdict": "Prove that reaching high changes play before building extra walls.",
+            "protect": "In a climbing game each hand has its own stamina bar.",
+            "protect_anchor": "In a climbing game each hand has its own stamina bar.",
+            "questions": [],
+            "points": [
+              {
+                "title": "Hand alternation bypasses stamina rule",
+                "anchor": "Grabbing above your head refills the lower hand.",
+                "problem": "Players spam quick alternating grabs at equal heights instead of stretching upward.",
+                "tradeoff": "Forcing height distance restricts level design density.",
+                "fix": "Increase the minimum vertical distance required to trigger a refill.",
+                "cheap_test": "A player faces two adjacent holds at equal height with depleted stamina on one hand. Test the same holds spaced vertically apart by player arm-length. Record whether the player shakes or alternates hands in place versus stretching upward. If players continue spamming horizontal holds, increase vertical spacing thresholds; otherwise keep the current rule.",
+                "impact": "high",
+                "evidence": {
+                  "source_id": null,
+                  "game": "",
+                  "lesson": "Players will click rapidly back and forth between adjacent holds without raising their position."
+                }
+              },
+              {
+                "title": "Single wall repetition lacks progression",
+                "anchor": "There is only one wall for my weekend prototype.",
+                "problem": "A single wall gives no structural reason to learn the stamina loop across varied challenges.",
+                "tradeoff": "Adding layout variations burns student development time.",
+                "fix": "Block sections of the single wall with temporary physical hazards to force different reach heights.",
+                "cheap_test": "Have five students play the single wall for 10 minutes. Record whether they vary their reach height or rely on a static rhythm.",
+                "impact": "high",
+                "evidence": {
+                  "source_id": null,
+                  "game": "",
+                  "lesson": "Players will memorize a single twitch sequence rather than managing stamina adaptively."
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "p06",
+          "deliveryState": "succeeded",
+          "score": 54,
+          "coverage": 0.5,
+          "usage": {
+            "calls": 4,
+            "promptTokens": 6666,
+            "completionTokens": 1415,
+            "providerAttempts": 4,
+            "durationMs": 20498
+          },
+          "comment": "The critique identifies the core guess-versus-deduction problem and offers cheap tests, but weakens itself by inventing queue pressure, using arbitrary thresholds, and ignoring readable consequences for irreversible mistakes.",
+          "answer": {
+            "verdict": "The game relies on deduction under ambiguity, but currently rewards players for ignoring clues and rushing the queue.",
+            "protect": "Each customer tells one true detail and one mistaken detail.",
+            "protect_anchor": "Each customer tells one true detail and one mistaken detail.",
+            "questions": [
+              "How many unique item-customer pairs can two students script within five weekends?"
+            ],
+            "points": [
+              {
+                "title": "Queue clearing beats deduction",
+                "anchor": "Returning an item is irreversible, and two customers sometimes describe the same item.",
+                "problem": "Irreversible returns and overlapping claims tempt players to dump items on the first claimant rather than puzzle out the single truth.",
+                "tradeoff": "Slowing the queue down reduces immediate throughput, risking idle waiting if dialogue pacing is too slow.",
+                "fix": "Force the player to hold unclaimed items in a visible backlog until a matching second customer appears.",
+                "cheap_test": "In a paper prototype with 5 customer cards, time how long two players spend cross-referencing ledger notes versus rushing hand-ins. If over 70% of disputed items are given to the first claimant without checking notes, add a mandatory holding pen that delays clearance.",
+                "impact": "high",
+                "evidence": {
+                  "source_id": null,
+                  "game": "",
+                  "lesson": "Players will hand items to the earliest claimant without checking the second customer's description when queues grow."
+                }
+              },
+              {
+                "title": "Underspecified clues cause arbitrary guesses",
+                "anchor": "Each customer tells one true detail and one mistaken detail.",
+                "problem": "With only two details per customer where one is mistaken, overlapping claims leave insufficient logical constraints to deduce the true owner without guessing.",
+                "tradeoff": "Adding more details increases writing and logic validation scope beyond a five-weekend timeline.",
+                "fix": "Introduce a third environmental or ledger clue that confirms one customer's true detail before the return.",
+                "cheap_test": "Give five playtesters a card scenario featuring two claimants for a red umbrella with identical ticket stubs. Measure whether they request a ledger verification stamp before handing over the item; if they guess blindly more than 40% of the time, add a required stamp check.",
+                "impact": "high",
+                "evidence": {
+                  "source_id": null,
+                  "game": "",
+                  "lesson": "Players will treat the puzzle as a coin flip and guess randomly when two customers share a valid detail."
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "experiment": "Four-part experiments throughout editing",
+      "meta": {
+        "suite": "pilot",
+        "sourceDigest": "b47b6cd0b40f89503b1331626f5e1f4d07c1e9e903e8cb40586437508a734016",
+        "rubric": "76c9a55bf07234bcea7bff133caaea4ab2f9fe9a07d7bcb6d7f2c3291651ba52",
+        "dataset": "f21a6dfe206a8e633e9cba4c80cad43439b511deddc29304257ae6d34a2ac4ae",
+        "engine": "7809b14d3329f5def5c974ed07c28621c6df4fa969cbee905e03f2497df01bc0",
+        "provider": "gemini",
+        "model": "gemini-3.5-flash-lite",
+        "auditModel": "gemini-3.5-flash-lite",
+        "repairModel": "gemini-3.5-flash-lite",
+        "reasoningEffort": "medium",
+        "judgeModel": "codex:gpt-5.6-sol",
+        "intensity": "honest",
+        "date": "2026-12-12T08:03:41.553Z"
+      },
+      "records": [
+        {
+          "id": "p01",
+          "deliveryState": "succeeded",
+          "score": 63,
+          "coverage": 0.5,
+          "usage": {
+            "calls": 3,
+            "promptTokens": 4616,
+            "completionTokens": 761,
+            "providerAttempts": 4,
+            "durationMs": 21923
+          },
+          "comment": "The critique gives a strong, testable response to sparse matchmaking, but its second recommendation undermines the co-pilot communication fantasy instead of testing whether weather-reader information changes steering decisions.",
+          "answer": {
+            "verdict": "Test whether the steerer makes correct evasive turns based solely on the weather reader's signals before adding more content.",
+            "protect": "Two strangers co-piliot a postal airship.",
+            "protect_anchor": "Two strangers co-pilot a postal airship.",
+            "questions": [
+              "Can the weather reader transmit signs fast enough to prevent crashes during high-speed flight?"
+            ],
+            "points": [
+              {
+                "title": "Who gets to start a match?",
+                "anchor": "We only have public matchmaking and expect a handful of players on launch day",
+                "problem": "An early arrival may leave before the next compatible stranger joins. Asking only matched groups about the game hides everyone who never got to play.",
+                "tradeoff": "A more concentrated play window gives players less freedom to join whenever they want.",
+                "fix": "Keep public matchmaking and the required human roles. Test whether concentrating arrivals would let more strangers play together.",
+                "cheap_test": "Use one public queue in two short playtests with the same number of strangers.\nStagger independent joins in one and invite everyone to join within a shorter window in the other. Keep group size and timeout fixed.\nRecord each wait, withdrawal, timeout and match. Count groups that reach their first shared decision.\nIf tighter arrivals get more people that far, repeat with a fresh group before choosing a launch window. If matches form but play stalls, test the roles next.",
+                "impact": "high",
+                "evidence": {
+                  "source_id": null,
+                  "game": "",
+                  "lesson": "If sparse arrivals are the bottleneck, some waits may end just before the next compatible player arrives. Check the gap between each exit and the next join."
+                }
+              },
+              {
+                "title": "Weather data split breaks steering decisions",
+                "anchor": "One reads weather signs, the other steers.",
+                "problem": "The steerer cannot see the weather signs read by the other player, leading to blind turns into hazards because the steerer lacks the cue to change heading.",
+                "tradeoff": "Giving the steerer partial weather data costs the core asymmetry of the two distinct roles.",
+                "fix": "Give the steerer a muffled ambient audio cue for approaching weather without showing the exact sign.",
+                "cheap_test": "Two players sit apart with paper roles; Player A sees the weather map, Player B holds the steering knob with zero visibility of the map.\nIn trial two, give Player B a faint wind-rumble sound effect whenever Player A's map shows a hazard dead ahead.\nRecord whether Player B initiates an evasive turn before Player A explicitly speaks the warning.\nIf audible cues prompt correct evasion without verbal chatter, keep the split information; otherwise, add a shared dashboard indicator.",
+                "impact": "high",
+                "evidence": {
+                  "source_id": null,
+                  "game": "",
+                  "lesson": "A steerer will continue straight into a visible storm cell when the weather reader delays shouting the warning, because the steerer has no independent indicator."
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "p02",
+          "deliveryState": "failed",
+          "error": "provider_failed",
+          "usage": {
+            "calls": 2,
+            "promptTokens": 2782,
+            "completionTokens": 793,
+            "providerAttempts": 6,
+            "durationMs": 30037
+          }
+        },
+        {
+          "id": "p03",
+          "deliveryState": "succeeded",
+          "score": 63,
+          "coverage": 0.5,
+          "usage": {
+            "calls": 6,
+            "promptTokens": 9278,
+            "completionTokens": 1898,
+            "providerAttempts": 8,
+            "durationMs": 51253
+          },
+          "comment": "The critique is concrete and appropriately scoped, but its tests target receipt formatting and buffer boundaries rather than proving that players can determine current state and hear every undo or navigation change.",
+          "answer": {
+            "verdict": "Test whether players can track state changes through structured screen reader receipts before building complex puzzle maps.",
+            "protect": "You play by reading the receipts with a screen reader.",
+            "protect_anchor": "You play by reading the receipts with a screen reader.",
+            "questions": [],
+            "points": [
+              {
+                "title": "Audio clutter hides receipt history",
+                "anchor": "You play by reading the receipts with a screen reader.",
+                "problem": "Listening to raw, unstructured screen reader output for the three-command receipt and map state on every step creates excessive cognitive load, forcing players to guess instead of parsing history.",
+                "tradeoff": "Structured text formatting trades verbosity for faster parsing within screen reader limits.",
+                "fix": "Format the receipt output as a concise, single-line summary string optimized for screen reader punctuation settings rather than raw command dumps.",
+                "cheap_test": "A student tester who relies daily on the target screen reader plays a three-step puzzle requiring exact command recall using the unformatted receipt.\nIn the second trial, change the receipt output to a compact 3-item comma-separated string while keeping standard screen reader reading.\nRecord whether the player successfully predicts the fourth move without needing to re-read the log.\nIf full text causes hesitation exceeding ten seconds, adopt the compact string format.",
+                "impact": "high",
+                "evidence": {
+                  "source_id": null,
+                  "game": "",
+                  "lesson": "Players will abandon reading the full three-command receipt after five moves and rely on trial-and-error undoing."
+                }
+              },
+              {
+                "title": "Undoing past receipt window",
+                "anchor": "I want to make a puzzle game where you can undo any move, but the map only prints a receipt of the last three commands.",
+                "problem": "Allowing infinite undos while restricting the receipt to the last three commands means reversing four or more steps leaves the player with zero information about their current board state.",
+                "tradeoff": "Restricting total undos damages the puzzle core premise, but expanding the receipt breaks the constraint.",
+                "fix": "Announce when a dropped command leaves the history buffer so the player knows a state transition occurred off-receipt.",
+                "cheap_test": "A tester attempts a puzzle requiring an undo sequence of four commands while the receipt only shows three.\nTest one version with silent command dropping and another with an explicit screen-reader-read alert when a command falls off the receipt.\nCount how many random exploratory moves the tester makes after a deep undo in both versions.\nIf silent dropping increases random inputs, add the boundary alert before expanding scope.",
+                "impact": "high",
+                "evidence": {
+                  "source_id": null,
+                  "game": "",
+                  "lesson": "Players will undo four times and make random moves because they cannot track which historical command was dropped from the receipt."
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "p04",
+          "deliveryState": "succeeded",
+          "score": 82,
+          "coverage": 1,
+          "usage": {
+            "calls": 3,
+            "promptTokens": 4168,
+            "completionTokens": 757,
+            "providerAttempts": 3,
+            "durationMs": 15878
+          },
+          "comment": "A sharp, pitch-specific critique that catches both core risks, but its handoff diagnosis is partly assumed and its proposed remedy remains too vague to prototype cleanly.",
+          "answer": {
+            "verdict": "The core memory mechanic breaks if the phone holder simply dictates the recipe aloud.",
+            "protect": "The person holding it sees the next order, while the other two must remember the pantry from their last turn.",
+            "protect_anchor": "The person holding it sees the next order, while the other two must remember the pantry from their last turn.",
+            "questions": [
+              "How do players handle physical reach constraints across a table when passing the phone?",
+              "What prevents the non-holders from just looking over the current holder's shoulder?"
+            ],
+            "points": [
+              {
+                "title": "Dictation bypasses teammate memory",
+                "anchor": "The person holding it sees the next order, while the other two must remember the pantry from their last turn.",
+                "problem": "The phone holder dictates exact inputs, turning teammates into mindless input machines and bypassing memory.",
+                "tradeoff": "Restricting speech adds communication policing overhead.",
+                "fix": "Limit the phone holder to categorical hints instead of direct ingredient names.",
+                "cheap_test": "One player holds the phone showing an order while two teammates look away and wait.\nForbid the holder from naming specific items in the second trial, forcing category clues.\nRecord whether teammates successfully assemble the dish from their last remembered pantry layout.\nIf direct dictation persists, restrict the holder's vocabulary; otherwise, keep the rule.",
+                "impact": "high",
+                "evidence": {
+                  "source_id": null,
+                  "game": "",
+                  "lesson": "Holders will yell ingredients directly instead of letting teammates rely on past memory."
+                }
+              },
+              {
+                "title": "Physical handoff creates dead time",
+                "anchor": "A cooperative kitchen game played by passing one phone.",
+                "problem": "Passing a single physical device causes waiting players to disengage from the active state.",
+                "tradeoff": "Adding interface cues for waiting players increases screen clutter.",
+                "fix": "Add a shared physical action requirement during the handoff phase.",
+                "cheap_test": "Three players sit around one phone, passing it sequentially upon order completion.\nIntroduce a three-second blind handoff grace period where the screen goes dark.\nRecord if waiting players track the game state or zone out during the physical pass.\nIf waiting players check out, add a shared public timer; otherwise, keep the handoff as is.",
+                "impact": "medium",
+                "evidence": {
+                  "source_id": null,
+                  "game": "",
+                  "lesson": "Waiting players will look away or grab the device out of turn during the handoff."
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "p05",
+          "deliveryState": "succeeded",
+          "score": 65,
+          "coverage": 0.5,
+          "usage": {
+            "calls": 3,
+            "promptTokens": 4076,
+            "completionTokens": 825,
+            "providerAttempts": 4,
+            "durationMs": 18965
+          },
+          "comment": "A focused, prototype-sized critique that catches the main hand-shuffling exploit, but overstates untested behavior and fails to use the single wall to measure meaningful hand and route choices.",
+          "answer": {
+            "verdict": "Test whether players naturally discover the high-reach refill or exploit hand-shuffling before expanding the wall content.",
+            "protect": "Grabbing above your head refills the lower hand.",
+            "protect_anchor": "Grabbing above your head refills the lower hand.",
+            "questions": [],
+            "points": [
+              {
+                "title": "Hand-shuffling bypasses stretching",
+                "anchor": "Grabbing above your head refills the lower hand.",
+                "problem": "Players rapidly alternate adjacent grips to keep stamina high without ever reaching upward.",
+                "tradeoff": "Stricter distance checks reduce movement fluidity and increase frustration on tight walls.",
+                "fix": "Enforce a minimum vertical distance threshold for the refill to trigger.",
+                "cheap_test": "Set up a tester on the single wall with two grips spaced closely together.\nCompare a trial where any upward grab refills the lower hand against one requiring the upper hand to clear a height threshold.\nRecord whether the tester climbs upward or stays in place shuffling hands.\nIf shuffling persists without the threshold, add a strict distance minimum.",
+                "impact": "high",
+                "evidence": {
+                  "source_id": null,
+                  "game": "",
+                  "lesson": "Players will alternate grips within arm's length on the same hold cluster until forced to drop."
+                }
+              },
+              {
+                "title": "Invisible stamina recovery feedback",
+                "anchor": "Grabbing above your head refills the lower hand.",
+                "problem": "Players cannot tell if their high reach successfully restored the lower hand's stamina bar.",
+                "tradeoff": "Adding UI effects eats scope and pulls eyes away from the wall.",
+                "fix": "Flash the lower hand's stamina bar brightly when a high grab triggers a refill.",
+                "cheap_test": "Give a tester the controller with no visual cue for the stamina refill.\nAdd a distinct flash to the lower stamina bar during a high grab in the second trial.\nCheck if players intentionally exploit the refill mechanic after a high reach rather than panicking.\nIf unassisted players still miss the refill window, keep the visual flash.",
+                "impact": "high",
+                "evidence": {
+                  "source_id": null,
+                  "game": "",
+                  "lesson": "Players will fall repeatedly because they cannot visually link their high reach to the lower hand's recovery."
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "p06",
+          "deliveryState": "failed",
+          "error": "quality_withheld",
+          "usage": {
+            "calls": 9,
+            "promptTokens": 14233,
+            "completionTokens": 3441,
+            "providerAttempts": 12,
+            "durationMs": 58605
+          }
+        }
+      ]
+    }
+  ]
+}

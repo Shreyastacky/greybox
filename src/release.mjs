@@ -27,7 +27,7 @@ export function assessRelease(reports) {
     if (matches.length !== 1) { reasons.push(suite + ': supply one report'); continue; }
     const { meta, records } = matches[0];
     const items = loadSuite(suite);
-    configurations.add(JSON.stringify([meta.provider,meta.model,meta.auditModel,meta.repairModel ?? meta.model,meta.judgeModel,meta.intensity]));
+    configurations.add(JSON.stringify([meta.provider,meta.model,meta.auditModel,meta.repairModel ?? meta.model,meta.judgeModel,meta.intensity,meta.reasoningEffort ?? null]));
     const modelName = s => String(s).split(':').at(-1).toLowerCase();
     if (!meta.model || !meta.judgeModel || meta.provider === 'codex' || [meta.provider,meta.judgeModel].some(s => /mock/i.test(s)) ||
         [meta.model,meta.auditModel,meta.repairModel].some(model => modelName(meta.judgeModel) === modelName(model))) reasons.push(suite + ': requires a real generator and a separate judge model');
@@ -50,6 +50,6 @@ export function assessRelease(reports) {
       reasons.push(suite + ': missed quality floor (mean 75, coverage 80%, worst 60, zero dubious references and hard lint)');
     }
   }
-  if (configurations.size > 1) reasons.push('Reports must use the same generator, judge and tone.');
+  if (configurations.size > 1) reasons.push('Reports must use the same generator, judge and tone, including generation reasoning effort.');
   return { pass: !reasons.length, reasons, metrics };
 }

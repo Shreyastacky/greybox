@@ -12,6 +12,10 @@ import { processNext, workerProfile } from '../service/worker.mjs';
 
 const args = parseArgs(process.argv.slice(2));
 const cfg = getConfig({ provider:args.provider ?? 'mock', model:args.model, repairModel:args['repair-model'] });
+if (args['reasoning-effort'] !== undefined) {
+  if (!['low','medium','high'].includes(args['reasoning-effort'])) throw new Error('Choose low, medium or high reasoning effort.');
+  cfg.reasoningEffort = args['reasoning-effort'];
+}
 cfg.queueProfile = workerProfile(cfg);
 if (cfg.provider === 'codex') throw new Error('Use an API provider for the service pilot.');
 const suite = args.suite ?? 'pilot';
@@ -26,7 +30,7 @@ const dir = args.out || join(ROOT,'reports');
 mkdirSync(dir,{recursive:true});
 const file = join(dir,'service-' + suite + '-' + randomUUID() + '.json');
 const report = { suite, date:new Date().toISOString(), engine:engineDigest(), dataset:digest(items),
-  provider:cfg.provider, model:cfg.provider === 'mock' ? 'mock' : cfg.model,
+  provider:cfg.provider, model:cfg.provider === 'mock' ? 'mock' : cfg.model, reasoningEffort:cfg.reasoningEffort ?? null,
   repairModel:cfg.provider === 'mock' ? 'mock' : cfg.repairModel || cfg.model, records:[] };
 try {
   server.listen(0,'127.0.0.1');

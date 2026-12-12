@@ -33,7 +33,7 @@ flowchart LR
 | Input timing | `src/timing.mjs` | Replays matched taps against two windows. An interval count finds the constant calibration that recovers the most hits on the supplied recording. The review model sees aggregate results. |
 | Matchmaking | `src/matchmaking.mjs` | Sorts join and exit events for a FIFO replay under each policy. The review stores its trace locally. Model calls receive the summary. |
 | Player observations | `src/paired-playtest.mjs`, `src/choice-evidence.mjs`, `src/playtest-cohort.mjs` | Bounds outcomes when a decision or reward observation is missing. Paired tests retain the order of the two targets in the summary. |
-| Team handoff | `src/decision-brief.mjs` | Exports one accepted review and its recorded evidence from a consistent database snapshot. |
+| Team handoff | `src/decision-brief.mjs`, `src/playtest-plan.mjs` | Exports an accepted review as a decision brief or moderator sheet from a consistent database snapshot. Session observations use the same history as free-form notes. |
 | Storage | `src/service/database.mjs`, `src/service/migrations.mjs` | Owns transactions, schema upgrades, worker leases, metering, feedback, playtests and sessions. |
 | Execution | `src/service/worker.mjs` | Claims one job, runs it under a deadline and call budget, publishes a result or a clear terminal state. |
 | Engine | `src/pipeline.mjs`, `src/quality.mjs`, `src/commitments.mjs`, `src/lint.mjs`, `prompts/` | Writes and checks the critique. Shared with the evaluation harness. |
