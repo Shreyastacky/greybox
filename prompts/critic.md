@@ -42,5 +42,5 @@ Return ONLY a JSON object:
       "note": "one line on why"
     }
   ],
-  "final": { ...the full critique in exactly the same schema as the draft... }
+  "final": { ...the full critique in exactly the same schema as the draft, including setup, contrast, observe and decision inside cheap_test... }
 }

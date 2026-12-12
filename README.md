@@ -1,5 +1,7 @@
 # Greybox
 
+This branch previews the structured review writer. It requires two initial findings and four explicit playtest steps through each revision. Run `node src/cli/service-pilot.mjs --suite pilot --provider gemini --reasoning-effort medium` to repeat the service trial with a configured API key. The latest trial delivered four of six. Keep this version under supervised testing.
+
 **A game-design workbench for small teams deciding what to prototype next.** Bring a pitch, the constraints you have to ship under, and the numbers behind a mechanic. Greybox can compare two balance settings, review the player decision, record what happened in a playtest, and export a brief your team can build from.
 
 **Supervised pilot.** Try the local calculations and compare recorded answers from direct GPT and Gemini in the [pilot guide](docs/launch.md). The [structured review trials](docs/quality-pilot.md#december-12-structured-review-preview) missed the quality threshold. A designer should check the generated advice before using it.

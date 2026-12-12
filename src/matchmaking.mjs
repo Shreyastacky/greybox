@@ -131,7 +131,12 @@ export function queueFinding(pitch) {
     evidence:{source_id:null,game:'',lesson:'If sparse arrivals are the bottleneck, some waits may end just before the next compatible player arrives. Check the gap between each exit and the next join.'},
     tradeoff:'A more concentrated play window gives players less freedom to join whenever they want.',
     fix:'Keep public matchmaking and the required human roles. Test whether concentrating arrivals would let more strangers play together.',
-    cheap_test:'Use one public queue in two short playtests with the same number of strangers. Stagger independent joins in one and invite everyone to join within a shorter window in the other. Keep group size and timeout fixed. Record each wait, withdrawal, timeout and match. Count groups that reach their first shared decision. If tighter arrivals get more people that far, repeat with a fresh group before choosing a launch window. If matches form but play stalls, test the roles next.',
+    cheap_test:[
+      'Use one public queue in two short playtests with the same number of strangers.',
+      'Stagger independent joins in one and invite everyone to join within a shorter window in the other. Keep group size and timeout fixed.',
+      'Record each wait, withdrawal, timeout and match. Count groups that reach their first shared decision.',
+      'If tighter arrivals get more people that far, repeat with a fresh group before choosing a launch window. If matches form but play stalls, test the roles next.',
+    ].join('\n'),
   };
 }
 

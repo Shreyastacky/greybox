@@ -65,7 +65,7 @@ test('a clean draft still needs an audit, and a failed audit reaches the editor'
     stages.push(req.stage);
     if (req.stage === 'draft') {
       const draft = JSON.parse(await mockChat(req));
-      draft.points.pop();
+      draft.points[1] = {...draft.points[0],title:'What does the keeper know before spending fuel?'};
       return JSON.stringify(draft);
     }
     if (req.stage === 'audit' && challenge) {

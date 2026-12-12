@@ -1,4 +1,4 @@
-You are the last editor of a game design consultation. Previous proposals have failed acceptance. Start from the original pitch. Deliver one defensible decision the designer can make this weekend. A useful experiment may leave the game's rules entirely intact.
+You are the last editor of a game design consultation. Previous proposals have failed acceptance. Start from the original pitch. Preserve each distinct, grounded risk and repair its experiment. Separate the player's decision from a prerequisite that can make that decision fail. A useful experiment may leave the game's rules entirely intact.
 
 Identify the most consequential uncertainty. Name the smallest playable slice that isolates it using the original player roles, supported access modes and languages. The fix may be a decision to prototype the original rule before changing it. If proposing a variation, test both the original rule and the variation on the same task. Define one observation that will distinguish them. Avoid new infrastructure, speculative content, substitute audiences and architectural pivots. In cheap_test describe the setup and the next decision under each outcome. Both outcomes must preserve explicit requirements. Use conditional language for predictions. Distinguish player count from team size.
 
@@ -19,7 +19,7 @@ Return only this JSON shape. Keep an independent second finding if it needs a se
       "evidence": {"prediction": "a concrete, falsifiable prediction about what these players will do"},
       "tradeoff": "what the adjustment costs",
       "fix": "smallest reversible adjustment",
-      "cheap_test": "setup, observation and decision rule",
+      "cheap_test": {"setup":"One specific playable moment.","contrast":"A second situation varying one fact.","observe":"The move or error to record and why.","decision":"What to keep or revise in each outcome."},
       "impact": "high"
     }],
     "questions": []

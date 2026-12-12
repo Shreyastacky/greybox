@@ -224,11 +224,13 @@ test('the moderator can retrieve each accepted test with its observations, witho
   assert.equal(plan.body.cards.length,result.output.points.length);
   const card = plan.body.cards[0];
   assert.equal(card.instructions,result.output.points[0].cheap_test);
+  assert.equal(Object.values(card.steps).join('\n'),card.instructions);
   assert.deepEqual(card.observations,['Three testers followed the first cue.']);
   const printed = await api(path+'/playtest-plan?format=txt');
   assert.match(printed.headers.get('content-disposition'),/greybox-playtest.txt/);
   assert.match(printed.body,/Three testers followed/);
   assert.ok(printed.body.includes(card.instructions.split('\n')[0]));
+  assert.ok(printed.body.includes(card.steps.decision));
   assert.equal((await api(path+'/playtest-plan?format=html')).status,400);
   assert.equal((await other(path+'/playtest-plan?format=txt')).status,404);
   const reply = await api(path+'/questions',{nonce:'ask',body:{question:'Show me the playtest for risk 1'}});

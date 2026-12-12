@@ -12,7 +12,7 @@ import { analyzeTiming } from './timing.mjs';
 import { matchmakingContext, queueFinding, queueForecastIssues, groundQueueClaims } from './matchmaking.mjs';
 import { playtestMethods } from './playtest-methods.mjs';
 import { worksheetIssues } from './worksheet-checks.mjs';
-import { candidateSchema, designSchema, pointRepairSchema, isDesign, isCritique, isReview } from './contracts.mjs';
+import { candidateSchema, designSchema, draftSchema, compileDraft, experimentSteps, pointRepairSchema, isDesign, isReview } from './contracts.mjs';
 import { inspectCandidate, attachSources, auditAnswer, relevantEvidence, evidenceVersion, qualityVersion, QualityError, NeedsInputError, indexBrief, resolveAnchors } from './quality.mjs';
 import { lintCritique } from './lint.mjs';
 import { commitmentIssues, requiredConditions } from './commitments.mjs';
@@ -26,6 +26,10 @@ function disputedPoints(issues, count) {
   if (indexes.some(i => !Number.isInteger(i) || i < 0 || i >= count)) return [];
   const unique = [...new Set(indexes)].sort((a,b) => a-b);
   return unique.length < count ? unique : [];
+}
+
+function forEditor(point) {
+  return { ...point,cheap_test:experimentSteps(point.cheap_test) };
 }
 
 export async function runRoast(client, { pitch, context = {}, intensity = 'honest', mode = 'full', maxRepairs = 2 }) {
@@ -64,24 +68,22 @@ export async function runRoast(client, { pitch, context = {}, intensity = 'hones
   const lintCtx = { pitchText, keyTerms: design.key_terms ?? [] };
 
   const prerequisite = matchmaking?.kind === 'collection' ? queueFinding(pitch) : null;
+  const count = prerequisite ? 1 : 2;
   const writerScope = prerequisite
-    ? '\nAn entry test will be added separately: ' + JSON.stringify(prerequisite) +
-      '\nWrite one additional finding for the first meaningful decision AFTER a match forms. Hold the rules fixed. Change what one participant learns and record how another responds. Speed alone cannot show that their choice used the information. Keep the verdict conditional.'
-    : '';
+    ? 'A queue experiment is already supplied. Write just ONE finding on the decision once play begins. Test the same roles twice, varying the information one participant receives. Track whether the other participant changes the right move in response. Keep the verdict focused on the playable decision.'
+    : 'Write TWO distinct findings. Cover the player decision and the separate condition most likely to make that decision fail. Rank by consequence.';
   const prepare = raw => {
     const resolved = resolveAnchors(raw,spans);
     return prerequisite ? groundQueueClaims(resolved) : resolved;
   };
-  const draft = prepare(await chatJson(client, {
+  const rawDraft = await chatJson(client, {
     stage: 'draft',
-    responseSchema: candidateSchema(cards),
-    system: roastPrompt(intensity),
-    user: `${pitchText}${materials}\n\nDesign state (hypotheses require checking against the brief):\n${JSON.stringify(design)}${writerScope}`,
-  }, isCritique));
-  if (prerequisite && draft.points.length < 3 &&
-      !draft.points.some(p => /\b(?:matchmaking|queue|lobby|lobbies)\b/i.test(p.title + ' ' + p.problem))) {
-    draft.points.unshift(prerequisite);
-  }
+    temperature:0.4, responseSchema:draftSchema(cards,count),
+    system: roastPrompt(intensity) + '\n' + writerScope,
+    user: `${pitchText}${materials}\n\nPossible player choices to check against the brief:\n${JSON.stringify(design.decision_tests)}\nPreserve: ${JSON.stringify(requirements)}`,
+  }, value => compileDraft(value,count) !== null);
+  const draft = prepare(compileDraft(rawDraft,count));
+  if (prerequisite) draft.points.unshift(prerequisite);
   const draftLint = lintCritique(draft, lintCtx);
   if (mode === 'draft') return { mode, design, output: draft, lint: draftLint };
 
@@ -116,11 +118,11 @@ export async function runRoast(client, { pitch, context = {}, intensity = 'hones
         stage: 'repair_points', model:finalRepair ? client.repairModel : undefined, responseSchema: pointRepairSchema(cards), temperature: 0.3,
         system: loadPrompt('repair-points'),
         user: JSON.stringify({ brief: pitchText, spans, cards, methods, requirements, decisionTests:design.decision_tests, verdict: current.verdict,
-          findings: indexes.map(i => ({ number: i + 1, finding: current.points[i] })), objections: issues }),
-      }, value => Array.isArray(value?.replacements) && value.replacements.length === indexes.length &&
-        isCritique({ ...current, points: value.replacements }));
+          findings: indexes.map(i => ({ number: i + 1, finding: forEditor(current.points[i]) })), objections: issues }),
+      }, value => compileDraft({ ...current,points:value?.replacements },indexes.length) !== null);
+      const compiled = compileDraft({ ...current,points:replacements },indexes.length);
       const points = [...current.points];
-      indexes.forEach((i, j) => { points[i] = replacements[j]; });
+      indexes.forEach((i, j) => { points[i] = compiled.points[j]; });
       current = prepare({ ...current, points });
       reviews.push(indexes.map(i => ({ point: i, action: 'rewrite', note: 'Revised the disputed finding.' })));
     } else {
@@ -143,12 +145,12 @@ export async function runRoast(client, { pitch, context = {}, intensity = 'hones
           `\nDesign state:\n${JSON.stringify(design)}`,
           `\nIntensity of the draft's voice: ${intensity}`,
           `\nAcceptance issues to resolve:\n${issues.join('\n') || '(none)'}`,
-          `\nDraft critique:\n${JSON.stringify(current)}`,
+          `\nDraft critique:\n${JSON.stringify({ ...current,points:current.points.map(forEditor) })}`,
           `\nLinter flags:\n${formatHits(currentLint)}`,
         ].join('\n'),
-      }, isReview);
+      }, raw => isReview({reviews:raw?.reviews,final:compileDraft(raw?.final)}));
       reviews.push(critic.reviews);
-      current = prepare(critic.final);
+      current = prepare(compileDraft(critic.final));
     }
     currentLint = lintCritique(current, lintCtx);
     issues = inspect(current, currentLint);

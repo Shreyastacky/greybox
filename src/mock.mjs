@@ -32,7 +32,7 @@ function jsonAfter(label, user) {
   try { return JSON.parse(rest.slice(start, end + 1)); } catch { return null; }
 }
 
-export async function mockChat({ stage, user }) {
+export async function mockChat({ stage, user, responseSchema }) {
   const pitch = pitchFrom(user);
   const terms = keyTerms(pitch);
   const term = terms[0] ?? pitch;
@@ -69,8 +69,8 @@ export async function mockChat({ stage, user }) {
         decision_tests: [],
       });
 
-    case 'draft':
-      return JSON.stringify({
+    case 'draft': {
+      const draft = {
         verdict: `Everything hinges on whether the ${term} is a decision or a chore.`,
         protect: null,
         points: [
@@ -96,11 +96,18 @@ export async function mockChat({ stage, user }) {
           },
         ],
         questions: [],
-      });
-
+      };
+      const count = responseSchema?.properties?.points?.minItems;
+      if (count) draft.points = draft.points.slice(0,count).map(point => ({ ...point,cheap_test:{
+        setup:'Play the paper prototype.',contrast:'Change the starting cost.',observe:'Record the first move.',decision:point.cheap_test,
+      }}));
+      return JSON.stringify(draft);
+    }
     case 'critic':
     case 'repair': {
-      const draft = jsonAfter('Draft critique:', user) ?? JSON.parse(await mockChat({ stage: 'draft', user }));
+      const draft = jsonAfter('Draft critique:', user) ?? JSON.parse(await mockChat({
+        stage:'draft',user,responseSchema:{properties:{points:{minItems:2}}},
+      }));
       const points = draft.points ?? [];
       const keep = points.filter((p) => p.title !== 'Add more content');
       return JSON.stringify({

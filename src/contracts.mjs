@@ -21,7 +21,7 @@ export function candidateSchema(cards, edited = false) {
     prediction, shape({ source_id: { type: 'string', enum: cards.map(c => c.id) }, lesson: text }),
   ] } : prediction;
   const candidate = shape({ verdict: text, protect: nullableText, protect_anchor: nullableText,
-    points: list(shape({ title: text, anchor: text, problem: text, evidence, tradeoff: text, fix: text, cheap_test: text,
+    points: list(shape({ title: text, anchor: text, problem: text, evidence, tradeoff: text, fix: text, cheap_test: experiment,
       impact: { type: 'string', enum: ['high','medium','low'] } })), questions: list(text) });
   return edited ? shape({ reviews: list(shape({ point: { type: 'integer' }, action: { type: 'string', enum: ['keep','rewrite','cut'] }, note: text })), final: candidate }) : candidate;
 }
@@ -30,6 +30,43 @@ export function candidateSchema(cards, edited = false) {
 // their indexes so a writer cannot delete or reorder an unaffected finding.
 export function pointRepairSchema(cards) {
   return shape({ replacements: candidateSchema(cards).properties.points });
+}
+
+// Ask for the playable situation before the headline. Separate slots stop
+// the writer from ending the review after the first obvious failure mode.
+const experiment = shape({
+  setup:{ ...text, description:'A tiny playable moment. Name who plays, what they know and what they can do.' },
+  contrast:{ ...text, description:'Change one concrete fact in a second trial. Keep the original rules and required audience.' },
+  observe:{ ...text, description:'Which specific action, prediction or error distinguishes the competing explanations?' },
+  decision:{ ...text, description:'What to keep or revise depending on the observation. Preserve requirements either way.' },
+});
+export function draftSchema(cards, count) {
+  const { points, ...rest } = candidateSchema(cards).properties;
+  return shape({ points:{ ...points, minItems:count,maxItems:count },...rest });
+}
+
+// Compile only complete experiments. Every sentence is visible to the
+// existing lint, commitment, source and acceptance checks and to the caller.
+export function compileDraft(raw, count = raw?.points?.length) {
+  if (!Array.isArray(raw?.points) || count < 1 || count > 3 || raw.points.length !== count) return null;
+  const points = [];
+  for (const point of raw.points) {
+    const test = point?.cheap_test;
+    if (!record(test) || Object.keys(test).length !== experiment.required.length) return null;
+    const sentences = experiment.required.map(key => test[key]);
+    if (!sentences.every(s => string(s) && s.trim())) return null;
+    const cheap_test = sentences.map(s => s.trim().replace(/\s+/gu,' ').replace(/([^.!?])$/, '$1.')).join('\n');
+    points.push({ ...point,cheap_test });
+  }
+  const candidate = { ...raw,points };
+  return isCritique(candidate) ? candidate : null;
+}
+
+// Stored as four lines so existing consumers still receive a single string.
+export function experimentSteps(test) {
+  const values = test.split('\n');
+  if (values.length !== experiment.required.length || values.some(s=>!s.trim())) return null;
+  return Object.fromEntries(experiment.required.map((key,i)=>[key,values[i]]));
 }
 function isEvidence(e) {
   if (!record(e)) return false;

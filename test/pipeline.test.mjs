@@ -6,6 +6,74 @@ import { mockChat as stagedReply } from '../src/mock.mjs';
 import { runRoast } from '../src/pipeline.mjs';
 import { runEval, summarise } from '../src/eval.mjs';
 import { loadPrompt, roastPrompt } from '../src/prompts.mjs';
+import { draftSchema, compileDraft } from '../src/contracts.mjs';
+import { playtestPlan,printPlaytestPlan } from '../src/playtest-plan.mjs';
+
+test('the draft contract keeps each part of the experiment in the audited answer', async () => {
+  const pitch = 'At dusk, couriers must pick one of two fading trails.';
+  const schema = draftSchema([],2);
+  const draft = JSON.parse(await stagedReply({stage:'draft',user:'Pitch: ' + pitch,responseSchema:schema}));
+  assert.equal(schema.properties.points.minItems,2);
+  assert.equal(schema.properties.points.maxItems,2);
+  const experiment = {
+    decision:'If players ignore the cue, test a slower fade.',
+    observe:'Record their chosen trail and why',
+    contrast:'Swap which trail fades first.',
+    setup:'Give a courier two trails at dusk.',
+  };
+  draft.points = ['Reading the trail','Repeating a route'].map(title=>({
+    ...draft.points[0],title,anchor:'B1',cheap_test:experiment,
+  }));
+  const expected = 'Give a courier two trails at dusk.\nSwap which trail fades first.\nRecord their chosen trail and why.\nIf players ignore the cue, test a slower fade.';
+  assert.equal(compileDraft(draft,2).points[0].cheap_test,expected);
+  assert.equal(compileDraft(draft,1),null);
+  for (const change of [{decision:' '},{setup:null},{observe:{}},{contrast:undefined},{extra:'secret'}]) {
+    const invalid = structuredClone(draft);
+    Object.assign(invalid.points[1].cheap_test,change);
+    assert.equal(compileDraft(invalid,2),null);
+  }
+  const seen = [];
+  const client = {chat:async req => {
+    if (req.stage === 'draft') return draft;
+    if (req.stage === 'audit') seen.push(JSON.parse(req.user).candidate);
+    return stagedReply(req);
+  }};
+  const answer = await runRoast(client,{pitch});
+  assert.deepEqual(seen,[answer.output]);
+  assert.equal(answer.output.points[1].cheap_test,expected);
+});
+
+test('a provider that omits the second risk is retried and cannot publish an incomplete draft', async () => {
+  const stages = [];
+  const client = {chat:async req => {
+    stages.push(req.stage);
+    const value = JSON.parse(await stagedReply(req));
+    if (req.stage === 'draft') value.points.pop();
+    return value;
+  }};
+  await assert.rejects(runRoast(client,{pitch:'Choose a route through the storm.'}),/invalid structured response/);
+  assert.deepEqual(stages,['extract','draft','draft']);
+});
+
+test('editing cannot silently replace a complete playtest with a general recommendation', async () => {
+  const stages = [];
+  const client = {chat:async req => {
+    stages.push(req.stage);
+    const value = JSON.parse(await stagedReply(req));
+    if (req.stage === 'critic') value.final.points[0].cheap_test = 'Verify compatibility.';
+    return value;
+  }};
+  await assert.rejects(runRoast(client,{pitch:'Choose a route through the storm.'}),/invalid structured response/);
+  assert.deepEqual(stages,['extract','draft','critic','critic']);
+});
+
+test('legacy reviews keep their original instructions even when those already contain line breaks', () => {
+  const original = 'Set up.\nChoose.\nCompare.\nAsk why.';
+  const plan = playtestPlan({input:{title:'Old save'},notes:[],result:{quality:{version:'review-v7'},
+    output:{points:[{title:'Signals',anchor:'Signal on the left',cheap_test:original}]}}},'review-1');
+  assert.equal(plan.cards[0].steps,null);
+  assert.ok(printPlaytestPlan(plan).includes(original));
+});
 
 const items = JSON.parse(readFileSync(new URL('../golden/pitches.json', import.meta.url), 'utf8'));
 const mock = () => makeClient({ provider: 'mock' });
@@ -66,7 +134,8 @@ test('a point-specific objection preserves the other finding and re-audits the a
     if (request.stage === 'repair_points') {
       const { findings } = JSON.parse(request.user);
       assert.deepEqual(findings.map(f => f.number), [2]);
-      return { replacements: [{ ...findings[0].finding, cheap_test: 'On paper, swap which reef flashes. Ask for a prediction before each crossing.' }] };
+      const {finding} = findings[0];
+      return { replacements: [{ ...finding,cheap_test:{ ...finding.cheap_test,contrast:'On paper, swap which reef flashes.',observe:'Ask for a prediction before each crossing.' } }] };
     }
     return stagedReply(request);
   } };
