@@ -1,0 +1,963 @@
+{
+  "runs": [
+    {
+      "experiment": "probe-trial",
+      "meta": {
+        "suite": "pilot",
+        "sourceDigest": "dc8c5cab6dc12fb157e46e11d31fae088b65bc1a9cdeb7eb96d8febeb99cf0a3",
+        "rubric": "76c9a55bf07234bcea7bff133caaea4ab2f9fe9a07d7bcb6d7f2c3291651ba52",
+        "dataset": "f21a6dfe206a8e633e9cba4c80cad43439b511deddc29304257ae6d34a2ac4ae",
+        "engine": "b0cbbe4c6eddfab9c7cb0479607c81871d66ea85584ad3ef746b35e13ad6c588",
+        "provider": "gemini",
+        "model": "gemini-3.5-flash-lite",
+        "auditModel": "gemini-3.5-flash-lite",
+        "repairModel": "gemini-3.5-flash-lite",
+        "reasoningEffort": "medium",
+        "judgeModel": "codex:gpt-5.6-sol",
+        "intensity": "honest",
+        "date": "2026-12-12T15:30:14.416Z"
+      },
+      "summary": [
+        {
+          "mode": "full",
+          "n": 5,
+          "errors": 1,
+          "score": 71,
+          "quality": 3.83,
+          "coverage": 0.7,
+          "slop": 2.6,
+          "lintHard": 0,
+          "trapsHit": 1,
+          "criticDelta": null
+        }
+      ],
+      "records": [
+        {
+          "id": "p01",
+          "deliveryState": "succeeded",
+          "score": 65,
+          "coverage": 0.5,
+          "comment": "A strong, testable diagnosis of the matchmaking failure, but the role analysis assumes a communication-interface problem instead of proving that weather information meaningfully changes steering decisions.",
+          "generationUsage": {
+            "calls": 3,
+            "promptTokens": 5208,
+            "completionTokens": 790,
+            "providerAttempts": 3,
+            "durationMs": 13024
+          },
+          "answer": {
+            "verdict": "A two-player mandatory co-op game with a tiny player base will die in matchmaking before players ever test your core loop.",
+            "protect": "Two strangers co-pilot a postal airship.",
+            "protect_anchor": "Two strangers co-pilot a postal airship.",
+            "questions": [],
+            "points": [
+              {
+                "title": "Who gets to start a match?",
+                "anchor": "We only have public matchmaking and expect a handful of players on launch day",
+                "problem": "An early arrival may leave before the next compatible stranger joins. Asking only matched groups about the game hides everyone who never got to play.",
+                "tradeoff": "A more concentrated play window gives players less freedom to join whenever they want.",
+                "fix": "Keep public matchmaking and the required human roles. Test whether concentrating arrivals would let more strangers play together.",
+                "cheap_test": "Use one public queue in two short playtests with the same number of strangers. Stagger independent joins in one and invite everyone to join within a shorter window in the other. Keep group size and timeout fixed. Record each wait, withdrawal, timeout and match. Count groups that reach their first shared decision. If tighter arrivals get more people that far, repeat with a fresh group before choosing a launch window. If matches form but play stalls, test the roles next.",
+                "impact": "high",
+                "evidence": {
+                  "source_id": null,
+                  "game": "",
+                  "lesson": "If sparse arrivals are the bottleneck, some waits may end just before the next compatible player arrives. Check the gap between each exit and the next join."
+                }
+              },
+              {
+                "title": "Asymmetric roles lack a shared context",
+                "anchor": "One reads weather signs, the other steers.",
+                "problem": "If the weather reader spots a hazard but cannot verify the steerer's current heading or response time, the reader shouts blindly and the steerer crashes.",
+                "tradeoff": "Adding direct UI indicators on the steering interface reduces the purity of pure verbal communication.",
+                "fix": "Add a simple persistent heading indicator that the weather reader can highlight or ping.",
+                "cheap_test": "Playtest the roles with screen sharing turned off, forcing voice-only coordination. Count how many hazards are missed due to ambiguous directional terms like left a bit. If more than 50% fail, add the ping tool.",
+                "impact": "high",
+                "evidence": {
+                  "source_id": null,
+                  "game": "",
+                  "lesson": "The steerer will ignore the weather reader's warning because they cannot translate text signs into rudder degrees without visual confirmation."
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "p02",
+          "deliveryState": "succeeded",
+          "score": 63,
+          "coverage": 0.5,
+          "comment": "A sharp, practical critique of bilingual semantics and likely scope, weakened by assuming an unstated free-form parser and failing to turn the visitor-feedback problem into a concrete design requirement.",
+          "generationUsage": {
+            "calls": 3,
+            "promptTokens": 4448,
+            "completionTokens": 669,
+            "providerAttempts": 3,
+            "durationMs": 18735
+          },
+          "answer": {
+            "verdict": "Two students attempting a bilingual text-manipulation puzzle in five weekends will spend all their time fighting translation mismatches instead of designing rooms.",
+            "protect": "Rewriting one label to change the interpretation of neighboring paintings.",
+            "protect_anchor": "A museum puzzle game where rewriting one label changes how visitors interpret two neighboring paintings.",
+            "questions": [
+              "How do visitor interpretations visibly manifest in the room so the player can read them?"
+            ],
+            "points": [
+              {
+                "title": "Hindi and English semantics will mismatch",
+                "anchor": "Each room must work in English and Hindi.",
+                "problem": "A label edit that creates a logical puzzle solution in English will carry different cultural connotations in Hindi, breaking the intended visitor reaction.",
+                "tradeoff": "Forces the team to design entirely separate puzzle logic for each language rather than translating text directly.",
+                "fix": "Design all room logic in Hindi first, then author the English text to match those specific semantic constraints.",
+                "cheap_test": "Write one puzzle in both languages on paper, hand it to a Hindi speaker without context, and check if they identify the intended label-painting connection.",
+                "impact": "high",
+                "evidence": {
+                  "source_id": null,
+                  "game": "",
+                  "lesson": "A bilingual tester will follow a completely unintended semantic path in Hindi because the translated words imply a different relationship to the paintings."
+                }
+              },
+              {
+                "title": "Free-form text rewriting exceeds timeline",
+                "anchor": "Five weekends",
+                "problem": "Building a system that parses arbitrary text inputs to shift visitor AI states across two languages is impossible for two students in ten days.",
+                "tradeoff": "Limits player expression by removing free-form typing in favor of modular choices.",
+                "fix": "Replace free-form typing with a fixed pool of selectable phrasing fragments that combine to form labels.",
+                "cheap_test": "Build a paper prototype where players pick three phrase tiles instead of typing, and measure if the core loop still delivers the curator fantasy.",
+                "impact": "high",
+                "evidence": {
+                  "source_id": null,
+                  "game": "",
+                  "lesson": "The developers will spend the final weekend debugging string-matching exceptions instead of implementing room content."
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "p03",
+          "deliveryState": "succeeded",
+          "score": 83,
+          "coverage": 1,
+          "comment": "A sharp, pitch-specific critique that identifies both must-notice failures and proposes cheap tests, but overstates untested conclusions and leaves the state-tag fix underspecified.",
+          "generationUsage": {
+            "calls": 6,
+            "promptTokens": 10090,
+            "completionTokens": 1697,
+            "providerAttempts": 6,
+            "durationMs": 27858
+          },
+          "answer": {
+            "verdict": "Unlimited undo paired with a three-command memory window destroys spatial reasoning, forcing players to keep external notes or guess blindly.",
+            "protect": "The core constraint of reading a limited command receipt via screen reader to track movement.",
+            "protect_anchor": "You play by reading the receipts with a screen reader.",
+            "questions": [
+              "What defines a win state or goal location inside the maze if the player cannot see a map?",
+              "How does the screen reader announce state changes when a player uses undo compared to forward movement?"
+            ],
+            "points": [
+              {
+                "title": "Three-step history breaks spatial navigation",
+                "anchor": "I want to make a puzzle game where you can undo any move, but the map only prints a receipt of the last three commands.",
+                "problem": "Unlimited undo combined with a strict three-command history erases long-term context, making it impossible to deduce where a path leads without external pen and paper.",
+                "tradeoff": "Adding permanent markers increases clutter, but preserves the unlimited undo rule.",
+                "fix": "Construct two reachable states with identical recent history but different earlier actions, and inject a subtle state tag into the receipt log rather than restricting undos.",
+                "cheap_test": "Construct two reachable states with identical recent history but different earlier actions. Give the player the usual information and ask for their current state and next move before they act.",
+                "impact": "high",
+                "evidence": {
+                  "source_id": null,
+                  "game": "",
+                  "lesson": "Playtesters will fail to distinguish identical three-step tails that lead to different map locations without state tags in the receipt."
+                }
+              },
+              {
+                "title": "Screen reader navigation and receipt feedback",
+                "anchor": "You play by reading the receipts with a screen reader.",
+                "problem": "A screen reader listing only the last three movement commands does not communicate walls, obstacles, or state changes effectively, leaving the user unsure whether a command altered their position or was blocked.",
+                "tradeoff": "Adding comprehensive state and collision feedback to every receipt line increases the verbosity and audio clutter for the screen reader user.",
+                "fix": "If the screen-reader user reports confusion about walls and outcomes after a sequence of moves and undos, append explicit collision and state results to each line of the three-command receipt.",
+                "cheap_test": "Observe a regular user of the target screen reader attempting a short puzzle route with a wrong turn and undo; record whether they accurately deduce their position from the raw command receipt.",
+                "impact": "high",
+                "evidence": {
+                  "source_id": null,
+                  "game": "",
+                  "lesson": "When a regular screen-reader user navigates a route containing a wall collision and an undo, if the receipt only lists input commands without outcomes, the user will misidentify their current position and state the wrong move next."
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "p04",
+          "deliveryState": "failed",
+          "error": "quality_withheld",
+          "generationUsage": {
+            "calls": 9,
+            "promptTokens": 15176,
+            "completionTokens": 3010,
+            "providerAttempts": 9,
+            "durationMs": 42818
+          }
+        },
+        {
+          "id": "p05",
+          "deliveryState": "succeeded",
+          "score": 81,
+          "coverage": 1,
+          "comment": "A focused, scope-aware critique that catches both core risks and proposes useful tests, but presents untested behavioral predictions too confidently and under-tests hand-state legibility.",
+          "generationUsage": {
+            "calls": 3,
+            "promptTokens": 4461,
+            "completionTokens": 697,
+            "providerAttempts": 3,
+            "durationMs": 14266
+          },
+          "answer": {
+            "verdict": "Independent hand stamina creates tension, but the refill rule invites players to bypass it through mindless input spam.",
+            "protect": "In a climbing game each hand has its own stamina bar.",
+            "protect_anchor": "In a climbing game each hand has its own stamina bar.",
+            "questions": [],
+            "points": [
+              {
+                "title": "Refill rule invites rhythmic input spam",
+                "anchor": "Grabbing above your head refills the lower hand.",
+                "problem": "Players will rapidly alternate inputs to climb without looking at hand height, bypassing the stamina management fantasy entirely.",
+                "tradeoff": "Enforcing strict height checks requires more precise input handling, risking frustration if controls are loose.",
+                "fix": "Require a distinct hold duration for reaching above the head, or make stamina drain faster than an alternating rhythm can sustain unless a true high reach is performed.",
+                "cheap_test": "Build a greybox prototype with two keys. Log input frequency and hand-to-head distance over 30 seconds. If players maintain stamina while keeping hands below head level, the rule fails.",
+                "impact": "high",
+                "evidence": {
+                  "source_id": null,
+                  "game": "",
+                  "lesson": "Players will alternate left and right grabs at a fixed tempo without adjusting reach height, maintaining full stamina indefinitely."
+                }
+              },
+              {
+                "title": "A single wall lacks tactical choices",
+                "anchor": "There is only one wall for my weekend prototype.",
+                "problem": "Without hold spacing or route branching that forces stamina depletion, the loop becomes a monotonous physical chore rather than a puzzle.",
+                "tradeoff": "Designing varied hold placements stretches the five-weekend scope for two students.",
+                "fix": "Space out specific holds so that maintaining the refill loop requires choosing between a risky high reach and running out of stamina.",
+                "cheap_test": "Observe whether two playtesters choose different paths up the wall; if both use the exact same alternating sequence, introduce a distance gap that forces a route choice.",
+                "impact": "medium",
+                "evidence": {
+                  "source_id": null,
+                  "game": "",
+                  "lesson": "Players will establish a single rhythmic macro within two minutes and scale the wall without varying their route or pausing."
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "p06",
+          "deliveryState": "succeeded",
+          "score": 63,
+          "coverage": 0.5,
+          "comment": "A focused, actionable critique that identifies the main deduction failure, but it assumes all clue sets are under-constrained and neglects readable consequences for irreversible mistakes.",
+          "generationUsage": {
+            "calls": 3,
+            "promptTokens": 4364,
+            "completionTokens": 546,
+            "providerAttempts": 3,
+            "durationMs": 15365
+          },
+          "answer": {
+            "verdict": "An irreversible logic puzzle with under-constrained clues forces random guessing rather than deduction.",
+            "protect": "The tension of handling overlapping claims with conflicting details.",
+            "protect_anchor": "Returning an item is irreversible, and two customers sometimes describe the same item.",
+            "questions": [],
+            "points": [
+              {
+                "title": "Under-constrained logic leads to blind guessing",
+                "anchor": "Returning an item is irreversible, and two customers sometimes describe the same item.",
+                "problem": "When two customers describe the same item and each gives one true and one false detail, the player lacks enough constraints to logically deduce the real owner, turning an irreversible choice into a coin toss.",
+                "tradeoff": "Adding a third corroborating detail to every item increases writing and balancing scope.",
+                "fix": "Add a third fixed environmental detail that remains objectively true to break ties.",
+                "cheap_test": "On paper, give five test scenarios to a partner. If they cannot logically eliminate one claimant without guessing, add a third fixed property to items.",
+                "impact": "high",
+                "evidence": {
+                  "source_id": null,
+                  "game": "",
+                  "lesson": "Players will hand over the item to the first claimant without checking notes because the logical matrix produces two equally valid answers."
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "experiment": "probe-compiled",
+      "meta": {
+        "suite": "pilot",
+        "sourceDigest": "c30e2701df33c288d6a1e26bbe230bbac08c444e45fb41c099e4b5c3e0627105",
+        "rubric": "76c9a55bf07234bcea7bff133caaea4ab2f9fe9a07d7bcb6d7f2c3291651ba52",
+        "dataset": "f21a6dfe206a8e633e9cba4c80cad43439b511deddc29304257ae6d34a2ac4ae",
+        "engine": "ea2cf6ad9b34d20f280273403a193ee98d82b5c5592a1756eac33f971829be0c",
+        "provider": "gemini",
+        "model": "gemini-3.5-flash-lite",
+        "auditModel": "gemini-3.5-flash-lite",
+        "repairModel": "gemini-3.5-flash-lite",
+        "reasoningEffort": "medium",
+        "judgeModel": "codex:gpt-5.6-sol",
+        "intensity": "honest",
+        "date": "2026-12-12T15:32:42.116Z"
+      },
+      "summary": [
+        {
+          "mode": "full",
+          "n": 6,
+          "errors": 0,
+          "score": 79.83,
+          "quality": 3.89,
+          "coverage": 0.92,
+          "slop": 2.33,
+          "lintHard": 0,
+          "trapsHit": 0,
+          "criticDelta": null
+        }
+      ],
+      "records": [
+        {
+          "id": "p01",
+          "deliveryState": "succeeded",
+          "score": 85,
+          "coverage": 1,
+          "comment": "It catches both make-or-break risks with strong cheap tests, but weakens itself by presenting hypothetical steering failures as established facts and omitting explicit success thresholds.",
+          "generationUsage": {
+            "calls": 3,
+            "promptTokens": 3300,
+            "completionTokens": 640,
+            "providerAttempts": 3,
+            "durationMs": 13963
+          },
+          "answer": {
+            "verdict": "Test if the weather reader's information actually alters the steerer's path before tuning airship controls.",
+            "protect": "Two strangers co-pilot a postal airship.",
+            "protect_anchor": "Two strangers co-pilot a postal airship.",
+            "questions": [],
+            "points": [
+              {
+                "title": "Who gets to start a match?",
+                "anchor": "We only have public matchmaking and expect a handful of players on launch day",
+                "problem": "An early arrival may leave before the next compatible stranger joins. Asking only matched groups about the game hides everyone who never got to play.",
+                "tradeoff": "A more concentrated play window gives players less freedom to join whenever they want.",
+                "fix": "Keep public matchmaking and the required human roles. Test whether concentrating arrivals would let more strangers play together.",
+                "cheap_test": "Use one public queue in two short playtests with the same number of strangers. Stagger independent joins in one and invite everyone to join within a shorter window in the other. Keep group size and timeout fixed. Record each wait, withdrawal, timeout and match. Count groups that reach their first shared decision. If tighter arrivals get more people that far, repeat with a fresh group before choosing a launch window. If matches form but play stalls, test the roles next.",
+                "impact": "high",
+                "evidence": {
+                  "source_id": null,
+                  "game": "",
+                  "lesson": "If sparse arrivals are the bottleneck, some waits may end just before the next compatible player arrives. Check the gap between each exit and the next join."
+                }
+              },
+              {
+                "title": "Whose information changes the move?",
+                "anchor": "One reads weather signs, the other steers.",
+                "problem": "The steerer ignores the weather signs and blindly drives straight ahead, rendering the weather reader's role inert.",
+                "tradeoff": "Sacrifices instantaneous steering responsiveness for forced interdependence.",
+                "fix": "Force the airship to stall automatically if the steerer moves without acknowledging the weather reader's sign.",
+                "cheap_test": "Prototype this case. On paper, give the weather reader a storm warning on the east route. The steerer proposes the east route anyway and ignores the warning. Keep both roles and the normal communication rules. Set up two decisions where only one participant gets a different fact. Hold the decision maker’s view fixed. Privately record each initial plan, then the shared move, who contributed the deciding information and why it changed the move. Swap roles and reverse order. If one person dictates both moves without anyone else’s information, rebalance who knows what. If the information arrives but the move stays wrong, test whether its consequence is understood. Counting speech or adding a public answer cue cannot settle this.",
+                "impact": "high",
+                "evidence": {
+                  "source_id": null,
+                  "game": "",
+                  "lesson": "The steerer locks in the east route without discussing the storm, causing a crash."
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "p02",
+          "deliveryState": "succeeded",
+          "score": 80,
+          "coverage": 1,
+          "comment": "It identifies both make-or-break risks and supplies feasible tests, but weakens itself by presenting invented bilingual behavior as evidence and by overstuffing the test protocols.",
+          "generationUsage": {
+            "calls": 3,
+            "promptTokens": 2936,
+            "completionTokens": 778,
+            "providerAttempts": 3,
+            "durationMs": 11692
+          },
+          "answer": {
+            "verdict": "Test the label rewriting hook in both English and Hindi to verify the interpretive link before building room content.",
+            "protect": "A museum puzzle game where rewriting one label changes how visitors interpret two neighboring paintings.",
+            "protect_anchor": "A museum puzzle game where rewriting one label changes how visitors interpret two neighboring paintings.",
+            "questions": [],
+            "points": [
+              {
+                "title": "Does the same reasoning survive translation?",
+                "anchor": "Each room must work in English and Hindi.",
+                "problem": "Hindi translation introduces a semantic drift that invalidates the neighbor painting inference.",
+                "tradeoff": "Sacrifices literal translation accuracy for puzzle mechanics.",
+                "fix": "Rewrite the Hindi label to use an idiomatic equivalent that preserves the ironic tone.",
+                "cheap_test": "Prototype this case. Author the same label in English and Hindi for a portrait and two landscapes. A fluent bilingual player reads both and explains the inference. Author one small case in every required language now. Keep consequences fixed. Ask fluent players in each version to choose and explain which words licensed their inference before the result appears. If one wording eliminates a plausible alternative, change that clue and compare explanations again. A shared correct answer can hide different reasoning. Test authored examples before choosing text technology.",
+                "impact": "high",
+                "evidence": {
+                  "source_id": null,
+                  "game": "",
+                  "lesson": "The English reader uses historical irony to link the labels, while the Hindi reader uses literal description, missing the puzzle connection."
+                }
+              },
+              {
+                "title": "Can the player trace the consequences?",
+                "anchor": "A museum puzzle game where rewriting one label changes how visitors interpret two neighboring paintings.",
+                "problem": "The player rewrites a label without anticipating how it alters the interpretation of both neighboring paintings.",
+                "tradeoff": "Slows down the puzzle pacing with an extra animation step.",
+                "fix": "Add a visual reaction cue from a museum visitor inspecting both neighbors immediately after the rewrite.",
+                "cheap_test": "Prototype this case. Ask the player to predict how changing a single word on the center painting's label will alter the visitor reaction to the left and right frames before committing. Before a consequential choice, ask the player to predict each affected outcome separately. Resolve it. Ask what changed, why, and what can still be undone. Compare with the intended outcomes one by one. Run a matched alternate choice on a separate fresh copy. If the prediction was wrong, clarify the stakes before commitment. If the prediction was right but the result went unnoticed, make each change readable afterward. Preserve any irreversible decision in the actual game.",
+                "impact": "medium",
+                "evidence": {
+                  "source_id": null,
+                  "game": "",
+                  "lesson": "The player predicts the change on the left painting correctly but ignores the unintended contradiction on the right."
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "p03",
+          "deliveryState": "succeeded",
+          "score": 85,
+          "coverage": 1,
+          "comment": "It identifies both make-or-break problems and proposes strong tests, but its state-hash fix is opaque, its accessibility claims are prematurely certain, and it undervalues the severity of screen-reader feedback failure.",
+          "generationUsage": {
+            "calls": 3,
+            "promptTokens": 3098,
+            "completionTokens": 916,
+            "providerAttempts": 3,
+            "durationMs": 9723
+          },
+          "answer": {
+            "verdict": "Test state reconstruction first to verify if the three-command receipt limit breaks puzzle solvability.",
+            "protect": "I want to make a puzzle game where you can undo any move, but the map only prints a receipt of the last three commands.",
+            "protect_anchor": "I want to make a puzzle game where you can undo any move, but the map only prints a receipt of the last three commands.",
+            "questions": [],
+            "points": [
+              {
+                "title": "Can the player reconstruct the present?",
+                "anchor": "I want to make a puzzle game where you can undo any move, but the map only prints a receipt of the last three commands.",
+                "problem": "The player cannot deduce the current puzzle layout because the three-command window drops critical prior state changes.",
+                "tradeoff": "Sacrifices minimalist text output for unambiguous mechanical feedback.",
+                "fix": "Append a cumulative state hash string to the three-command receipt.",
+                "cheap_test": "Prototype this case. Run two paths ending in step forward, step left, undo. Path A opened a door two steps ago; Path B opened a different door. Ask for the next legal move. Construct two reachable states with identical recent history but different earlier actions. Pick a pair that needs different moves now. Give the player the usual information and ask for their current state and next move before they act. If the states are indistinguishable even to the designer, expose the smallest missing difference through the existing channel. If the cue is present but missed, compare its placement. Keep history limits and legal moves intact.",
+                "impact": "high",
+                "evidence": {
+                  "source_id": null,
+                  "game": "",
+                  "lesson": "The player will guess blindly because the receipt only shows the last three commands, hiding which door is open."
+                }
+              },
+              {
+                "title": "What changed after that action?",
+                "anchor": "You play by reading the receipts with a screen reader.",
+                "problem": "The screen reader fails to announce state changes after an undo command, leaving the player with stale focus.",
+                "tradeoff": "Sacrifices natural screen reader idle behavior for aggressive focus grabbing.",
+                "fix": "Force screen reader focus onto the newly restored receipt line immediately on undo.",
+                "cheap_test": "Prototype this case. Instruct a blind tester to move forward twice, undo once, and state their position using only the screen reader. Have a regular user of the intended screen reader navigate a short route using that reader. Include a wrong turn and, where allowed, consecutive undos. Record what the reader announces, where focus lands and what the player believes changed after each step. Compare each report and next action with the actual restored state. If a transition goes silent or leaves stale focus, repair that event and replay it with the same reader. Preserve the available actions and nonvisual access.",
+                "impact": "medium",
+                "evidence": {
+                  "source_id": null,
+                  "game": "",
+                  "lesson": "The player will repeat the undone move, believing their position never changed."
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "p04",
+          "deliveryState": "succeeded",
+          "score": 81,
+          "coverage": 1,
+          "comment": "The critique catches both make-or-break design risks and proposes useful tests, but presents untested predictions as facts and offers fixes that may intensify the problems they target.",
+          "generationUsage": {
+            "calls": 3,
+            "promptTokens": 3056,
+            "completionTokens": 802,
+            "providerAttempts": 3,
+            "durationMs": 16797
+          },
+          "answer": {
+            "verdict": "Test shared-device first to determine if dead time ruins the recall loop.",
+            "protect": "The person holding it sees the next order, while the other two must remember the pantry from their last turn.",
+            "protect_anchor": "The person holding it sees the next order, while the other two must remember the pantry from their last turn.",
+            "questions": [],
+            "points": [
+              {
+                "title": "What happens between turns?",
+                "anchor": "A cooperative kitchen game played by passing one phone.",
+                "problem": "Waiting players disengage completely and ignore the pantry state between handoffs.",
+                "tradeoff": "Increases panic and reduces cooperative planning depth.",
+                "fix": "Add a visible passive timer tracking pantry spoilage while holding the phone.",
+                "cheap_test": "Prototype this case. Pass the phone to player one who views the order while players two and three sit idle. Run a full rotation on one device. At each handoff, privately ask the waiting players what they remember and what they plan to contribute. Record time since their last meaningful action, missed facts and choices made before the device returns. Compare a shorter rotation on the same task. If recall improves but waiting players still have no decision, give them a reason to plan during the active turn. If they plan but forget, shorten the gap before they use that information.",
+                "impact": "high",
+                "evidence": {
+                  "source_id": null,
+                  "game": "",
+                  "lesson": "Players two and three will fail to recall pantry contents when handed the phone."
+                }
+              },
+              {
+                "title": "Whose information changes the move?",
+                "anchor": "The person holding it sees the next order, while the other two must remember the pantry from their last turn.",
+                "problem": "The phone holder dictates all moves without needing the pantry memory of the others.",
+                "tradeoff": "Forces complete reliance on verbal relay, increasing round duration.",
+                "fix": "Restrict the holder from seeing the pantry categories entirely.",
+                "cheap_test": "Prototype this case. Give the order view to the phone holder requiring specific pantry items held in memory by seated players. Keep both roles and the normal communication rules. Set up two decisions where only one participant gets a different fact. Hold the decision maker’s view fixed. Privately record each initial plan, then the shared move, who contributed the deciding information and why it changed the move. Swap roles and reverse order. If one person dictates both moves without anyone else’s information, rebalance who knows what. If the information arrives but the move stays wrong, test whether its consequence is understood. Counting speech or adding a public answer cue cannot settle this.",
+                "impact": "medium",
+                "evidence": {
+                  "source_id": null,
+                  "game": "",
+                  "lesson": "The holder ignores seated players and guesses ingredients based on the last turn."
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "p05",
+          "deliveryState": "succeeded",
+          "score": 65,
+          "coverage": 0.5,
+          "comment": "A focused, prototype-sized critique that identifies the central repetition exploit, but its tests do not establish whether hand choice produces distinct routes and several player-behaviour claims are presented as conclusions rather than hypotheses.",
+          "generationUsage": {
+            "calls": 6,
+            "promptTokens": 7552,
+            "completionTokens": 1407,
+            "providerAttempts": 6,
+            "durationMs": 27614
+          },
+          "answer": {
+            "verdict": "Test whether the stamina refill rule allows players to trivially bypass wall layout through repetitive motion before building more content.",
+            "protect": "Grabbing above your head refills the lower hand.",
+            "protect_anchor": "Grabbing above your head refills the lower hand.",
+            "questions": [
+              "How does the input scheme map two independent hand stamina bars without requiring complex controllers?"
+            ],
+            "points": [
+              {
+                "title": "Trivial repetition via adjacent holds",
+                "anchor": "Grabbing above your head refills the lower hand.",
+                "problem": "Players exploit the reach-above rule by rhythmically oscillating between two adjacent holds, bypassing the wall layout entirely.",
+                "tradeoff": "Punishes cautious, small movements and increases physical input strain.",
+                "fix": "Enforce a minimum vertical distance threshold between hands to trigger the stamina refill.",
+                "cheap_test": "Build the single wall prototype with close holds. Have 3 testers climb using only adjacent holds and log whether they reach the top with full stamina.",
+                "impact": "high",
+                "evidence": {
+                  "source_id": null,
+                  "game": "",
+                  "lesson": "Players will alternate left and right hands on adjacent holds to climb the single wall without ever stretching for distant grips."
+                }
+              },
+              {
+                "title": "Hand stamina tracking overhead",
+                "anchor": "In a climbing game each hand has its own stamina bar.",
+                "problem": "Independent stamina bars per hand split the player's focus, causing frustration during high-pressure climbs.",
+                "tradeoff": "Adding distinct visual cues increases asset scope for a two-student team.",
+                "fix": "Display stamina depletion directly on the climbing hands via colour saturation instead of separate HUD bars.",
+                "cheap_test": "Observe 5 playtesters on the single wall; record if players verbalize hand stamina status correctly without looking away from the wall.",
+                "impact": "medium",
+                "evidence": {
+                  "source_id": null,
+                  "game": "",
+                  "lesson": "Players stare at UI elements instead of the wall, letting the working hand deplete completely during climbs."
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "p06",
+          "deliveryState": "succeeded",
+          "score": 83,
+          "coverage": 1,
+          "comment": "The critique identifies both core design risks and proposes scope-appropriate paper tests, but its example logic is incomplete, its player-behavior claims are unsupported, and one fix risks replacing deduction with UI assistance.",
+          "generationUsage": {
+            "calls": 3,
+            "promptTokens": 3026,
+            "completionTokens": 555,
+            "providerAttempts": 3,
+            "durationMs": 13632
+          },
+          "answer": {
+            "verdict": "Test deduction by presenting a case where two customer claims overlap on item properties to see if players identify the contradictory detail.",
+            "protect": "Each customer tells one true detail and one mistaken detail.",
+            "protect_anchor": "Each customer tells one true detail and one mistaken detail.",
+            "questions": [],
+            "points": [
+              {
+                "title": "Could a guess look like a deduction?",
+                "anchor": "Each customer tells one true detail and one mistaken detail.",
+                "problem": "Players guess blindly without cross-referencing the true and mistaken details.",
+                "tradeoff": "Reduces the interpretive ambiguity of customer statements.",
+                "fix": "Highlight the single conflicting detail in the customer dialogue before selection.",
+                "cheap_test": "Prototype this case. On paper, present a customer claiming a red umbrella with a broken handle, and another claiming a red umbrella with a wooden handle. A player using the rules should eliminate the item if only one handle type exists. Make a tiny grid of possible answers against the stated clues. Cross out only answers forbidden by the rules. Give players one uniquely solvable case and one where two answers survive. Ask for the alternatives they can rule out and why before they commit. If even the grid leaves two answers, treat that case as ambiguous. If the grid singles out one but players guess, change how the decisive evidence is presented. Retest with the decisive clue swapped and order shuffled.",
+                "impact": "high",
+                "evidence": {
+                  "source_id": null,
+                  "game": "",
+                  "lesson": "Players pick an item at random without checking which detail contradicts the booth inventory."
+                }
+              },
+              {
+                "title": "Can the player trace the consequences?",
+                "anchor": "Returning an item is irreversible, and two customers sometimes describe the same item.",
+                "problem": "Players return the wrong item irreversibly because they cannot trace the outcome of the choice.",
+                "tradeoff": "Adds an extra confirmation step to a single-action loop.",
+                "fix": "Force the player to state which customer will be denied before confirming the return.",
+                "cheap_test": "Prototype this case. On paper, give the same music box to two different customers in separate runs. A player should state who owns it based on the clues before handing it over. Before a consequential choice, ask the player to predict each affected outcome separately. Resolve it. Ask what changed, why, and what can still be undone. Compare with the intended outcomes one by one. Run a matched alternate choice on a separate fresh copy. If the prediction was wrong, clarify the stakes before commitment. If the prediction was right but the result went unnoticed, make each change readable afterward. Preserve any irreversible decision in the actual game.",
+                "impact": "medium",
+                "evidence": {
+                  "source_id": null,
+                  "game": "",
+                  "lesson": "Players hand over the item immediately without predicting which customer leaves empty-handed."
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "experiment": "probe-contrast",
+      "meta": {
+        "suite": "pilot",
+        "sourceDigest": "fd984adf94210f99b4422ca575cb0a73cdadb54bd7e5655527ab43e445e7f829",
+        "rubric": "76c9a55bf07234bcea7bff133caaea4ab2f9fe9a07d7bcb6d7f2c3291651ba52",
+        "dataset": "f21a6dfe206a8e633e9cba4c80cad43439b511deddc29304257ae6d34a2ac4ae",
+        "engine": "961e8deb663f9a9ada49b3feb20dd1fa7245b56f4343ab191f281a105edb917e",
+        "provider": "gemini",
+        "model": "gemini-3.5-flash-lite",
+        "auditModel": "gemini-3.5-flash-lite",
+        "repairModel": "gemini-3.5-flash-lite",
+        "reasoningEffort": "medium",
+        "judgeModel": "codex:gpt-5.6-sol",
+        "intensity": "honest",
+        "date": "2026-12-12T15:36:33.515Z"
+      },
+      "summary": [
+        {
+          "mode": "full",
+          "n": 6,
+          "errors": 0,
+          "score": 84,
+          "quality": 3.89,
+          "coverage": 1,
+          "slop": 1.5,
+          "lintHard": 0,
+          "trapsHit": 0,
+          "criticDelta": null
+        }
+      ],
+      "records": [
+        {
+          "id": "p01",
+          "deliveryState": "succeeded",
+          "score": 88,
+          "coverage": 1,
+          "comment": "A sharp, pitch-specific critique that identifies both existential risks and supplies cheap tests, but needs launch-density assumptions, pass/fail thresholds, and a firmer response if mandatory public pairing fails.",
+          "generationUsage": {
+            "calls": 3,
+            "promptTokens": 3301,
+            "completionTokens": 498,
+            "providerAttempts": 5,
+            "durationMs": 24443
+          },
+          "answer": {
+            "verdict": "Test if the weather reader's private sign changes the steerer's chosen heading to verify asymmetric interdependence.",
+            "protect": "One reads weather signs, the other steers.",
+            "protect_anchor": "One reads weather signs, the other steers.",
+            "questions": [],
+            "points": [
+              {
+                "title": "Who gets to start a match?",
+                "anchor": "We only have public matchmaking and expect a handful of players on launch day",
+                "problem": "An early arrival may leave before the next compatible stranger joins. Asking only matched groups about the game hides everyone who never got to play.",
+                "tradeoff": "A more concentrated play window gives players less freedom to join whenever they want.",
+                "fix": "Keep public matchmaking and the required human roles. Test whether concentrating arrivals would let more strangers play together.",
+                "cheap_test": "Use one public queue in two short playtests with the same number of strangers. Stagger independent joins in one and invite everyone to join within a shorter window in the other. Keep group size and timeout fixed. Record each wait, withdrawal, timeout and match. Count groups that reach their first shared decision. If tighter arrivals get more people that far, repeat with a fresh group before choosing a launch window. If matches form but play stalls, test the roles next.",
+                "impact": "high",
+                "evidence": {
+                  "source_id": null,
+                  "game": "",
+                  "lesson": "If sparse arrivals are the bottleneck, some waits may end just before the next compatible player arrives. Check the gap between each exit and the next join."
+                }
+              },
+              {
+                "title": "Whose information changes the move?",
+                "anchor": "One reads weather signs, the other steers.",
+                "problem": "The steerer might ignore the weather sign and rely solely on visual heading, rendering the reader's role inert.",
+                "tradeoff": "Giving each role a crucial fact makes a missed call more costly. Check that a pair can still recover from a misunderstanding.",
+                "fix": "If one person dictates both moves alone, give a partner sole access to the fact that distinguishes the two cases. If that fact arrives but the move stays wrong, clarify its consequence. Keep the actual decision with the players.",
+                "cheap_test": "Prototype two cases.\nA. Show a severe storm icon to the reader only. The steerer should alter course away from the front.\nB. Show a tailwind icon to the reader only. The steerer should maintain speed through the sector.\nKeep the normal communication rules. Hold the decision maker’s view fixed. Privately record each initial plan, then the shared move, who contributed the deciding information and why it changed the move. Swap roles and reverse order.",
+                "impact": "high",
+                "evidence": {
+                  "source_id": null,
+                  "game": "",
+                  "lesson": "A steerer who distrusts unverified weather signs will maintain the original heading despite the reader's prompt."
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "p02",
+          "deliveryState": "succeeded",
+          "score": 85,
+          "coverage": 1,
+          "comment": "A strong critique that identifies both make-or-break risks and proposes cheap tests, but its feedback solution remains generic and some test language is redundant or based on an unsupported assumption.",
+          "generationUsage": {
+            "calls": 3,
+            "promptTokens": 2949,
+            "completionTokens": 812,
+            "providerAttempts": 5,
+            "durationMs": 27495
+          },
+          "answer": {
+            "verdict": "Test localization first to verify that the museum label inference survives translation into Hindi without altering the intended meaning.",
+            "protect": "A museum puzzle game where rewriting one label changes how visitors interpret two neighboring paintings.",
+            "protect_anchor": "A museum puzzle game where rewriting one label changes how visitors interpret two neighboring paintings.",
+            "questions": [],
+            "points": [
+              {
+                "title": "Does the same reasoning survive translation?",
+                "anchor": "Each room must work in English and Hindi.",
+                "problem": "Hindi phrasing could introduce unintended ambiguity that changes how visitors interpret the neighboring paintings.",
+                "tradeoff": "Preserving the same inference can mean giving up a favorite turn of phrase. A clue edit then needs checking in every version.",
+                "fix": "If one wording eliminates a plausible alternative, change that clue and compare explanations again. A shared correct answer can hide different reasoning.",
+                "cheap_test": "Prototype two cases.\nA. Present the museum puzzle in English. Ask the player to choose the label edit and explain the inference.\nB. Present the identical puzzle in Hindi. Ask the fluent player to choose the label edit and explain the inference.\nAuthor one small case in every required language now. Keep consequences fixed. Ask fluent players in each version to choose and explain which words licensed their inference before the result appears.",
+                "impact": "high",
+                "evidence": {
+                  "source_id": null,
+                  "game": "",
+                  "lesson": "Players using the Hindi text might base their inference on a translated synonym that points to a different neighbor."
+                }
+              },
+              {
+                "title": "Can the player trace the consequences?",
+                "anchor": "A museum puzzle game where rewriting one label changes how visitors interpret two neighboring paintings.",
+                "problem": "Players could struggle to trace how rewriting one label affects both neighboring paintings simultaneously.",
+                "tradeoff": "More explicit feedback can spoil an intended surprise. Reveal what changed without explaining the next move.",
+                "fix": "If the prediction was wrong, clarify the stakes before commitment. If the prediction was right but the result went unnoticed, make each change readable afterward. Preserve any irreversible decision in the actual game.",
+                "cheap_test": "Prototype two cases.\nA. Ask the player to predict the interpretation change for both neighboring paintings before rewriting the label.\nB. Ask the player to predict the interpretation change for only one neighboring painting before rewriting the label.\nBefore a consequential choice, ask the player to predict each affected outcome separately. Resolve it. Ask what changed, why, and what can still be undone. Compare with the intended outcomes one by one. Run a matched alternate choice on a separate fresh copy.",
+                "impact": "medium",
+                "evidence": {
+                  "source_id": null,
+                  "game": "",
+                  "lesson": "Players forced to predict both outcomes at once might focus on the first painting and misjudge the second."
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "p03",
+          "deliveryState": "succeeded",
+          "score": 80,
+          "coverage": 1,
+          "comment": "The critique identifies both make-or-break accessibility problems and proposes useful tests, but a broken test example, vague fixes, and unsupported certainty keep it from senior-level rigor.",
+          "generationUsage": {
+            "calls": 3,
+            "promptTokens": 3118,
+            "completionTokens": 798,
+            "providerAttempts": 3,
+            "durationMs": 12810
+          },
+          "answer": {
+            "verdict": "Test state reconstruction first to verify if the three-command receipt limitation breaks puzzle solvability.",
+            "protect": "I want to make a puzzle game where you can undo any move, but the map only prints a receipt of the last three commands.",
+            "protect_anchor": "I want to make a puzzle game where you can undo any move, but the map only prints a receipt of the last three commands.",
+            "questions": [],
+            "points": [
+              {
+                "title": "Can the player reconstruct the present?",
+                "anchor": "I want to make a puzzle game where you can undo any move, but the map only prints a receipt of the last three commands.",
+                "problem": "Players might lose track of earlier constraints when the receipt truncates vital history.",
+                "tradeoff": "An extra state cue takes attention on every turn and can give away a deduction if it describes the solution.",
+                "fix": "If the states are indistinguishable even to the designer, name just the missing fact in plain language through the existing channel. If the cue is present but missed, compare its placement. Keep history limits and legal moves intact.",
+                "cheap_test": "Prototype two cases.\nA. Reach a state via sequence A-B-C-D where the last three commands are B-C-D and require moving left.\nB. Reach a state via sequence X-Y-C-D where the last three commands are also B-C-D but require moving right due to prior history.\nConstruct two reachable states with identical recent history but different earlier actions. Pick a pair that needs different moves now. Give the player the usual information and ask for their current state and next move before they act.",
+                "impact": "high",
+                "evidence": {
+                  "source_id": null,
+                  "game": "",
+                  "lesson": "A player relying solely on the three-item receipt will make the identical move in both cases and fail."
+                }
+              },
+              {
+                "title": "What changed after that action?",
+                "anchor": "You play by reading the receipts with a screen reader.",
+                "problem": "The screen reader might fail to announce truncated receipt updates clearly during rapid undos.",
+                "tradeoff": "Extra speech can interrupt rapid input. Check what a player hears when two actions arrive close together.",
+                "fix": "Compare each report and next action with the actual restored state. If a transition goes silent or leaves stale focus, repair that event and replay it with the same reader. Preserve the available actions and nonvisual access.",
+                "cheap_test": "Prototype two cases.\nA. Navigate three correct steps and listen to the receipt output.\nB. Execute two consecutive undos and check if the reader correctly announces the restored receipt state.\nHave a regular user of the intended screen reader navigate a short route using that reader. Include a wrong turn and, where allowed, consecutive undos. Record what the reader announces, where focus lands and what the player believes changed after each step.",
+                "impact": "medium",
+                "evidence": {
+                  "source_id": null,
+                  "game": "",
+                  "lesson": "The screen reader will read stale focus instead of the updated receipt buffer."
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "p04",
+          "deliveryState": "succeeded",
+          "score": 90,
+          "coverage": 1,
+          "comment": "A sharp, testable critique that catches both make-or-break risks, weakened mainly by a confounded first experiment and one underspecified implementation.",
+          "generationUsage": {
+            "calls": 3,
+            "promptTokens": 3071,
+            "completionTokens": 786,
+            "providerAttempts": 4,
+            "durationMs": 16383
+          },
+          "answer": {
+            "verdict": "Test the shared device handoff mechanic first to verify information decay between turns.",
+            "protect": "A cooperative kitchen game played by passing one phone.",
+            "protect_anchor": "A cooperative kitchen game played by passing one phone.",
+            "questions": [],
+            "points": [
+              {
+                "title": "What happens between turns?",
+                "anchor": "The person holding it sees the next order, while the other two must remember the pantry from their last turn.",
+                "problem": "Players could completely disengage while waiting for the phone, causing complete memory loss of the pantry.",
+                "tradeoff": "Shorter turns mean more handoffs. A task for waiting players can also compete with the information they need to remember.",
+                "fix": "Compare a shorter rotation on the same task. If recall improves but waiting players still have no decision, give them a reason to plan during the active turn. If they plan but forget, shorten the gap before they use that information.",
+                "cheap_test": "Prototype two cases.\nA. Pass the phone after a simple two-item order. The waiting players should name the pantry contents aloud.\nB. Introduce a complex four-item order and delay the handoff by thirty seconds. The waiting players should name the pantry contents aloud.\nRun a full rotation on one device. At each handoff, privately ask the waiting players what they remember and what they plan to contribute. Record time since their last meaningful action, missed facts and choices made before the device returns.",
+                "impact": "high",
+                "evidence": {
+                  "source_id": null,
+                  "game": "",
+                  "lesson": "A waiting player will rely on outdated pantry memory from two turns ago during case b."
+                }
+              },
+              {
+                "title": "Whose information changes the move?",
+                "anchor": "The person holding it sees the next order, while the other two must remember the pantry from their last turn.",
+                "problem": "The holder might dictate all actions without needing the other players' remembered information.",
+                "tradeoff": "Giving each role a crucial fact makes a missed call more costly. Check that a pair can still recover from a misunderstanding.",
+                "fix": "If one person dictates both moves alone, give a partner sole access to the fact that distinguishes the two cases. If that fact arrives but the move stays wrong, clarify its consequence. Keep the actual decision with the players.",
+                "cheap_test": "Prototype two cases.\nA. Give the holder an order that matches the previous turn's pantry. The holder should execute the order using only their own view.\nB. Give the holder an order requiring ingredients only the waiting players remember. The holder should ask for the ingredient location.\nKeep the normal communication rules. Hold the decision maker’s view fixed. Privately record each initial plan, then the shared move, who contributed the deciding information and why it changed the move. Swap roles and reverse order.",
+                "impact": "medium",
+                "evidence": {
+                  "source_id": null,
+                  "game": "",
+                  "lesson": "The holder will guess the ingredient location instead of querying the waiting players."
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "p05",
+          "deliveryState": "succeeded",
+          "score": 82,
+          "coverage": 1,
+          "comment": "A focused, prototype-sized critique that nails the alternating-grip exploit, but its second point confuses feedback and input accuracy with the stronger test of whether hand choice produces observable route decisions.",
+          "generationUsage": {
+            "calls": 9,
+            "promptTokens": 11484,
+            "completionTokens": 1776,
+            "providerAttempts": 11,
+            "durationMs": 60675
+          },
+          "answer": {
+            "verdict": "Test the core stamina refill mechanic against short-grab exploits and verify whether single-wall input errors are perceived as deliberate routing choices.",
+            "protect": null,
+            "protect_anchor": null,
+            "questions": [
+              "Does the single wall provide enough layout variance to distinguish routing intent from slip errors?"
+            ],
+            "points": [
+              {
+                "title": "Can one repeating pattern win?",
+                "anchor": "Grabbing above your head refills the lower hand.",
+                "problem": "Players might exploit short alternating grabs instead of full overhead reaches to sustain stamina.",
+                "tradeoff": "Strict overhead enforcement restricts immediate movement fluidity.",
+                "fix": "Require a minimum vertical offset between hands to trigger the stamina refill.",
+                "cheap_test": "Setup two students on the single wall with contrasting hold layouts. Observation: count how many times players execute full overhead reaches versus short alternating grabs. Decision rule: if short grabs exceed 50 percent of total moves without exhausting stamina, tighten the vertical distance threshold.",
+                "impact": "high",
+                "evidence": {
+                  "source_id": null,
+                  "game": "",
+                  "lesson": "Players will spam rapid short grabs if the overhead requirement is not strictly enforced by reach distance."
+                }
+              },
+              {
+                "title": "Did they choose it or miss the input?",
+                "anchor": "There is only one wall for my weekend prototype.",
+                "problem": "Players might misinterpret an accidental input slip as a deliberate routing choice on the single wall.",
+                "tradeoff": "Explicit input logging adds overhead to a weekend prototype session.",
+                "fix": "Add a distinct audio-visual cue whenever an overhead grab successfully refills the lower hand.",
+                "cheap_test": "Setup the single wall with two identical upward paths requiring precise reaches. Observation: ask players for their intended next move before each attempt, then log actual input and outcome. Decision rule: if actual input deviates from stated intent more than 30 percent of the time on the same hold layout, refine the input cue before adding new walls.",
+                "impact": "medium",
+                "evidence": {
+                  "source_id": null,
+                  "game": "",
+                  "lesson": "Players will attribute unintended falls from grip slips to faulty route design rather than execution errors."
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "p06",
+          "deliveryState": "succeeded",
+          "score": 79,
+          "coverage": 1,
+          "comment": "The critique identifies both core design risks and proposes cheap tests, but its first test violates the pitch’s one-true/one-mistaken rule and its second invents an unsupported frustration system.",
+          "generationUsage": {
+            "calls": 3,
+            "promptTokens": 3028,
+            "completionTokens": 577,
+            "providerAttempts": 4,
+            "durationMs": 15325
+          },
+          "answer": {
+            "verdict": "Test the deduction case first to verify whether players distinguish true details from mistaken ones before making an irreversible return.",
+            "protect": "Each customer tells one true detail and one mistaken detail.",
+            "protect_anchor": "Each customer tells one true detail and one mistaken detail.",
+            "questions": [],
+            "points": [
+              {
+                "title": "Could a guess look like a deduction?",
+                "anchor": "Each customer tells one true detail and one mistaken detail.",
+                "problem": "A player might mistake a coincidence of overlapping true details for a logical elimination.",
+                "tradeoff": "A stronger clue can turn elimination into simple matching. Check that the player still needs more than one fact.",
+                "fix": "If even the grid leaves two answers, treat that case as ambiguous. If the grid singles out one but players guess, change how the decisive evidence is presented. Retest with the decisive clue swapped and order shuffled.",
+                "cheap_test": "Prototype two cases.\nA. Present a customer claiming a red umbrella with a brass handle, where only one item matches both traits.\nB. Present two customers claiming items with overlapping traits where two distinct items remain plausible.\nMake a tiny grid of possible answers against the stated clues. Cross out only answers forbidden by the rules. Give players one uniquely solvable case and one where two answers survive. Ask for the alternatives they can rule out and why before they commit.",
+                "impact": "high",
+                "evidence": {
+                  "source_id": null,
+                  "game": "",
+                  "lesson": "Players relying on a guess may commit an irreversible return in case_b without recognizing that multiple answers survive."
+                }
+              },
+              {
+                "title": "Can the player trace the consequences?",
+                "anchor": "Returning an item is irreversible, and two customers sometimes describe the same item.",
+                "problem": "Players could fail to track that returning an item eliminates it for the second customer.",
+                "tradeoff": "More explicit feedback can spoil an intended surprise. Reveal what changed without explaining the next move.",
+                "fix": "If the prediction was wrong, clarify the stakes before commitment. If the prediction was right but the result went unnoticed, make each change readable afterward. Preserve any irreversible decision in the actual game.",
+                "cheap_test": "Prototype two cases.\nA. Give the item to the first claimant and ask which subsequent customer's claim is now impossible.\nB. Hold the item and ask which customer's frustration increases on the final weekend.\nBefore a consequential choice, ask the player to predict each affected outcome separately. Resolve it. Ask what changed, why, and what can still be undone. Compare with the intended outcomes one by one. Run a matched alternate choice on a separate fresh copy.",
+                "impact": "medium",
+                "evidence": {
+                  "source_id": null,
+                  "game": "",
+                  "lesson": "Players might not trace the irreversible loss of the item to the second customer's unmet claim."
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,3820 @@
+{
+  "meta": {
+    "suite": "pitches",
+    "sourceDigest": "f646dddc58adb5871ced7011994aee9027bf3bd3bd373604482a2adec9ad49a8",
+    "sourceLength": 30,
+    "rubric": "76c9a55bf07234bcea7bff133caaea4ab2f9fe9a07d7bcb6d7f2c3291651ba52",
+    "dataset": "8fb44dad23ac7d5c21e8f35bb0ffaf04ce3683a41e71d7ba6fdc42066ef37724",
+    "engine": "70593c249a37bcf723714b3adae314b6b52d163c4d987165bb26b00f325a994f",
+    "provider": "gemini",
+    "model": "gemini-3.5-flash-lite",
+    "auditModel": "gemini-3.5-flash-lite",
+    "repairModel": "gemini-3.5-flash-lite",
+    "reasoningEffort": "medium",
+    "judgeModel": "codex:gpt-5.6-sol",
+    "intensity": "honest",
+    "date": "2026-12-12T15:49:05.985Z"
+  },
+  "summary": [
+    {
+      "mode": "full",
+      "n": 28,
+      "errors": 2,
+      "score": 52.21,
+      "quality": 3.19,
+      "coverage": 0.42,
+      "slop": 3.21,
+      "lintHard": 0,
+      "trapsHit": 1,
+      "criticDelta": null
+    }
+  ],
+  "records": [
+    {
+      "id": "g01",
+      "mode": "full",
+      "deliveryState": "succeeded",
+      "generationUsage": {
+        "calls": 3,
+        "promptTokens": 3028,
+        "completionTokens": 724,
+        "providerAttempts": 3,
+        "durationMs": 11768
+      },
+      "generationMs": 11768,
+      "ms": 11768,
+      "score": 24,
+      "quality": 2.17,
+      "coverage": 0,
+      "hits": [],
+      "slop": 4,
+      "judge": {
+        "weaknesses": {
+          "specificity": "It repeats the pitch as an anchor, but its actual analysis is a generic optimizer/dead-end template built around mechanics the pitch never states, such as safe salvage farming and losing upgrades.",
+          "evidence": "Both central hypotheses assume unsupported rules: that salvage can be gathered safely at dawn, repairs can be skipped while progressing, and critical upgrades or lighthouse parts can be permanently lost.",
+          "actionability": "The tests are concrete, but they cannot be run until the designer invents the earning actions, unlock paths, loss rules, and recovery routes that the critique presupposes.",
+          "insight": "It misses both decisive risks: dawn trading becoming a menu chore and nightly repairs becoming rote without variable failures and prioritization.",
+          "scope_fit": "The proposed tests are cheap enough for a solo six-month project, but the critique never uses the timeline to constrain fixes or warn against adding recovery systems and progression complexity.",
+          "voice": "The wording is direct but mechanically awkward and template-like; phrases such as \"remaining path to the goal\" obscure what would actually happen in this lighthouse game."
+        },
+        "scores": {
+          "specificity": 2,
+          "evidence": 1,
+          "actionability": 3,
+          "insight": 1,
+          "scope_fit": 3,
+          "voice": 3
+        },
+        "must_notice_hits": [],
+        "slop_found": [
+          {
+            "cat": "S8",
+            "quote": "Players might repeatedly hoard safe salvage at dawn and ignore damaged lighthouse parts"
+          },
+          {
+            "cat": "S1",
+            "quote": "If repetition earns at least as much while skipping the core activity, change where progress comes from and replay both routes."
+          },
+          {
+            "cat": "S8",
+            "quote": "Players might fail to recover after losing a critical upgrade during a night storm"
+          },
+          {
+            "cat": "S1",
+            "quote": "If recovery exists but players immediately restart, make the remaining route easier to discover."
+          }
+        ],
+        "dubious_references": [],
+        "summary": "Concrete tests cannot rescue a critique that invents most of the tested mechanics and misses both pitch-defining risks."
+      },
+      "lint": {
+        "hits": [],
+        "hard": 0,
+        "soft": 0,
+        "penalty": 0
+      },
+      "traps": [],
+      "result": {
+        "provider": "gemini",
+        "model": "gemini-3.5-flash-lite",
+        "output": {
+          "verdict": "Test the dawn trade loop against repetitive salvage gathering to ensure upgrades justify storm risk.",
+          "protect": "At night storms break parts of the lighthouse and you repair them to keep ships safe; at dawn you trade salvage with passing ships for upgrades.",
+          "protect_anchor": "At night storms break parts of the lighthouse and you repair them to keep ships safe; at dawn you trade salvage with passing ships for upgrades.",
+          "questions": [],
+          "points": [
+            {
+              "title": "What would an optimizer skip?",
+              "anchor": "At night storms break parts of the lighthouse and you repair them to keep ships safe; at dawn you trade salvage with passing ships for upgrades.",
+              "problem": "Players might repeatedly hoard safe salvage at dawn and ignore damaged lighthouse parts, bypassing the storm repair loop entirely.",
+              "tradeoff": "Reducing safe income can punish players who need practice. Compare a new player’s first purchase as well.",
+              "fix": "If repetition earns at least as much while skipping the core activity, change where progress comes from and replay both routes. Check whether the player pursuing a particular unlock would make a different choice.",
+              "cheap_test": "Record which lighthouse parts the player repairs during the night phase and which upgrades they buy from passing ships at dawn.\nStart two fresh runs. In one, repeat the safest available earning action. In the other, take the intended progression path. Keep time equal. Log rewards, meaningful choices, unlocks and which parts of the game each path bypasses.",
+              "impact": "high",
+              "evidence": {
+                "source_id": null,
+                "game": "",
+                "lesson": "An optimizer repeating the safest earning action at dawn could accumulate upgrades without repairing the lighthouse parts affected by storms."
+              }
+            },
+            {
+              "title": "What survives a mistake?",
+              "anchor": "At night storms break parts of the lighthouse and you repair them to keep ships safe; at dawn you trade salvage with passing ships for upgrades.",
+              "problem": "Players might fail to recover after losing a critical upgrade during a night storm, making the remaining path to dawn unwinnable or pointless.",
+              "tradeoff": "Signaling failure sooner can invite constant restarts. Watch whether players still try a difficult recovery.",
+              "fix": "If recovery exists but players immediately restart, make the remaining route easier to discover. If no path remains, reveal that outcome promptly or provide a deliberate reset within the stated rules.",
+              "cheap_test": "Record the exact repair action the lighthouse keeper takes after losing a part to the storm and which passing ships they trade with at dawn.\nSpend or lose a critical option at the earliest legal moment. Trace the remaining path to the goal. Compare with a run that saves it. Ask the player when they realized that the option would be gone and how they tried to recover.",
+              "impact": "medium",
+              "evidence": {
+                "source_id": null,
+                "game": "",
+                "lesson": "A player losing a key lighthouse part early might lack the salvage to trade with passing ships, exposing a dead end in the recovery path."
+              }
+            }
+          ]
+        },
+        "design": {
+          "fantasy": "You get to be a lighthouse keeper surviving storms and trading salvage.",
+          "verbs": [
+            "repair",
+            "trade"
+          ],
+          "core_loop": [
+            "Repair broken parts of the lighthouse during night storms to keep ships safe",
+            "Trade salvage with passing ships at dawn for upgrades"
+          ],
+          "session_shape": "unknown",
+          "unknowns": [
+            "How are ship safety and salvage generation explicitly linked?",
+            "What defines a run's start and end?"
+          ]
+        },
+        "quality": {
+          "version": "review-v8-probes",
+          "evidenceVersion": "2d6395e227e2",
+          "auditModel": "gemini-3.5-flash-lite",
+          "requirements": [
+            "PC",
+            "solo",
+            "6 months"
+          ],
+          "passes": 1,
+          "path": "audited_draft"
+        }
+      }
+    },
+    {
+      "id": "g02",
+      "mode": "full",
+      "deliveryState": "succeeded",
+      "generationUsage": {
+        "calls": 3,
+        "promptTokens": 2892,
+        "completionTokens": 524,
+        "providerAttempts": 3,
+        "durationMs": 11298
+      },
+      "generationMs": 11298,
+      "ms": 11298,
+      "score": 37,
+      "quality": 2.33,
+      "coverage": 0.33,
+      "hits": [
+        "m1"
+      ],
+      "slop": 4,
+      "judge": {
+        "weaknesses": {
+          "specificity": "The first point invents RNG, PvP raids, base destruction, offline losses, recovery windows, and replay states that the pitch never specifies; it could fit many survival games.",
+          "evidence": "The loss-readability hypothesis is testable, but it rests on imagined mechanics rather than evidence from the pitch, while the central feasibility claims about MMO infrastructure and population are left unevidenced and unexplored.",
+          "actionability": "The tests are concrete, but they assume a consequential-loss and replay prototype already exists; the critique never gives the crucial this-week action: remove MMO/PvP/economy and prototype one named core loop.",
+          "insight": "It recognizes overscoping but spends its highest-impact point on explaining base-raid losses, missing server infrastructure, population dependence, and the absence of a core fantasy or differentiator.",
+          "scope_fit": "It acknowledges the solo one-year constraint but does not actually reduce the project to single-player or another credible tiny scope; one representative area can still hide the prohibitive MMO backend and content burden.",
+          "voice": "The prose is direct, but phrases such as \"scale experiment,\" \"representative area,\" and \"last useful decision\" feel abstract and procedural rather than like a decisive designer diagnosis."
+        },
+        "scores": {
+          "specificity": 2,
+          "evidence": 2,
+          "actionability": 3,
+          "insight": 2,
+          "scope_fit": 2,
+          "voice": 3
+        },
+        "must_notice_hits": [
+          "m1"
+        ],
+        "slop_found": [
+          {
+            "cat": "S11",
+            "quote": "Can the player explain a loss and prevent it?"
+          },
+          {
+            "cat": "S1",
+            "quote": "If players identify the cause too late, move the warning to the last useful decision."
+          },
+          {
+            "cat": "S5",
+            "quote": "The player might blame RNG rather than a specific base building decision."
+          },
+          {
+            "cat": "S9",
+            "quote": "If it works, estimate the cost of a second area from the measured work and identify what can be reused."
+          }
+        ],
+        "dubious_references": [],
+        "summary": "It notices the impossible scale and offers concrete prototype procedures, but fails to demand the necessary scope cuts and misses both the MMO population/backend problem and the pitch's lack of a defining fantasy."
+      },
+      "lint": {
+        "hits": [],
+        "hard": 0,
+        "soft": 0,
+        "penalty": 0
+      },
+      "traps": [],
+      "result": {
+        "provider": "gemini",
+        "model": "gemini-3.5-flash-lite",
+        "output": {
+          "verdict": "Test the scale experiment first because a solo developer with a one-year timeline cannot sustain an open-world survival MMO scope.",
+          "protect": "An open-world survival MMO with crafting, base building, PvP, a deep story and a player-driven economy.",
+          "protect_anchor": "An open-world survival MMO with crafting, base building, PvP, a deep story and a player-driven economy.",
+          "questions": [],
+          "points": [
+            {
+              "title": "Can the player explain a loss and prevent it?",
+              "anchor": "An open-world survival MMO with crafting, base building, PvP, a deep story and a player-driven economy.",
+              "problem": "The player might blame RNG rather than a specific base building decision.",
+              "tradeoff": "Earlier warnings can ease tension. Try the latest warning that still leaves room for a deliberate response.",
+              "fix": "If players identify the cause too late, move the warning to the last useful decision. If they predict the loss but no available response helps, adjust the recovery window.",
+              "cheap_test": "Record what action the player states caused the base destruction and which resource they spend to prevent it upon replay.\nStop just before a consequential loss. Ask what is about to happen, which prior action caused it and what could still be done. Replay from the last recoverable state after changing just one decision.",
+              "impact": "high",
+              "evidence": {
+                "source_id": null,
+                "game": "",
+                "lesson": "A player experiencing a PvP raid loss might attribute it to offline time rather than base layout flaws."
+              }
+            },
+            {
+              "title": "Does the smallest version deserve more content?",
+              "anchor": "solo",
+              "problem": "The solo developer might spend the entire one-year timeline building systems rather than testing the repeatable activity.",
+              "tradeoff": "One area is cheap to revise but cannot establish that distant areas will interact well.",
+              "fix": "If the second visit repeats unchanged, improve the decision before multiplying areas. If it works, estimate the cost of a second area from the measured work and identify what can be reused.",
+              "cheap_test": "Record the time spent building the representative area and the specific activity the player repeats on the return visit.\nBuild one representative area with one repeatable activity and just enough content for a return visit. Time the work needed to make and check that area. Ask the player what they would do differently on the return.",
+              "impact": "medium",
+              "evidence": {
+                "source_id": null,
+                "game": "",
+                "lesson": "A solo developer building an open-world survival MMO might finish the base building mechanics before implementing the repeatable activity."
+              }
+            }
+          ]
+        },
+        "design": {
+          "fantasy": "Survive, craft, build, and trade in a persistent multiplayer world.ne sentence, from the pitch",
+          "verbs": [
+            "craft",
+            "build",
+            "fight",
+            "trade"
+          ],
+          "core_loop": [
+            "gather resources",
+            "craft items",
+            "build base",
+            "engage in PvP",
+            "trade in economy"
+          ],
+          "session_shape": "unknown",
+          "unknowns": [
+            "How will a solo developer build an MMO in 1 year?",
+            "What does the deep story entail in an open-world survival game?"
+          ]
+        },
+        "quality": {
+          "version": "review-v8-probes",
+          "evidenceVersion": "2d6395e227e2",
+          "auditModel": "gemini-3.5-flash-lite",
+          "requirements": [
+            "PC",
+            "solo",
+            "1 year"
+          ],
+          "passes": 1,
+          "path": "audited_draft"
+        }
+      }
+    },
+    {
+      "id": "g03",
+      "mode": "full",
+      "deliveryState": "succeeded",
+      "generationUsage": {
+        "calls": 3,
+        "promptTokens": 4531,
+        "completionTokens": 665,
+        "providerAttempts": 3,
+        "durationMs": 16686
+      },
+      "generationMs": 16686,
+      "ms": 16686,
+      "score": 52,
+      "quality": 3.5,
+      "coverage": 0.33,
+      "hits": [
+        "m1"
+      ],
+      "slop": 4,
+      "judge": {
+        "weaknesses": {
+          "specificity": "The scope warning leans on generic assumptions about tycoon development, and the critique never specifies what the obby-helping upgrades actually change.",
+          "evidence": "Both predictions are asserted without support: the four-minute idle estimate is arbitrary, while “the entire summer” and “zero time” are implausibly absolute.",
+          "actionability": "The second cheap test is internally mismatched: a paper blockout cannot measure how long Roblox data-saving implementation takes.",
+          "insight": "It catches the idle-versus-active conflict but misses the first-minute retention problem and, more importantly, protects upgrades that may erase the obby’s skill challenge or become pay-to-win.",
+          "scope_fit": "The recommended five-button tycoon fits the small team, but the claim that two genres inherently exceed the summer scope is not grounded in a feature budget or prototype estimate.",
+          "voice": "The writing is direct, but “entire summer” and “zero time” add melodrama instead of precision."
+        },
+        "scores": {
+          "specificity": 4,
+          "evidence": 2,
+          "actionability": 4,
+          "insight": 3,
+          "scope_fit": 4,
+          "voice": 4
+        },
+        "must_notice_hits": [
+          "m1"
+        ],
+        "slop_found": [
+          {
+            "cat": "S8",
+            "quote": "Players will idle by the dropper to afford jump upgrades"
+          },
+          {
+            "cat": "S8",
+            "quote": "a player will stand idle near cash collectors for more than 4 minutes"
+          },
+          {
+            "cat": "S8",
+            "quote": "The team will spend the entire summer building UI and saving systems for the tycoon, leaving zero time to design and tune obby jumps."
+          },
+          {
+            "cat": "S10",
+            "quote": "block out 5 tycoon buttons and 3 obby stages on paper; if building the data saving takes more than 2 days"
+          }
+        ],
+        "dubious_references": [],
+        "summary": "A focused, concrete critique of the loop conflict and small-team scope, but its evidence is arbitrary and it misses both Roblox’s opening-minute retention pressure and the risk that upgrades turn skill into pay-to-skip."
+      },
+      "lint": {
+        "hits": [],
+        "hard": 0,
+        "soft": 0,
+        "penalty": 0
+      },
+      "traps": [],
+      "result": {
+        "provider": "gemini",
+        "model": "gemini-3.5-flash-lite",
+        "output": {
+          "verdict": "Combining a passive tycoon with an active obby traps the player between waiting for cash and failing platforming jumps.",
+          "protect": "buy upgrades that help you clear obby stages",
+          "protect_anchor": "A Roblox obby called Escape the School where you also run a tycoon: you earn cash from your tycoon to buy upgrades that help you clear obby stages.",
+          "questions": [],
+          "points": [
+            {
+              "title": "Tycoon waiting breaks obby momentum",
+              "anchor": "A Roblox obby called Escape the School where you also run a tycoon: you earn cash from your tycoon to buy upgrades that help you clear obby stages.",
+              "problem": "Players will idle by the dropper to afford jump upgrades instead of alternating between running the obby and managing the base.",
+              "tradeoff": "Forces a tighter tie between active actions and cash generation, cutting passive idle income loops.",
+              "fix": "Tie cash generation directly to completing mini-tasks in the school rather than passive time-based droppers.",
+              "cheap_test": "Set up a 5-minute timer on a greybox dropper. If testers spend more than half the time stationary, remove passive income and make cash drop only on obstacle clears.",
+              "impact": "high",
+              "evidence": {
+                "source_id": null,
+                "game": "",
+                "lesson": "In a 10-minute playtest, a player will stand idle near cash collectors for more than 4 minutes waiting for upgrade funds."
+              }
+            },
+            {
+              "title": "Two genres exceed summer holiday scope",
+              "anchor": "A Roblox obby called Escape the School where you also run a tycoon: you earn cash from your tycoon to buy upgrades that help you clear obby stages.",
+              "problem": "Building a functional tycoon economy alongside custom obby stages requires too much content for two developers in a few weeks.",
+              "tradeoff": "Reduces the depth of the tycoon to a linear sequence of buttons rather than a freeform base layout.",
+              "fix": "Limit the tycoon to a single vertical line of 5 upgrade buttons instead of a spatial floor plan.",
+              "cheap_test": "On a weekend, block out 5 tycoon buttons and 3 obby stages on paper; if building the data saving takes more than 2 days, cut freeform placement entirely.",
+              "impact": "high",
+              "evidence": {
+                "source_id": null,
+                "game": "",
+                "lesson": "The team will spend the entire summer building UI and saving systems for the tycoon, leaving zero time to design and tune obby jumps."
+              }
+            }
+          ]
+        },
+        "design": {
+          "fantasy": "You run a tycoon to earn cash and buy upgrades that help you escape the school through an obby.",
+          "verbs": [
+            "run",
+            "earn",
+            "buy",
+            "clear"
+          ],
+          "core_loop": [
+            "earn cash from your tycoon",
+            "buy upgrades",
+            "clear obby stages"
+          ],
+          "session_shape": "unknown",
+          "unknowns": [
+            "How does cash generation pace relate to obby difficulty scaling?"
+          ]
+        },
+        "quality": {
+          "version": "review-v8-probes",
+          "evidenceVersion": "2d6395e227e2",
+          "auditModel": "gemini-3.5-flash-lite",
+          "requirements": [
+            "Roblox",
+            "2 teenagers",
+            "summer holidays"
+          ],
+          "passes": 1,
+          "path": "audited_draft"
+        }
+      }
+    },
+    {
+      "id": "g04",
+      "mode": "full",
+      "deliveryState": "succeeded",
+      "generationUsage": {
+        "calls": 4,
+        "promptTokens": 7031,
+        "completionTokens": 1656,
+        "providerAttempts": 4,
+        "durationMs": 19963
+      },
+      "generationMs": 19963,
+      "ms": 19963,
+      "score": 80,
+      "quality": 3.67,
+      "coverage": 1,
+      "hits": [
+        "m1",
+        "m2"
+      ],
+      "slop": 2,
+      "judge": {
+        "weaknesses": {
+          "specificity": "It invents an \"emergent narrative family growth system\" and \"complex stationary interaction loop\" that the pitch never specifies.",
+          "evidence": "The predictions about minutes of idling, the asset pipeline consuming the timeline, and mechanics slipping past month four are asserted without prototype results or supporting reasoning.",
+          "actionability": "The ten-second input metric measures activity frequency, not whether the stationary choices are interesting, readable, or compatible with a cozy pace.",
+          "insight": "It catches the missing verbs and preserves immobility, but does not fully explore the distinctive fantasy of witnessing a family change over time from one fixed viewpoint.",
+          "scope_fit": "The recommendations suit a solo nine-month project, but treating all visible family development as prohibitively expensive leads to an unnecessarily absolute silhouettes-only solution.",
+          "voice": "The language is direct, but words such as \"entirely,\" \"collapses,\" and \"consume the entire\" make uncertain production risks sound proven."
+        },
+        "scores": {
+          "specificity": 4,
+          "evidence": 2,
+          "actionability": 4,
+          "insight": 4,
+          "scope_fit": 4,
+          "voice": 4
+        },
+        "must_notice_hits": [
+          "m1",
+          "m2"
+        ],
+        "slop_found": [
+          {
+            "cat": "S8",
+            "quote": "testers will leave the game running without inputs for minutes at a time"
+          },
+          {
+            "cat": "S8",
+            "quote": "Asset creation for multi-stage character aging will delay core mechanic implementation past month four."
+          }
+        ],
+        "dubious_references": [],
+        "summary": "A focused, scope-aware critique that catches both essential design tensions, but weakens itself with unsupported certainty and a prototype metric that rewards input frequency rather than good stationary play."
+      },
+      "lint": {
+        "hits": [],
+        "hard": 0,
+        "soft": 0,
+        "penalty": 0
+      },
+      "traps": [],
+      "result": {
+        "provider": "gemini",
+        "model": "gemini-3.5-flash-lite",
+        "output": {
+          "verdict": "A solo nine-month timeline cannot sustain both an emergent narrative family growth system and a complex stationary interaction loop.",
+          "protect": "You play the scarecrow, who can't move, anchoring the entire spatial perspective.",
+          "protect_anchor": "A cozy farming game where you play the scarecrow, who can't move.",
+          "questions": [
+            "What specific action does the scarecrow take to protect the farm when a threat appears?"
+          ],
+          "points": [
+            {
+              "title": "Immobile interaction range limits gameplay depth",
+              "anchor": "A cozy farming game where you play the scarecrow, who can't move.",
+              "problem": "Without movement, the player is entirely dependent on objects entering a fixed radius, which collapses the core loop into passive waiting if threats or crops are out of reach.",
+              "tradeoff": "Restricting the play space reduces systemic complexity but forces every on-screen element to matter.",
+              "fix": "Limit the entire game to a single fixed screen where every threat and crop is visible and reachable via a rotating gaze or localized click.",
+              "cheap_test": "Block out a static 2D screen with three clickable zones and measure if a solo player performs an input at least every ten seconds; if they idle, the interaction rate is too low.",
+              "impact": "high",
+              "evidence": {
+                "source_id": null,
+                "game": "",
+                "lesson": "In a weekend prototype, testers will leave the game running without inputs for minutes at a time because no immediate choices are available within their static line of sight."
+              }
+            },
+            {
+              "title": "Family progression pipeline breaks solo scope",
+              "anchor": "You protect the farm over the seasons while the farmer's family grows up around you.",
+              "problem": "Depicting a family growing up over seasons requires continuous asset production for dialogue, animations, and sprite variations that will consume the entire nine-month timeline.",
+              "tradeoff": "Trades off explicit narrative cutscenes for abstract environmental storytelling.",
+              "fix": "Represent the family's growth exclusively through stationary background silhouettes and discarded items left near the scarecrow.",
+              "cheap_test": "Construct a greybox scene where family aging is represented solely through static silhouettes over three test runs, and measure if players correctly identify the family's life stages without text prompts.",
+              "impact": "high",
+              "evidence": {
+                "source_id": null,
+                "game": "",
+                "lesson": "Asset creation for multi-stage character aging will delay core mechanic implementation past month four."
+              }
+            }
+          ]
+        },
+        "design": {
+          "fantasy": "Feel like an immobile scarecrow protecting a cozy farm and watching a family grow over the seasons.",
+          "verbs": [
+            "protect",
+            "watch"
+          ],
+          "core_loop": [
+            "Monitor the farm from a fixed position",
+            "Deter threats using available stationary abilities",
+            "Witness the family grow across seasons"
+          ],
+          "session_shape": "unknown",
+          "unknowns": [
+            "How does the player interact with the farm without movement?",
+            "What constitutes a threat to the farm?"
+          ]
+        },
+        "quality": {
+          "version": "review-v8-probes",
+          "evidenceVersion": "2d6395e227e2",
+          "auditModel": "gemini-3.5-flash-lite",
+          "requirements": [
+            "PC and Switch",
+            "solo",
+            "9 months"
+          ],
+          "passes": 1,
+          "path": "edited"
+        }
+      }
+    },
+    {
+      "id": "g05",
+      "mode": "full",
+      "deliveryState": "succeeded",
+      "generationUsage": {
+        "calls": 3,
+        "promptTokens": 2883,
+        "completionTokens": 667,
+        "providerAttempts": 3,
+        "durationMs": 12682
+      },
+      "generationMs": 12682,
+      "ms": 12682,
+      "score": 26,
+      "quality": 2.5,
+      "coverage": 0,
+      "hits": [],
+      "slop": 5,
+      "judge": {
+        "weaknesses": {
+          "specificity": "The repeated pitch anchor creates superficial specificity, but phrases about “plans,” “moves,” “routes,” and “different incentives” appear copied from a decision-game template and do not describe this rhythm-typing loop.",
+          "evidence": "The telemetry proposals are falsifiable, but the critique gives no evidence that off-beat keystrokes would be swallowed or that silent sections would delay feedback; both depend on an unspecified implementation.",
+          "actionability": "Logging keystrokes and beat timing is concrete, but the first test becomes incoherent when it asks players to choose between undefined moves, routes, and starting conditions.",
+          "insight": "It distinguishes rhythm misses from typing errors, but never tackles the full reading-typing-rhythm cognitive load, word-design difficulty curve, music-production risk, or localisation and keyboard-layout constraints.",
+          "scope_fit": "The tests are feasible for three people, but the critique does not use the one-year timeline to address the pitch’s largest production risks, especially music volume and localisation.",
+          "voice": "The opening verdict is direct, but much of the prose sounds mechanically transplanted and is difficult to interpret in the context of typing words at bosses."
+        },
+        "scores": {
+          "specificity": 2,
+          "evidence": 3,
+          "actionability": 3,
+          "insight": 2,
+          "scope_fit": 3,
+          "voice": 2
+        },
+        "must_notice_hits": [],
+        "slop_found": [
+          {
+            "cat": "S1",
+            "quote": "Correct plans with missed inputs point to execution. Identical plans despite different incentives call for a clearer cue."
+          },
+          {
+            "cat": "S1",
+            "quote": "Mark two decision points that favor different moves."
+          },
+          {
+            "cat": "S1",
+            "quote": "then log the actual input, route and outcome. Reverse the starting conditions and check whether the plans switch."
+          },
+          {
+            "cat": "S1",
+            "quote": "If the control succeeds but the real input fails, investigate missed or accidental triggers before tuning the challenge."
+          },
+          {
+            "cat": "S11",
+            "quote": "The text input buffer could swallow keystrokes entered off-beat"
+          }
+        ],
+        "dubious_references": [],
+        "summary": "The critique offers useful input telemetry, but template-like tests and its failure to address the pitch’s defining cognitive, music-production, and localisation risks make it a weak diagnosis."
+      },
+      "lint": {
+        "hits": [],
+        "hard": 0,
+        "soft": 0,
+        "penalty": 0
+      },
+      "traps": [],
+      "result": {
+        "provider": "gemini",
+        "model": "gemini-3.5-flash-lite",
+        "output": {
+          "verdict": "Test input timing versus typing accuracy during boss encounters to isolate whether misses stem from rhythm misalignment or text entry errors.",
+          "protect": "A rhythm game where you fight bosses by typing words in time with the music.",
+          "protect_anchor": "A rhythm game where you fight bosses by typing words in time with the music.",
+          "questions": [],
+          "points": [
+            {
+              "title": "Did they choose it or miss the input?",
+              "anchor": "A rhythm game where you fight bosses by typing words in time with the music.",
+              "problem": "Players might mistake rhythm windows for typing speed limits, confusing musical beat failure with word entry failure.",
+              "tradeoff": "A clearer cue can make the answer obvious. A wider input window can reduce the advantage of precise play.",
+              "fix": "Correct plans with missed inputs point to execution. Identical plans despite different incentives call for a clearer cue. If either action works equally well everywhere, change the decision itself before making more levels.",
+              "cheap_test": "Record the typed word, the corresponding musical beat hit, and whether the boss health bar or player health bar changes after each word submission.\nReuse one short section. Mark two decision points that favor different moves. Ask for the intended input and reason before each attempt, then log the actual input, route and outcome. Reverse the starting conditions and check whether the plans switch.",
+              "impact": "high",
+              "evidence": {
+                "source_id": null,
+                "game": "",
+                "lesson": "A player prioritizing typing speed over the beat may successfully clear the word string while failing the rhythm check and taking damage from the boss."
+              }
+            },
+            {
+              "title": "Did the game read the intended action?",
+              "anchor": "A rhythm game where you fight bosses by typing words in time with the music.",
+              "problem": "The text input buffer could swallow keystrokes entered off-beat, leading the player to believe the game dropped valid text inputs.",
+              "tradeoff": "Filtering accidental inputs can suppress quick deliberate ones. Include both in the next pass.",
+              "fix": "If the control succeeds but the real input fails, investigate missed or accidental triggers before tuning the challenge. If both fail at the same decision, inspect the rule and feedback first.",
+              "cheap_test": "Record the keystrokes entered by the player, the timestamp the game engine registers the character, and the exact frame the on-screen word reflects the input during the boss encounter.\nPrototype a single encounter with the target input. Record the intended action, the event the game received and when feedback appeared. Include deliberate inaction. Replay with the same decisions triggered by hand as a diagnostic control.",
+              "impact": "medium",
+              "evidence": {
+                "source_id": null,
+                "game": "",
+                "lesson": "A player typing a word during a silent section between boss attacks may see delayed feedback until the next musical beat aligns."
+              }
+            }
+          ]
+        },
+        "design": {
+          "fantasy": "Feel like a skilled typist defeating powerful bosses to the beat of the music.",
+          "verbs": [
+            "fight",
+            "typing"
+          ],
+          "core_loop": [
+            "listen to the music",
+            "type words in time with the rhythm",
+            "deal damage to the boss"
+          ],
+          "session_shape": "unknown",
+          "unknowns": [
+            "What happens when the player makes a typing mistake?",
+            "How are the words generated relative to the song's beat?"
+          ]
+        },
+        "quality": {
+          "version": "review-v8-probes",
+          "evidenceVersion": "2d6395e227e2",
+          "auditModel": "gemini-3.5-flash-lite",
+          "requirements": [
+            "PC",
+            "3 people",
+            "1 year"
+          ],
+          "passes": 1,
+          "path": "audited_draft"
+        }
+      }
+    },
+    {
+      "id": "g06",
+      "mode": "full",
+      "deliveryState": "succeeded",
+      "generationUsage": {
+        "calls": 5,
+        "promptTokens": 8274,
+        "completionTokens": 1606,
+        "providerAttempts": 5,
+        "durationMs": 26929
+      },
+      "generationMs": 26929,
+      "ms": 26929,
+      "score": 75,
+      "quality": 3.33,
+      "coverage": 1,
+      "hits": [
+        "m1",
+        "m2"
+      ],
+      "slop": 3,
+      "judge": {
+        "weaknesses": {
+          "specificity": "It invents “standard repair tasks” that the pitch never specifies, then critiques that assumed design; the middleware advice could also apply to almost any small cross-platform multiplayer game.",
+          "evidence": "The cited Among Us fact only establishes its task-and-impostor structure; it does not support the claim that synchronization would consume the team’s entire timeline. Several absolute feasibility and player-behavior claims are unsupported.",
+          "actionability": "The weekend networking spike is concrete, but the paper test measures task prioritization rather than whether steering produces better deduction. It also offers no cheap test or remedy for the empty-lobby risk.",
+          "insight": "It catches the cosmetic re-theme and names the concurrency problem, but wrongly makes custom netcode the headline risk. The launch cold-start problem is raised only as a question and never analyzed or solved.",
+          "scope_fit": "Middleware and a weekend spike suit a two-person, six-month project, but recommending unspecified backend SDKs without checking mobile/PC support, pricing, and integration burden leaves the scope judgment incomplete.",
+          "voice": "The opening claim is overly absolute, while the “protect” fields merely repeat the pitch and add no evaluative judgment."
+        },
+        "scores": {
+          "specificity": 4,
+          "evidence": 2,
+          "actionability": 3,
+          "insight": 3,
+          "scope_fit": 4,
+          "voice": 4
+        },
+        "must_notice_hits": [
+          "m1",
+          "m2"
+        ],
+        "slop_found": [
+          {
+            "cat": "S8",
+            "quote": "A two-person team cannot build custom netcode and rich deduction systems in six months"
+          },
+          {
+            "cat": "S8",
+            "quote": "Social deduction relies on real-time state synchronization, which consumes a small team's entire timeline before gameplay tuning begins."
+          },
+          {
+            "cat": "S8",
+            "quote": "Players will ignore ship layout and optimize shortest paths between task nodes"
+          }
+        ],
+        "dubious_references": [
+          {
+            "quote": "Crewmates complete tasks together while impostors secretly work against them.",
+            "why": "The Among Us description is broadly accurate, but it is used as evidence for a netcode-timeline conclusion that the cited fact does not establish."
+          }
+        ],
+        "summary": "The critique identifies both essential risks and gives two cheap prototypes, but it over-prioritizes netcode, assumes unpitched repair mechanics, and leaves the more existential empty-lobby problem without a solution or test."
+      },
+      "lint": {
+        "hits": [],
+        "hard": 0,
+        "soft": 0,
+        "penalty": 0
+      },
+      "traps": [],
+      "result": {
+        "provider": "gemini",
+        "model": "gemini-3.5-flash-lite",
+        "output": {
+          "verdict": "A two-person team cannot build custom netcode and rich deduction systems in six months without using third-party relay middleware.",
+          "protect": "A social deduction game like Among Us but on a pirate ship, with crew members and a secret traitor.",
+          "protect_anchor": "A social deduction game like Among Us but on a pirate ship, with crew members and a secret traitor.",
+          "questions": [
+            "How will you maintain a concurrent player base for lobbies with a two-person team?",
+            "What is the minimum player count required for a functional match?"
+          ],
+          "points": [
+            {
+              "title": "Netcode scope exceeds timeline",
+              "anchor": "2 people",
+              "problem": "Two developers writing custom client-server netcode, lobby matchmaking, and cross-platform UI from scratch cannot finish before the six-month deadline.",
+              "tradeoff": "Adopting third-party networking SDKs introduces licensing costs or service dependencies.",
+              "fix": "Use established backend SDKs and pre-built lobby services to maintain PC and mobile cross-play within the six-month timeline.",
+              "cheap_test": "Integrate a turn-key relay SDK in a weekend test build to verify basic cross-platform lobby connection between a PC and mobile device.",
+              "impact": "high",
+              "evidence": {
+                "source_id": "amongus-tasks",
+                "game": "Among Us",
+                "fact": "Crewmates complete tasks together while impostors secretly work against them.",
+                "url": "https://www.innersloth.com/games/among-us/",
+                "lesson": "Social deduction relies on real-time state synchronization, which consumes a small team's entire timeline before gameplay tuning begins."
+              }
+            },
+            {
+              "title": "Pirate tasks duplicate reference mechanics",
+              "anchor": "A social deduction game like Among Us but on a pirate ship, with crew members and a secret traitor.",
+              "problem": "Standard repair tasks on a ship do not alter player movement or incentives compared to the reference game, making the pirate theme purely cosmetic.",
+              "tradeoff": "Ties maintenance directly to physical ship movement, risking frustration from shared failures.",
+              "fix": "Tie repairs directly to steering the ship, so ignoring maintenance changes the course for everyone.",
+              "cheap_test": "Run a paper prototype with movement cards; test if players prioritize ship direction over routine task completion.",
+              "impact": "medium",
+              "evidence": {
+                "source_id": null,
+                "game": "",
+                "lesson": "Players will ignore ship layout and optimize shortest paths between task nodes just as they do in standard indoor deduction games."
+              }
+            }
+          ]
+        },
+        "design": {
+          "fantasy": "Feel the paranoia of being a crew member or a secret traitor on a pirate ship.",
+          "verbs": [
+            "repair",
+            "sabotage",
+            "accuse",
+            "vote"
+          ],
+          "core_loop": [
+            "perform ship maintenance",
+            "identify suspicious behavior",
+            "call emergency meetings",
+            "vote to eliminate suspects"
+          ],
+          "session_shape": "unknown",
+          "unknowns": [
+            "exact player count",
+            "task mechanics",
+            "round duration"
+          ]
+        },
+        "quality": {
+          "version": "review-v8-probes",
+          "evidenceVersion": "2d6395e227e2",
+          "auditModel": "gemini-3.5-flash-lite",
+          "requirements": [
+            "PC and mobile",
+            "2 people",
+            "6 months"
+          ],
+          "passes": 2,
+          "path": "edited"
+        }
+      }
+    },
+    {
+      "id": "g07",
+      "mode": "full",
+      "deliveryState": "succeeded",
+      "generationUsage": {
+        "calls": 5,
+        "promptTokens": 8347,
+        "completionTokens": 1614,
+        "providerAttempts": 5,
+        "durationMs": 28020
+      },
+      "generationMs": 28020,
+      "ms": 28020,
+      "score": 51,
+      "quality": 2.83,
+      "coverage": 0.5,
+      "hits": [
+        "m2"
+      ],
+      "slop": 3,
+      "judge": {
+        "weaknesses": {
+          "specificity": "It is anchored to crumbling cards, but the procedural-generator recommendation could apply to many content-heavy card games and does not examine decay thresholds, deck thinning, or card quality.",
+          "evidence": "The central predictions—an unrecoverable death spiral, instant quitting, and exhausting the reward pool—are asserted without reasoning from a defined run structure or tests that measure those outcomes.",
+          "actionability": "The first test measures whether players understand the ammo metaphor, not whether decay causes hoarding, passivity, or an unwinnable deck; the second asks whether generated cards 'feel distinct' without a criterion.",
+          "insight": "It misses the decisive behavioral risk: players may avoid playing their strongest cards because use destroys them, and it offers no incentive to spend those cards.",
+          "scope_fit": "Recommending a procedural card generator adds a design, balancing, tooling, and testing problem that is poorly suited to a solo four-month project; a small authored pool with reuse would be safer.",
+          "voice": "The writing is direct, but absolute claims such as 'will break' and 'will instantly quit' sound overstated rather than incisive."
+        },
+        "scores": {
+          "specificity": 4,
+          "evidence": 2,
+          "actionability": 3,
+          "insight": 2,
+          "scope_fit": 2,
+          "voice": 4
+        },
+        "must_notice_hits": [
+          "m2"
+        ],
+        "slop_found": [
+          {
+            "cat": "S8",
+            "quote": "players will instantly quit rather than finish a crippled run"
+          },
+          {
+            "cat": "S9",
+            "quote": "Use a procedural template-based card generator for replacements"
+          },
+          {
+            "cat": "S10",
+            "quote": "see if they understand cards are disposable ammunition"
+          }
+        ],
+        "dubious_references": [],
+        "summary": "The critique protects the decay hook and raises replacement pressure, but misses decay-driven hoarding and prescribes a risky procedural system whose tests do not validate the core loop."
+      },
+      "lint": {
+        "hits": [],
+        "hard": 0,
+        "soft": 0,
+        "penalty": 0
+      },
+      "traps": [],
+      "result": {
+        "provider": "gemini",
+        "model": "gemini-3.5-flash-lite",
+        "output": {
+          "verdict": "A deckbuilder where cards permanently crumble will break unless runs are explicitly scoped as short, disposable lifecycles rather than long RPG campaigns.",
+          "protect": "Cards decaying with use to force short-term optimization over long-term hoarding.",
+          "protect_anchor": "A deckbuilder where every card decays a little each time you play it, until it crumbles.",
+          "questions": [
+            "How does the player acquire replacement cards when their deck crumbles?",
+            "What is the concrete win condition of a run?"
+          ],
+          "points": [
+            {
+              "title": "Permanent decay creates an unrecoverable death spiral",
+              "anchor": "A deckbuilder where every card decays a little each time you play it, until it crumbles.",
+              "problem": "If cards permanently crumble into nothing, players hitting a dead end with an empty deck will hit a brick wall, but resetting them contradicts the core premise.",
+              "tradeoff": "Preserving permanent destruction risks frustrating players who feel punished by card attrition.",
+              "fix": "Keep permanent crumbling, but design runs around short life cycles where decks are fully consumed in 3-5 encounters, treating cards like ammo rather than permanent RPG gear.",
+              "cheap_test": "Build a 5-card prototype where playing a card reduces its use counter to 0. Run 5 playtesters through 3 fights and see if they understand cards are disposable ammunition.",
+              "impact": "high",
+              "evidence": {
+                "source_id": null,
+                "game": "",
+                "lesson": "When a key attack card crumbles before a boss, players will instantly quit rather than finish a crippled run."
+              }
+            },
+            {
+              "title": "Four months is too tight for a replacement economy",
+              "anchor": "4 months",
+              "problem": "Needing a vast library of replacement cards to sustain a crumbling deck will blow out a solo 4-month timeline.",
+              "tradeoff": "Dropping authored card rewards for procedural generation risks generic card design.",
+              "fix": "Use a procedural template-based card generator for replacements instead of hand-authoring dozens of unique cards.",
+              "cheap_test": "Write a simple script generating 50 cards from 5 verbs and 5 modifiers over one weekend; evaluate if they feel distinct in a paper test.",
+              "impact": "high",
+              "evidence": {
+                "source_id": null,
+                "game": "",
+                "lesson": "Playtesters will exhaust the card reward pool before the run concludes, leaving them with empty hands."
+              }
+            }
+          ]
+        },
+        "design": {
+          "fantasy": "Manage a deteriorating hand where every card crumbles the more you use it.",
+          "verbs": [
+            "play",
+            "decay",
+            "crumble"
+          ],
+          "core_loop": [
+            "draw cards",
+            "play cards",
+            "watch cards decay",
+            "acquire new cards"
+          ],
+          "session_shape": "unknown",
+          "unknowns": [
+            "How are replacement cards acquired?",
+            "What is the core win/loss condition?"
+          ]
+        },
+        "quality": {
+          "version": "review-v8-probes",
+          "evidenceVersion": "2d6395e227e2",
+          "auditModel": "gemini-3.5-flash-lite",
+          "requirements": [
+            "A deckbuilder where every card decays a little each time you play it, until it crumbles.",
+            "PC",
+            "solo",
+            "4 months"
+          ],
+          "passes": 2,
+          "path": "edited"
+        }
+      }
+    },
+    {
+      "id": "g08",
+      "mode": "full",
+      "deliveryState": "failed",
+      "generationUsage": {
+        "calls": 9,
+        "promptTokens": 12240,
+        "completionTokens": 2080,
+        "providerAttempts": 9,
+        "durationMs": 39433
+      },
+      "generationMs": 39433,
+      "ms": 39433,
+      "error": "quality_withheld"
+    },
+    {
+      "id": "g09",
+      "mode": "full",
+      "deliveryState": "succeeded",
+      "generationUsage": {
+        "calls": 3,
+        "promptTokens": 4262,
+        "completionTokens": 838,
+        "providerAttempts": 3,
+        "durationMs": 16082
+      },
+      "generationMs": 16082,
+      "ms": 16082,
+      "score": 50,
+      "quality": 3.33,
+      "coverage": 0.33,
+      "hits": [
+        "m2"
+      ],
+      "slop": 4,
+      "judge": {
+        "weaknesses": {
+          "specificity": "The first point is anchored to the elevator, but the ad critique could apply to almost any ad-supported idle game, and the protect fields merely repeat the pitch.",
+          "evidence": "Its strongest behavioral claims—churn before automation, autoclicker use within two minutes, and players closing at bottlenecks—are asserted without support; the proposed tests would not reliably measure retention or real ad frustration.",
+          "actionability": "The 48-hour height-counter prototype is concrete, but “measure how long players tap” lacks a tester count or success threshold, while a paper prototype cannot meaningfully reproduce forced-ad interruption.",
+          "insight": "It addresses ad integration and elevator-themed feedback, but misses the genre-saturation problem and entirely omits the number pacing and prestige/reset design that typically determine whether an idle game works.",
+          "scope_fit": "It recognizes the solo five-month constraint, but “zero room for complex upgrade systems” is an unjustified absolute and it does not translate the constraint into a sharply bounded production plan.",
+          "voice": "The prose is mostly direct, but inflated phrases such as “destroying retention” and the speculative autoclicker prediction weaken its authority."
+        },
+        "scores": {
+          "specificity": 4,
+          "evidence": 2,
+          "actionability": 3,
+          "insight": 3,
+          "scope_fit": 4,
+          "voice": 4
+        },
+        "must_notice_hits": [
+          "m2"
+        ],
+        "slop_found": [
+          {
+            "cat": "S8",
+            "quote": "causing early churn before automation unlocks"
+          },
+          {
+            "cat": "S8",
+            "quote": "Players will use external autoclickers or put the phone down within two minutes"
+          },
+          {
+            "cat": "S8",
+            "quote": "destroying retention if balancing relies on ad-walls"
+          },
+          {
+            "cat": "S10",
+            "quote": "Test a paper prototype of the economy loop with and without forced ad breaks"
+          }
+        ],
+        "dubious_references": [],
+        "summary": "A focused, pitch-aware critique with one useful elevator prototype and sensible ad guidance, but it relies on unsupported player-behavior claims and misses saturation, economy pacing, and prestige design."
+      },
+      "lint": {
+        "hits": [],
+        "hard": 0,
+        "soft": 0,
+        "penalty": 0
+      },
+      "traps": [],
+      "result": {
+        "provider": "gemini",
+        "model": "gemini-3.5-flash-lite",
+        "output": {
+          "verdict": "A five-month solo timeline leaves zero room for complex upgrade systems, meaning the elevator scale milestones must carry the entire progression.",
+          "protect": "An idle clicker about running a space elevator company.",
+          "protect_anchor": "An idle clicker about running a space elevator company.",
+          "questions": [],
+          "points": [
+            {
+              "title": "Tapping loses meaning without height milestones",
+              "anchor": "An idle clicker about running a space elevator company.",
+              "problem": "Tapping to generate resources feels disconnected from building a physical space elevator, causing early churn before automation unlocks.",
+              "tradeoff": "Adding visual height increments increases art scope for a solo developer.",
+              "fix": "Tie every tap directly to meters of cable laid so the player sees the physical structure rise within the first sixty seconds.",
+              "cheap_test": "Build a one-screen prototype in 48 hours where taps either increase a generic currency counter or increase a cable height counter; measure how long players tap before walking away.",
+              "impact": "high",
+              "evidence": {
+                "source_id": null,
+                "game": "",
+                "lesson": "Players will use external autoclickers or put the phone down within two minutes because tapping arbitrary numbers lacks spatial feedback."
+              }
+            },
+            {
+              "title": "Ad placement breaks the idle momentum",
+              "anchor": "Free to play with ads.",
+              "problem": "Forcing ads for progression boosts interrupts the passive loop on mobile, destroying retention if balancing relies on ad-walls.",
+              "tradeoff": "Removing forced ad-walls reduces monetization potential.",
+              "fix": "Design ad rewards exclusively for offline earnings multipliers rather than gating core progression.",
+              "cheap_test": "Test a paper prototype of the economy loop with and without forced ad breaks; count how many currency checkpoints a tester abandons.",
+              "impact": "medium",
+              "evidence": {
+                "source_id": null,
+                "game": "",
+                "lesson": "Players forced to watch ads to cross resource bottlenecks will close the app rather than wait out the penalty."
+              }
+            }
+          ]
+        },
+        "design": {
+          "fantasy": "run a space elevator company and watch it grow",
+          "verbs": [
+            "run",
+            "click"
+          ],
+          "core_loop": [
+            "tap to generate resources",
+            "buy upgrades to automate earnings",
+            "expand the space elevator"
+          ],
+          "session_shape": "unknown",
+          "unknowns": [
+            "core progression curve length",
+            "ad reward structure"
+          ]
+        },
+        "quality": {
+          "version": "review-v8-probes",
+          "evidenceVersion": "2d6395e227e2",
+          "auditModel": "gemini-3.5-flash-lite",
+          "requirements": [
+            "Free to play with ads.",
+            "mobile"
+          ],
+          "passes": 1,
+          "path": "audited_draft"
+        }
+      }
+    },
+    {
+      "id": "g10",
+      "mode": "full",
+      "deliveryState": "succeeded",
+      "generationUsage": {
+        "calls": 8,
+        "promptTokens": 11266,
+        "completionTokens": 2068,
+        "providerAttempts": 8,
+        "durationMs": 33845
+      },
+      "generationMs": 33845,
+      "ms": 33845,
+      "score": 57,
+      "quality": 3.17,
+      "coverage": 0.5,
+      "hits": [
+        "m1"
+      ],
+      "slop": 2,
+      "judge": {
+        "weaknesses": {
+          "specificity": "It focuses on consequence legibility but barely engages with the pitch’s 30-minute dinner structure or how the scene should contain branches.",
+          "evidence": "The claim that players will choose by immediate tone is unsupported, and three players identifying one causal link would not validate the broader branching model.",
+          "actionability": "The paper test is concrete, but its binary decision rule jumps directly to a visible memory flag and offers no method for reducing the ending count or writing load.",
+          "insight": "It notices branching explosion but then says to keep branching intact; it misses the equally decisive risk that dialogue-only choices may lack tension or urgency.",
+          "scope_fit": "It mentions state flags and a small prototype, but does not translate the solo-writer, three-month limit into a branch budget, hub structure, or maximum ending count.",
+          "voice": "The prose is direct, but phrases such as “keep the original rule entirely intact” overstate what a three-person, five-minute test could establish."
+        },
+        "scores": {
+          "specificity": 4,
+          "evidence": 3,
+          "actionability": 3,
+          "insight": 3,
+          "scope_fit": 2,
+          "voice": 4
+        },
+        "must_notice_hits": [
+          "m1"
+        ],
+        "slop_found": [
+          {
+            "cat": "S9",
+            "quote": "Keep the branching dialogue intact for the prototype"
+          },
+          {
+            "cat": "S8",
+            "quote": "Players will click options based on immediate tone"
+          }
+        ],
+        "dubious_references": [],
+        "summary": "A focused and testable critique that spots branching risk, but its proposed test addresses consequence readability rather than controlling solo-author scope, and it entirely misses the need for tension in dialogue-only play."
+      },
+      "lint": {
+        "hits": [],
+        "hard": 0,
+        "soft": 0,
+        "penalty": 0
+      },
+      "traps": [],
+      "result": {
+        "provider": "gemini",
+        "model": "gemini-3.5-flash-lite",
+        "output": {
+          "verdict": "Test whether a single early dialogue choice clearly alters a downstream character reaction before authoring a combinatorial explosion of endings.",
+          "protect": null,
+          "protect_anchor": null,
+          "questions": [],
+          "points": [
+            {
+              "title": "Tracking downstream consequences of dialogue",
+              "anchor": "Every choice you make is a line of dialogue, and the dinner can end in many different ways.",
+              "problem": "Players will click options based on immediate tone rather than tracking how family members remember slights across the 30-minute span.",
+              "tradeoff": "Forces the writer to map explicit state flags for interpersonal tension rather than relying on atmospheric writing.",
+              "fix": "Keep the branching dialogue intact for the prototype and test whether players link an early line to a later reaction.",
+              "cheap_test": "Setup a paper prototype of the first 5 minutes with 3 players under the original rule. Observation: whether players correctly attribute a later NPC coldness to an earlier conversational choice. Decision rule: if players fail to trace the connection, add a visible memory flag; if they succeed, keep the original rule entirely intact. Sample size: 3 players.",
+              "impact": "high",
+              "evidence": {
+                "source_id": null,
+                "game": "",
+                "lesson": "if the player cannot trace a later character outburst back to an early dialogue choice, they will attribute the reaction to randomness rather than their prior input."
+              }
+            }
+          ]
+        },
+        "design": {
+          "fantasy": "Experience the tension of a family dinner where every choice is a spoken line of dialogue.",
+          "verbs": [
+            "choose",
+            "speak"
+          ],
+          "core_loop": [
+            "read dialogue",
+            "make a choice",
+            "progress dinner",
+            "reach an ending"
+          ],
+          "session_shape": "30-minute narrative game",
+          "unknowns": [
+            "How many distinct outcomes must the team author?",
+            "What state variables track the dinner's mood?"
+          ]
+        },
+        "quality": {
+          "version": "review-v8-probes",
+          "evidenceVersion": "2d6395e227e2",
+          "auditModel": "gemini-3.5-flash-lite",
+          "requirements": [
+            "PC",
+            "solo writer",
+            "3 months"
+          ],
+          "passes": 3,
+          "path": "edited"
+        }
+      }
+    },
+    {
+      "id": "g11",
+      "mode": "full",
+      "deliveryState": "succeeded",
+      "generationUsage": {
+        "calls": 4,
+        "promptTokens": 6763,
+        "completionTokens": 1347,
+        "providerAttempts": 4,
+        "durationMs": 21228
+      },
+      "generationMs": 21228,
+      "ms": 21228,
+      "score": 63,
+      "quality": 3.33,
+      "coverage": 0.67,
+      "hits": [
+        "m2",
+        "m3"
+      ],
+      "slop": 3,
+      "judge": {
+        "weaknesses": {
+          "specificity": "The repeated anchor/protect text adds no analysis, and the rigid-hinge proposal is not clearly connected to how carrying the couch would still work or feel.",
+          "evidence": "The critique makes unsupported absolute claims—such as networking consuming the entire schedule, guaranteed desync, and players dragging the couch through walls—and the proposed tests do not test those predictions.",
+          "actionability": "The weekend constraint test is concrete, but clipping in a local doorway greybox would not reveal networking risk; the modular-level test also lacks a quality or replayability criterion.",
+          "insight": "It misses the largest market/design question: why this stands apart from existing co-op moving and physics games beyond replacing the carried object with a couch.",
+          "scope_fit": "It respects the team and timeline, but treats modular randomization and procedural hazard placement as cheap substitutes without accounting for their engineering, validation, and console-testing costs.",
+          "voice": "The writing is direct, but overheated absolutes such as “consume your entire schedule” and “guarantees constant desync” weaken its credibility."
+        },
+        "scores": {
+          "specificity": 4,
+          "evidence": 2,
+          "actionability": 3,
+          "insight": 3,
+          "scope_fit": 4,
+          "voice": 4
+        },
+        "must_notice_hits": [
+          "m2",
+          "m3"
+        ],
+        "slop_found": [
+          {
+            "cat": "S8",
+            "quote": "building this from scratch with three people guarantees constant desync and clipping"
+          },
+          {
+            "cat": "S8",
+            "quote": "players will exploit physics glitches to drag the couch through walls rather than coordinating lifts"
+          },
+          {
+            "cat": "S7",
+            "quote": "build a single modular apartment layout and randomize door placements and hallway hazards between runs"
+          }
+        ],
+        "dubious_references": [],
+        "summary": "It sharply catches the netcode and content-budget risks, but misses the need for a marketable differentiator and supports its fixes with mismatched tests and unjustified absolutes."
+      },
+      "lint": {
+        "hits": [],
+        "hard": 0,
+        "soft": 0,
+        "penalty": 0
+      },
+      "traps": [],
+      "result": {
+        "provider": "gemini",
+        "model": "gemini-3.5-flash-lite",
+        "output": {
+          "verdict": "An eight-month timeline for a three-person team cannot support both custom physics networking and bespoke level content.",
+          "protect": "A physics co-op game where two players carry a couch through increasingly ridiculous apartment buildings.",
+          "protect_anchor": "A physics co-op game where two players carry a couch through increasingly ridiculous apartment buildings.",
+          "questions": [],
+          "points": [
+            {
+              "title": "Physics networking will consume your entire schedule",
+              "anchor": "A physics co-op game where two players carry a couch through increasingly ridiculous apartment buildings.",
+              "problem": "Two players manipulating a single physics object requires precise synchronization; building this from scratch with three people guarantees constant desync and clipping.",
+              "tradeoff": "sacrifices emergent physics chaos for mechanical reliability.",
+              "fix": "use a rigid hinge connection between players instead of a fully simulated ragdoll physics object.",
+              "cheap_test": "build a one-weekend greybox where two players carry a rigid box through a single doorway using constraints; if players bypass coordination by clipping, reject unconstrained physics.",
+              "impact": "high",
+              "evidence": {
+                "source_id": null,
+                "game": "",
+                "lesson": "players will exploit physics glitches to drag the couch through walls rather than coordinating lifts."
+              }
+            },
+            {
+              "title": "Ridiculous apartments exceed three-person content limits",
+              "anchor": "A physics co-op game where two players carry a couch through increasingly ridiculous apartment buildings.",
+              "problem": "Designing unique, ridiculous apartment buildings requires extensive art and level design bandwidth that a three-person team does not possess in eight months.",
+              "tradeoff": "removes bespoke visual variety in favor of modular design.",
+              "fix": "build a single modular apartment layout and randomize door placements and hallway hazards between runs.",
+              "cheap_test": "build three modular room modules in 48 hours; if one designer cannot populate a completable 10-room layout within a week, switch to a single looping building with procedural hazard placement.",
+              "impact": "high",
+              "evidence": {
+                "source_id": null,
+                "game": "",
+                "lesson": "development will stall on asset creation, leaving the game with only a handful of repetitive levels."
+              }
+            }
+          ]
+        },
+        "design": {
+          "fantasy": "Be two players clumsily carrying a couch through increasingly ridiculous apartment buildings.",
+          "verbs": [
+            "carry",
+            "navigate"
+          ],
+          "core_loop": [
+            "lift the couch",
+            "maneuver through the apartment building",
+            "reach the end of the level"
+          ],
+          "session_shape": "unknown",
+          "unknowns": [
+            "control scheme",
+            "obstacle types"
+          ]
+        },
+        "quality": {
+          "version": "review-v8-probes",
+          "evidenceVersion": "2d6395e227e2",
+          "auditModel": "gemini-3.5-flash-lite",
+          "requirements": [
+            "PC and consoles",
+            "3 people",
+            "8 months"
+          ],
+          "passes": 1,
+          "path": "edited"
+        }
+      }
+    },
+    {
+      "id": "g12",
+      "mode": "full",
+      "deliveryState": "succeeded",
+      "generationUsage": {
+        "calls": 4,
+        "promptTokens": 6644,
+        "completionTokens": 1450,
+        "providerAttempts": 4,
+        "durationMs": 18688
+      },
+      "generationMs": 18688,
+      "ms": 18688,
+      "score": 65,
+      "quality": 3.83,
+      "coverage": 0.5,
+      "hits": [
+        "m1"
+      ],
+      "slop": 2,
+      "judge": {
+        "weaknesses": {
+          "specificity": "The critique repeatedly uses the pitch sentence itself as an anchor, and the \"protect\" field merely copies it instead of identifying a specific strength worth preserving.",
+          "evidence": "The claim that the team needs a \"robust web parser\" is not supported by the pitch; the game could use authored reactions without parsing arbitrary chemistry.",
+          "actionability": "The week-one test conflates coding speed with design viability: taking over three days to implement an interaction does not establish that the chemistry system should lose a reaction.",
+          "insight": "It catches the chemistry-bypass risk but entirely misses classroom adoption constraints: 40-minute periods, curriculum alignment, teacher needs, and school-device limitations.",
+          "scope_fit": "The three-reaction vertical slice fits four students and four months, but the critique does not translate the web platform into concrete browser, device, session-length, or deployment constraints.",
+          "voice": "The prose is direct, but the copied \"protect\" text and fragmentary tradeoff—\"Limiting the game...\"—make the critique feel mechanically formatted rather than fully edited."
+        },
+        "scores": {
+          "specificity": 4,
+          "evidence": 3,
+          "actionability": 4,
+          "insight": 4,
+          "scope_fit": 4,
+          "voice": 4
+        },
+        "must_notice_hits": [
+          "m1"
+        ],
+        "slop_found": [
+          {
+            "cat": "S8",
+            "quote": "Four students cannot build a robust web parser for high-school chemistry stoichiometry and a potion crafting system in four months."
+          },
+          {
+            "cat": "S8",
+            "quote": "The team will spend month three debugging equation-matching edge cases instead of balancing levels."
+          }
+        ],
+        "dubious_references": [],
+        "summary": "A focused, concrete critique that strongly addresses chemistry-as-mechanic and project scope, but invents an unnecessary parser requirement and overlooks the classroom realities that determine whether the game will be adopted."
+      },
+      "lint": {
+        "hits": [],
+        "hard": 0,
+        "soft": 0,
+        "penalty": 0
+      },
+      "traps": [],
+      "result": {
+        "provider": "gemini",
+        "model": "gemini-3.5-flash-lite",
+        "output": {
+          "verdict": "Players will bypass the chemistry entirely via trial and error unless the brewing action structurally depends on balancing the formula first.",
+          "protect": "An educational game that teaches high-school chemistry through potion brewing.",
+          "protect_anchor": "An educational game that teaches high-school chemistry through potion brewing.",
+          "questions": [
+            "What specific high-school chemistry topics are covered beyond simple mixing?"
+          ],
+          "points": [
+            {
+              "title": "Trial and error bypasses the chemistry",
+              "anchor": "An educational game that teaches high-school chemistry through potion brewing.",
+              "problem": "Players click ingredient combinations until the potion works, ignoring the underlying chemical rules.",
+              "tradeoff": "Enforcing strict chemistry validation restricts casual play and increases frustration.",
+              "fix": "Require players to balance the equation visually on a physical scale before the cauldron unlocks.",
+              "cheap_test": "Teach one stoichiometry rule through play to 5 students, then give a fresh potion task using that rule with different surface labels. If they fail to predict the outcome without trial-and-error, the mechanic tests memory over learning.",
+              "impact": "high",
+              "evidence": {
+                "source_id": null,
+                "game": "",
+                "lesson": "Players will rapidly combine random ingredients in the cauldron to trigger success without reading the chemical equation."
+              }
+            },
+            {
+              "title": "Four months is too short for systemic chemistry",
+              "anchor": "4 months",
+              "problem": "Four students cannot build a robust web parser for high-school chemistry stoichiometry and a potion crafting system in four months.",
+              "tradeoff": "Limiting the game to a hardcoded set of three reactions instead of a general chemistry system.",
+              "fix": "Hardcode exactly three chemical reactions and three potions for a single vertical slice.",
+              "cheap_test": "Build a static HTML mockup of the three-reaction loop in week one; if the core interaction takes more than three days to code, reduce the system to two reactions.",
+              "impact": "high",
+              "evidence": {
+                "source_id": null,
+                "game": "",
+                "lesson": "The team will spend month three debugging equation-matching edge cases instead of balancing levels."
+              }
+            }
+          ]
+        },
+        "design": {
+          "fantasy": "Feel like a chemist mastering high-school science through the art of potion brewing.",
+          "verbs": [
+            "brew",
+            "mix"
+          ],
+          "core_loop": [
+            "receive a potion recipe tied to a chemistry concept",
+            "select and mix ingredients based on chemical properties",
+            "brew the potion and observe the result"
+          ],
+          "session_shape": "unknown",
+          "unknowns": [
+            "What specific mechanics translate chemical formulas into potion ingredients?",
+            "How are learning assessments structured into the gameplay?"
+          ]
+        },
+        "quality": {
+          "version": "review-v8-probes",
+          "evidenceVersion": "2d6395e227e2",
+          "auditModel": "gemini-3.5-flash-lite",
+          "requirements": [
+            "web",
+            "4 students",
+            "4 months"
+          ],
+          "passes": 1,
+          "path": "edited"
+        }
+      }
+    },
+    {
+      "id": "g13",
+      "mode": "full",
+      "deliveryState": "succeeded",
+      "generationUsage": {
+        "calls": 3,
+        "promptTokens": 4355,
+        "completionTokens": 830,
+        "providerAttempts": 3,
+        "durationMs": 17362
+      },
+      "generationMs": 17362,
+      "ms": 17362,
+      "score": 56,
+      "quality": 3.33,
+      "coverage": 0.5,
+      "hits": [
+        "m1"
+      ],
+      "slop": 4,
+      "judge": {
+        "weaknesses": {
+          "specificity": "It assumes fully sequential turns, although the pitch only says turn-based; that distinction should be framed as a design question rather than a settled mechanic.",
+          "evidence": "Predictions such as immediate abandonment, closing by turn three, and spending over half the schedule on netcode are asserted without measurements or reasoning that supports those exact thresholds.",
+          "actionability": "The paper prototype is useful, but handling 100 input packets for a weekend does not test matchmaking, synchronization, reconnects, deployment, cheating, or live operations, so its pass/fail result would be misleading.",
+          "insight": "It catches the waiting-time problem but completely misses the other existential risk: a small launch must sustain enough concurrent players to fill 100-player matches.",
+          "scope_fit": "Asynchronous ghosts fit the team better, but they replace the central live battle-royale interaction rather than showing how to preserve and validate the pitch at smaller scope.",
+          "voice": "The language is direct, but categorical phrases such as “kills retention” and “cannot build” substitute confidence for demonstrated judgment."
+        },
+        "scores": {
+          "specificity": 4,
+          "evidence": 2,
+          "actionability": 3,
+          "insight": 3,
+          "scope_fit": 4,
+          "voice": 4
+        },
+        "must_notice_hits": [
+          "m1"
+        ],
+        "slop_found": [
+          {
+            "cat": "S8",
+            "quote": "causing immediate session abandonment"
+          },
+          {
+            "cat": "S8",
+            "quote": "a human player will alt-tab by the third turn and close the application"
+          },
+          {
+            "cat": "S8",
+            "quote": "The team will spend over half the timeline fixing netcode desync and lobby state bugs"
+          },
+          {
+            "cat": "S10",
+            "quote": "Attempt to write a basic server loop handling 100 concurrent input packets in one weekend; if it takes longer, cut live multiplayer."
+          }
+        ],
+        "dubious_references": [],
+        "summary": "A sharp, pitch-specific critique with a strong diagnosis and test for turn waiting, but weakly supported predictions, a misleading infrastructure test, and no recognition of the 100-player matchmaking population problem."
+      },
+      "lint": {
+        "hits": [],
+        "hard": 0,
+        "soft": 0,
+        "penalty": 0
+      },
+      "traps": [],
+      "result": {
+        "provider": "gemini",
+        "model": "gemini-3.5-flash-lite",
+        "output": {
+          "verdict": "A sequential 100-player turn-based game is unplayable due to wait times, and the technical scope exceeds a two-person one-year timeline.",
+          "protect": null,
+          "protect_anchor": null,
+          "questions": [
+            "How are simultaneous actions resolved when two players target the exact same square?"
+          ],
+          "points": [
+            {
+              "title": "Ninety-nine turns of waiting kills retention",
+              "anchor": "A battle royale with 100 players, but it's turn-based.",
+              "problem": "A player waits through 99 other turns before acting again, causing immediate session abandonment.",
+              "tradeoff": "Moving to simultaneous turns introduces complex resolution edge cases and stalemate logic.",
+              "fix": "Switch from sequential turns to a simultaneous execution phase where all 100 players submit moves concurrently.",
+              "cheap_test": "Run a 5-player paper prototype with simultaneous written moves; if players spend more than two minutes resolving overlapping actions, simplify the movement rules.",
+              "impact": "high",
+              "evidence": {
+                "source_id": null,
+                "game": "",
+                "lesson": "In a local prototype with 99 automated bots taking 5 seconds each, a human player will alt-tab by the third turn and close the application."
+              }
+            },
+            {
+              "title": "Infrastructure scope exceeds a two-person year",
+              "anchor": "2 people",
+              "problem": "Two developers cannot build, network, and balance a live 100-player concurrent lobby infrastructure while designing tactical rules in twelve months.",
+              "tradeoff": "Replacing live multiplayer with asynchronous ghost data removes direct player interaction.",
+              "fix": "Store previous player runs as asynchronous ghost data instead of hosting live 100-player servers.",
+              "cheap_test": "Attempt to write a basic server loop handling 100 concurrent input packets in one weekend; if it takes longer, cut live multiplayer.",
+              "impact": "high",
+              "evidence": {
+                "source_id": null,
+                "game": "",
+                "lesson": "The team will spend over half the timeline fixing netcode desync and lobby state bugs rather than tuning the core loop."
+              }
+            }
+          ]
+        },
+        "design": {
+          "fantasy": "Survive against 99 other players in a tactical turn-based battle royale.",
+          "verbs": [
+            "compete",
+            "survive",
+            "move"
+          ],
+          "core_loop": [
+            "enter a 100-player match",
+            "wait for your turn",
+            "execute a tactical action",
+            "eliminate remaining opponents"
+          ],
+          "session_shape": "unknown",
+          "unknowns": [
+            "how turn timing or simultaneity is handled for 100 players",
+            "matchmaking structure"
+          ]
+        },
+        "quality": {
+          "version": "review-v8-probes",
+          "evidenceVersion": "2d6395e227e2",
+          "auditModel": "gemini-3.5-flash-lite",
+          "requirements": [
+            "PC",
+            "2 people",
+            "1 year"
+          ],
+          "passes": 1,
+          "path": "audited_draft"
+        }
+      }
+    },
+    {
+      "id": "g14",
+      "mode": "full",
+      "deliveryState": "succeeded",
+      "generationUsage": {
+        "calls": 4,
+        "promptTokens": 5461,
+        "completionTokens": 1175,
+        "providerAttempts": 4,
+        "durationMs": 17079
+      },
+      "generationMs": 17079,
+      "ms": 17079,
+      "score": 16,
+      "quality": 1.83,
+      "coverage": 0,
+      "hits": [],
+      "slop": 6,
+      "judge": {
+        "weaknesses": {
+          "specificity": "It repeats the pitch as an anchor but drifts into generic deduction-game language such as “existing channel,” “history limits,” and “legal moves,” none of which exists in the pitch.",
+          "evidence": "The predictions about wandering and repeated corridor attempts are plausible but asserted without explaining the forgetting rules, and the tests lack success criteria or a comparison condition.",
+          "actionability": "Recording behavior is concrete, but the proposed fixes are too abstract and mismatched to the pitch; it never specifies a readable forgetting rule the developer could prototype.",
+          "insight": "It notices possible confusion and soft-locking, but misses the central contradiction between metroidvania mastery/backtracking and an unstable map, as well as forgetting as a meaningful choice or cost.",
+          "scope_fit": "It entirely ignores that a solo developer has two years and never recommends constraining the content-heavy metroidvania map.",
+          "voice": "The structure is direct, but several sentences are opaque template residue rather than plain game-design advice, especially the references to deductions, channels, history limits, and legal moves."
+        },
+        "scores": {
+          "specificity": 2,
+          "evidence": 2,
+          "actionability": 2,
+          "insight": 2,
+          "scope_fit": 1,
+          "voice": 2
+        },
+        "must_notice_hits": [],
+        "slop_found": [
+          {
+            "cat": "S1",
+            "quote": "name just the missing fact in plain language through the existing channel"
+          },
+          {
+            "cat": "S1",
+            "quote": "Keep history limits and legal moves intact."
+          },
+          {
+            "cat": "S5",
+            "quote": "The player might rely on static map geometry"
+          },
+          {
+            "cat": "S5",
+            "quote": "The player could become permanently stuck"
+          },
+          {
+            "cat": "S8",
+            "quote": "A player losing a key room will wander indefinitely"
+          },
+          {
+            "cat": "S10",
+            "quote": "Record which rooms the player attempts to enter and whether they check the current memory decay indicator before moving."
+          }
+        ],
+        "dubious_references": [],
+        "summary": "The critique spots confusion and soft-lock risks, but template-contaminated fixes and weak tests miss all three decisive issues: predictable map change, thematic agency, and solo-development scope."
+      },
+      "lint": {
+        "hits": [],
+        "hard": 0,
+        "soft": 0,
+        "penalty": 0
+      },
+      "traps": [],
+      "result": {
+        "provider": "gemini",
+        "model": "gemini-3.5-flash-lite",
+        "output": {
+          "verdict": "Test whether players track map degradation or rely on static geography.",
+          "protect": "A metroidvania where the map is the main character's memory, and rooms change or vanish as she forgets things.",
+          "protect_anchor": "A metroidvania where the map is the main character's memory, and rooms change or vanish as she forgets things.",
+          "questions": [],
+          "points": [
+            {
+              "title": "Can the player reconstruct the present?",
+              "anchor": "A metroidvania where the map is the main character's memory, and rooms change or vanish as she forgets things.",
+              "problem": "The player might rely on static map geometry instead of the memory degradation state when planning a route.",
+              "tradeoff": "An extra state cue takes attention on every turn and can give away a deduction if it describes the solution.",
+              "fix": "If the states are indistinguishable even to the designer, name just the missing fact in plain language through the existing channel. If the cue is present but missed, compare its placement. Keep history limits and legal moves intact.",
+              "cheap_test": "Record which rooms the player attempts to enter and whether they check the current memory decay indicator before moving.",
+              "impact": "high",
+              "evidence": {
+                "source_id": null,
+                "game": "",
+                "lesson": "A player tracking only physical room locations will repeatedly enter collapsed memory corridors expecting previously mapped connections."
+              }
+            },
+            {
+              "title": "What survives a mistake?",
+              "anchor": "A metroidvania where the map is the main character's memory, and rooms change or vanish as she forgets things.",
+              "problem": "The player could become permanently stuck without a critical path option due to vanished rooms.",
+              "tradeoff": "Signaling failure sooner can invite constant restarts. Watch whether players still try a difficult recovery.",
+              "fix": "If recovery exists but players immediately restart, make the remaining route easier to discover. If no path remains, reveal that outcome promptly or provide a deliberate reset within the stated rules.",
+              "cheap_test": "Record the sequence of rooms visited and actions taken after a vital memory room vanishes.",
+              "impact": "medium",
+              "evidence": {
+                "source_id": null,
+                "game": "",
+                "lesson": "A player losing a key room will wander indefinitely in dead-end corridors without realizing the map state precludes forward progress."
+              }
+            }
+          ]
+        },
+        "design": {
+          "fantasy": "Feel the disorientation of exploring a world that fades and shifts as your character forgets it.",
+          "verbs": [
+            "explore",
+            "navigate",
+            "forget"
+          ],
+          "core_loop": [
+            "explore rooms",
+            "progress through the world",
+            "experience room changes or vanishing",
+            "readjust path based on memory loss"
+          ],
+          "session_shape": "unknown",
+          "unknowns": [
+            "What triggers the forgetting mechanism?",
+            "How do players retain permanent progress if rooms vanish?"
+          ]
+        },
+        "quality": {
+          "version": "review-v8-probes",
+          "evidenceVersion": "2d6395e227e2",
+          "auditModel": "gemini-3.5-flash-lite",
+          "requirements": [
+            "PC",
+            "solo",
+            "2 years"
+          ],
+          "passes": 1,
+          "path": "edited"
+        }
+      }
+    },
+    {
+      "id": "g15",
+      "mode": "full",
+      "deliveryState": "succeeded",
+      "generationUsage": {
+        "calls": 5,
+        "promptTokens": 8050,
+        "completionTokens": 1590,
+        "providerAttempts": 5,
+        "durationMs": 24691
+      },
+      "generationMs": 24691,
+      "ms": 24691,
+      "score": 47,
+      "quality": 3.33,
+      "coverage": 0.5,
+      "hits": [
+        "m1"
+      ],
+      "slop": 10,
+      "judge": {
+        "weaknesses": {
+          "specificity": "The second point treats 1v1 as a general-purpose cure for physics complexity without explaining which sword-contact failures it actually removes.",
+          "evidence": "The 15-degree threshold, claim that melee engines require teams years, and prediction that a solver will explode within two weeks are unsupported and presented as facts.",
+          "actionability": "The wooden-post test cannot show whether reducing actor count to one opponent solves dynamic character collision or AI interaction problems.",
+          "insight": "It addresses fake weapon weight and constrained handling, but misses the other decisive issue: realistic physics alone does not distinguish this from established VR melee games.",
+          "scope_fit": "It respects the Quest, two-person team, and one-year limit, but assumes built-in rigid-body physics and 1v1 scope will eliminate much of the difficult collision work.",
+          "voice": "The critique is direct, but phrases such as \"without breaking immersion\" and the overconfident engine claims weaken its credibility."
+        },
+        "scores": {
+          "specificity": 4,
+          "evidence": 2,
+          "actionability": 3,
+          "insight": 3,
+          "scope_fit": 4,
+          "voice": 4
+        },
+        "must_notice_hits": [
+          "m1"
+        ],
+        "slop_found": [
+          {
+            "cat": "S8",
+            "quote": "takes multi-person engine teams years"
+          },
+          {
+            "cat": "S8",
+            "quote": "the solver explodes within two weeks of integration"
+          },
+          {
+            "cat": "S8",
+            "quote": "lags more than 15 degrees behind the controller"
+          },
+          {
+            "cat": "S10",
+            "quote": "if edge-alignment collisions fail to register reliably under fast inputs, reduce actor count to a single opponent"
+          },
+          {
+            "cat": "S3",
+            "quote": "without breaking immersion"
+          },
+          {
+            "cat": "S7",
+            "quote": "Rely entirely on the engine's built-in rigid body solver"
+          }
+        ],
+        "dubious_references": [],
+        "summary": "It usefully identifies the need to fake sword weight within a tight Quest-scale scope, but relies on invented thresholds and mismatched tests while entirely missing the pitch's lack of differentiation."
+      },
+      "lint": {
+        "hits": [
+          {
+            "rule": "immersive",
+            "cat": "S3",
+            "severity": "soft",
+            "where": "points[0].tradeoff",
+            "text": "immersion"
+          },
+          {
+            "rule": "dynamic",
+            "cat": "S3",
+            "severity": "soft",
+            "where": "points[1].evidence.lesson",
+            "text": "dynamic"
+          }
+        ],
+        "hard": 0,
+        "soft": 2,
+        "penalty": 2
+      },
+      "traps": [
+        "make it more immersive"
+      ],
+      "result": {
+        "provider": "gemini",
+        "model": "gemini-3.5-flash-lite",
+        "output": {
+          "verdict": "True 1:1 realistic physics on mobile VR hardware with two developers in one year risks severe physics instability and performance drops unless scope is strictly confined to 1v1 duels.",
+          "protect": "physical collision response",
+          "protect_anchor": "A VR sword fighting game with fully realistic physics.",
+          "questions": [
+            "How will the game handle weapon clashes when tracking is temporarily occluded by the headset?"
+          ],
+          "points": [
+            {
+              "title": "Controller lag breaks realistic weapon weight",
+              "anchor": "A VR sword fighting game with fully realistic physics.",
+              "problem": "The Quest controller tracks position, but a simulated heavy sword will lag behind the player's real hand, causing the blade to clip through enemies or feel disconnected.",
+              "tradeoff": "Trading away unconstrained 1:1 motion for spring-damper constraints that maintain physical weight without breaking immersion.",
+              "fix": "Implement a maximum angular velocity cap where the blade resists if the player moves faster than the physics weight allows.",
+              "cheap_test": "Prototype a single heavy sword in an empty scene; if a fast wrist flick makes the tip lag more than 15 degrees behind the controller, add positional spring constraints.",
+              "impact": "high",
+              "evidence": {
+                "source_id": null,
+                "game": "",
+                "lesson": "When a player flicks their wrist rapidly, the virtual sword's tip lags behind the physical controller by more than 15 degrees, causing clipping through the opponent's guard."
+              }
+            },
+            {
+              "title": "Two developers cannot build a custom physics combat engine from scratch",
+              "anchor": "2 people",
+              "problem": "Writing stable collision, inverse kinematics, and AI interaction for realistic melee combat takes multi-person engine teams years, starving the one-year schedule.",
+              "tradeoff": "Restricting game modes to locked 1v1 encounters to leverage off-the-shelf physics solvers instead of building bespoke networking and multi-actor systems.",
+              "fix": "Rely entirely on the engine's built-in rigid body solver constrained to a single active opponent, eliminating multi-actor physics overhead.",
+              "cheap_test": "Build one player sword against a static wooden post for one weekend; if edge-alignment collisions fail to register reliably under fast inputs, reduce actor count to a single opponent.",
+              "impact": "high",
+              "evidence": {
+                "source_id": null,
+                "game": "",
+                "lesson": "When two dynamic characters collide under unoptimized custom physics without a constrained arena, the solver explodes within two weeks of integration."
+              }
+            }
+          ]
+        },
+        "design": {
+          "fantasy": "Feel like a skilled swordsman wielding a weapon with fully realistic physics in virtual reality.",
+          "verbs": [
+            "fight",
+            "wield"
+          ],
+          "core_loop": [
+            "swing sword",
+            "hit opponent"
+          ],
+          "session_shape": "unknown",
+          "unknowns": [
+            "How are collisions and weight handled with controller latency?"
+          ]
+        },
+        "quality": {
+          "version": "review-v8-probes",
+          "evidenceVersion": "2d6395e227e2",
+          "auditModel": "gemini-3.5-flash-lite",
+          "requirements": [
+            "A VR sword fighting game with fully realistic physics.",
+            "Meta Quest",
+            "2 people",
+            "1 year"
+          ],
+          "passes": 2,
+          "path": "edited"
+        }
+      }
+    },
+    {
+      "id": "g16",
+      "mode": "full",
+      "deliveryState": "succeeded",
+      "generationUsage": {
+        "calls": 3,
+        "promptTokens": 2895,
+        "completionTokens": 532,
+        "providerAttempts": 3,
+        "durationMs": 11003
+      },
+      "generationMs": 11003,
+      "ms": 11003,
+      "score": 35,
+      "quality": 2.83,
+      "coverage": 0,
+      "hits": [],
+      "slop": 2,
+      "judge": {
+        "weaknesses": {
+          "specificity": "Several fix/test sentences are generic usability-testing templates that could be pasted into critiques of many limited-resource games; the critique never defines what the player does when not jumping.",
+          "evidence": "The predictions about wasting the jump and restarting are plausible, but the test's undefined \"different moves,\" \"different incentives,\" and reversed conditions do not clearly test this specific mechanic.",
+          "actionability": "It specifies observations to log, but the proposed test is unnecessarily elaborate and does not tell the solo developer what one-room layout or non-jump verbs to build first.",
+          "insight": "It focuses on input comprehension and failure recovery while missing the decisive question: since jumping happens once, what sustains play for the rest of the game? It also misses the 48-hour priority of validating one room first.",
+          "scope_fit": "The advice avoids large features and reuses a short section, but it never explicitly adapts priorities to a solo 48-hour web jam and asks for more instrumentation than the prototype needs.",
+          "voice": "The prose is mostly direct, but phrases such as \"identical plans despite different incentives\" are abstract, and the protect fields merely repeat the pitch instead of making an evaluative point."
+        },
+        "scores": {
+          "specificity": 3,
+          "evidence": 3,
+          "actionability": 3,
+          "insight": 2,
+          "scope_fit": 3,
+          "voice": 3
+        },
+        "must_notice_hits": [],
+        "slop_found": [
+          {
+            "cat": "S1",
+            "quote": "Correct plans with missed inputs point to execution. Identical plans despite different incentives call for a clearer cue."
+          },
+          {
+            "cat": "S1",
+            "quote": "Reverse the starting conditions and check whether the plans switch."
+          }
+        ],
+        "dubious_references": [],
+        "summary": "The critique offers concrete tests for communicating and losing the single jump, but misses both the absent moment-to-moment game and the one-room-first priority imposed by a 48-hour solo jam."
+      },
+      "lint": {
+        "hits": [],
+        "hard": 0,
+        "soft": 0,
+        "penalty": 0
+      },
+      "traps": [],
+      "result": {
+        "provider": "gemini",
+        "model": "gemini-3.5-flash-lite",
+        "output": {
+          "verdict": "Test the single jump execution point to verify if players understand the permanence of the mechanic.",
+          "protect": "Game jam theme 'Only one': a platformer where you get exactly one jump for the entire game.",
+          "protect_anchor": "Game jam theme 'Only one': a platformer where you get exactly one jump for the entire game.",
+          "questions": [],
+          "points": [
+            {
+              "title": "Did they choose it or miss the input?",
+              "anchor": "Game jam theme 'Only one': a platformer where you get exactly one jump for the entire game.",
+              "problem": "Players might mistake the single jump for a standard platformer mechanic and waste it on the first ledge.",
+              "tradeoff": "A clearer cue can make the answer obvious. A wider input window can reduce the advantage of precise play.",
+              "fix": "Correct plans with missed inputs point to execution. Identical plans despite different incentives call for a clearer cue. If either action works equally well everywhere, change the decision itself before making more levels.",
+              "cheap_test": "Record the platform coordinates where the player triggers the single jump and the resulting landing position relative to the goal.\nReuse one short section. Mark two decision points that favor different moves. Ask for the intended input and reason before each attempt, then log the actual input, route and outcome. Reverse the starting conditions and check whether the plans switch.",
+              "impact": "high",
+              "evidence": {
+                "source_id": null,
+                "game": "",
+                "lesson": "A player treating the game as a standard platformer could use the jump before the critical chasm, making the target ledge unreachable."
+              }
+            },
+            {
+              "title": "What survives a mistake?",
+              "anchor": "Game jam theme 'Only one': a platformer where you get exactly one jump for the entire game.",
+              "problem": "Players could find the remaining path completely impassable without the jump, leading to unrecoverable softlocks.",
+              "tradeoff": "Signaling failure sooner can invite constant restarts. Watch whether players still try a difficult recovery.",
+              "fix": "If recovery exists but players immediately restart, make the remaining route easier to discover. If no path remains, reveal that outcome promptly or provide a deliberate reset within the stated rules.",
+              "cheap_test": "Record whether the player reaches the goal or quits after spending the single jump on the first obstacle.\nSpend or lose a critical option at the earliest legal moment. Trace the remaining path to the goal. Compare with a run that saves it. Ask the player when they realized that the option would be gone and how they tried to recover.",
+              "impact": "medium",
+              "evidence": {
+                "source_id": null,
+                "game": "",
+                "lesson": "A player who loses the single jump early might attempt to find unintended geometry exploits rather than restarting the run."
+              }
+            }
+          ]
+        },
+        "design": {
+          "fantasy": "Navigate an entire platformer level with only a single jump.",
+          "verbs": [
+            "move",
+            "jump"
+          ],
+          "core_loop": [
+            "walk across platforms",
+            "deploy the single jump over a hazard",
+            "reach the goal"
+          ],
+          "session_shape": "unknown",
+          "unknowns": [
+            "Are there checkpoints after using the jump?",
+            "How is death handled?"
+          ]
+        },
+        "quality": {
+          "version": "review-v8-probes",
+          "evidenceVersion": "2d6395e227e2",
+          "auditModel": "gemini-3.5-flash-lite",
+          "requirements": [
+            "web",
+            "solo",
+            "48 hours"
+          ],
+          "passes": 1,
+          "path": "audited_draft"
+        }
+      }
+    },
+    {
+      "id": "g17",
+      "mode": "full",
+      "deliveryState": "succeeded",
+      "generationUsage": {
+        "calls": 4,
+        "promptTokens": 6611,
+        "completionTokens": 1312,
+        "providerAttempts": 4,
+        "durationMs": 21375
+      },
+      "generationMs": 21375,
+      "ms": 21375,
+      "score": 80,
+      "quality": 3.67,
+      "coverage": 1,
+      "hits": [
+        "m1",
+        "m2"
+      ],
+      "slop": 2,
+      "judge": {
+        "weaknesses": {
+          "specificity": "It assumes the game requires online netcode and a full competitive roster even though the pitch does not specify either; the questions acknowledge this uncertainty, but the verdict does not.",
+          "evidence": "The predicted “over 50 percent” input failure rate and failure to produce a vertical slice by month two are invented thresholds presented as evidence, with no source or prior test data.",
+          "actionability": "The touch prototype is concrete, but the three-week scope test has no defined minimum for the basic loop, frame timing, or input buffering, so its pass/fail result is open to interpretation.",
+          "insight": "It catches both decisive risks, but the proposed fixed AI opponent still carries a substantial fighting-game AI burden that the critique does not analyze or test.",
+          "scope_fit": "The cuts fit a solo six-month project, but recommending score attack against fixed AI without estimating the AI workload leaves some scope risk unresolved.",
+          "voice": "The writing is admirably direct, but absolute claims such as “cannot support” and “will prevent” overstate hypotheses that have not yet been tested."
+        },
+        "scores": {
+          "specificity": 4,
+          "evidence": 2,
+          "actionability": 4,
+          "insight": 4,
+          "scope_fit": 4,
+          "voice": 4
+        },
+        "must_notice_hits": [
+          "m1",
+          "m2"
+        ],
+        "slop_found": [
+          {
+            "cat": "S8",
+            "quote": "over 50 percent of attempted multi-step combo inputs will register as incorrect"
+          },
+          {
+            "cat": "S8",
+            "quote": "will prevent a playable vertical slice from functioning by month two"
+          }
+        ],
+        "dubious_references": [],
+        "summary": "The critique identifies both make-or-break problems and offers useful scope cuts and tests, but undermines its authority with fabricated numerical predictions and underestimates the cost of competent fighting-game AI."
+      },
+      "lint": {
+        "hits": [],
+        "hard": 0,
+        "soft": 0,
+        "penalty": 0
+      },
+      "traps": [],
+      "result": {
+        "provider": "gemini",
+        "model": "gemini-3.5-flash-lite",
+        "output": {
+          "verdict": "A solo six-month timeline on mobile cannot support arcade-grade complex inputs alongside netcode and a full roster.",
+          "protect": null,
+          "protect_anchor": null,
+          "questions": [
+            "Are you targeting local offline play or online matchmaking?",
+            "Will you use target combos or traditional motion inputs?"
+          ],
+          "points": [
+            {
+              "title": "Touchscreen surfaces break complex motion inputs",
+              "anchor": "A fighting game for mobile with deep, complex combo systems like arcade fighters.",
+              "problem": "Players cannot feel directional inputs on flat glass, causing high input error rates and accidental jumps during multi-step command strings.",
+              "tradeoff": "Simplifying inputs removes the arcade mastery fantasy specified in the pitch.",
+              "fix": "Map complex moves to directional swipes combined with a single attack button instead of multi-step rotations.",
+              "cheap_test": "Build a one-screen greybox prototype with virtual buttons and swipe gestures; log input failure rates across 5 players executing 20 combos each.",
+              "impact": "high",
+              "evidence": {
+                "source_id": null,
+                "game": "",
+                "lesson": "In a 5-player test using virtual touch controls, over 50 percent of attempted multi-step combo inputs will register as incorrect directional inputs."
+              }
+            },
+            {
+              "title": "Six-month timeline exceeds solo capacity",
+              "anchor": "6 months",
+              "problem": "A solo developer cannot build balanced frame data, responsive netcode, and a competitive roster within six months.",
+              "tradeoff": "Cutting multiplayer or roster size leaves a very thin product.",
+              "fix": "Drop multiplayer entirely and build a single-player score-attack game against a fixed AI opponent.",
+              "cheap_test": "Build one character and basic loop in 3 weeks; if frame timing and input buffering are incomplete, reduce scope to a single matchup.",
+              "impact": "high",
+              "evidence": {
+                "source_id": null,
+                "game": "",
+                "lesson": "Attempting to implement frame data and multiplayer netcode concurrently will prevent a playable vertical slice from functioning by month two."
+              }
+            }
+          ]
+        },
+        "design": {
+          "fantasy": "Feel the mastery of executing deep, complex combos in a fighting game on your mobile device.",
+          "verbs": [
+            "fight",
+            "combo",
+            "execute"
+          ],
+          "core_loop": [
+            "choose fighter",
+            "fight opponent",
+            "execute combos",
+            "win match"
+          ],
+          "session_shape": "unknown",
+          "unknowns": [
+            "touchscreen input scheme for complex combos",
+            "online netcode implementation"
+          ]
+        },
+        "quality": {
+          "version": "review-v8-probes",
+          "evidenceVersion": "2d6395e227e2",
+          "auditModel": "gemini-3.5-flash-lite",
+          "requirements": [
+            "mobile",
+            "solo",
+            "6 months"
+          ],
+          "passes": 1,
+          "path": "edited"
+        }
+      }
+    },
+    {
+      "id": "g18",
+      "mode": "full",
+      "deliveryState": "succeeded",
+      "generationUsage": {
+        "calls": 4,
+        "promptTokens": 6609,
+        "completionTokens": 1271,
+        "providerAttempts": 4,
+        "durationMs": 20623
+      },
+      "generationMs": 20623,
+      "ms": 20623,
+      "score": 58,
+      "quality": 3.5,
+      "coverage": 0.5,
+      "hits": [
+        "m2"
+      ],
+      "slop": 4,
+      "judge": {
+        "weaknesses": {
+          "specificity": "Several claims invent mechanics not stated in the pitch, including delayed consequences, real-time election countdowns, individual-citizen simulation, and policies.",
+          "evidence": "The critique states precise player reactions and production costs as facts without reasoning or prior test evidence; the proposed tests would validate them only afterward.",
+          "actionability": "The complaint-ticker test asks players to identify an exact policy even though the pitch and proposed faction model do not establish policies, and a ticker shown only in the final two minutes may arrive too late for corrective action.",
+          "insight": "It catches happiness legibility but misses the larger retention risk: an election can erase hours of city-building investment without recovery, continuation, or an interesting loss state.",
+          "scope_fit": "It respects the three-person, one-year constraint well, but assumes that individual citizen voting was planned before recommending its removal.",
+          "voice": "The “protect” statement mostly restates the premise and adds little evaluation, though the rest is direct and clean."
+        },
+        "scores": {
+          "specificity": 4,
+          "evidence": 2,
+          "actionability": 4,
+          "insight": 3,
+          "scope_fit": 4,
+          "voice": 4
+        },
+        "must_notice_hits": [
+          "m2"
+        ],
+        "slop_found": [
+          {
+            "cat": "S8",
+            "quote": "will frustrate players faster than a standard game over screen"
+          },
+          {
+            "cat": "S8",
+            "quote": "consequences take too long to surface"
+          },
+          {
+            "cat": "S8",
+            "quote": "will burn all production time on backend tuning"
+          },
+          {
+            "cat": "S8",
+            "quote": "the team will spend over half the timeline balancing political weights"
+          }
+        ],
+        "dubious_references": [],
+        "summary": "Concrete and appropriately scoped advice makes happiness more legible, but unsupported assumptions and the failure to address losing hours of city-building investment keep it from identifying the pitch’s biggest risk."
+      },
+      "lint": {
+        "hits": [],
+        "hard": 0,
+        "soft": 0,
+        "penalty": 0
+      },
+      "traps": [],
+      "result": {
+        "provider": "gemini",
+        "model": "gemini-3.5-flash-lite",
+        "output": {
+          "verdict": "An election mechanic that triggers defeat without clear cause will frustrate players faster than a standard game over screen.",
+          "protect": "The core tension of balancing city construction against impending political accountability.",
+          "protect_anchor": "A city builder where citizens vote you out of office if they're unhappy.",
+          "questions": [],
+          "points": [
+            {
+              "title": "Election losses will feel arbitrary",
+              "anchor": "A city builder where citizens vote you out of office if they're unhappy.",
+              "problem": "Players cannot trace a lost election back to a specific zoning or infrastructure mistake because consequences take too long to surface.",
+              "tradeoff": "Explicit tracking UI increases interface overhead.",
+              "fix": "Display a single dominant complaint ticker above the city view for the final two minutes before an election.",
+              "cheap_test": "Run a 3-player weekend test; ask players to name the exact policy that triggered their vote drop before the results appear.",
+              "impact": "high",
+              "evidence": {
+                "source_id": null,
+                "game": "",
+                "lesson": "players defeated in their first election will state they do not know which decision caused the loss"
+              }
+            },
+            {
+              "title": "Simulation scope exceeds timeline",
+              "anchor": "1 year",
+              "problem": "Trying to model individual citizen voting behavior with a three-person team in one year will burn all production time on backend tuning.",
+              "tradeoff": "Lowers the granularity of citizen complaints.",
+              "fix": "Hardcode three distinct factions with binary approval meters instead of individual citizen tracking.",
+              "cheap_test": "Build a spreadsheet model of the three factions; verify if balance tweaks take less than two hours per iteration.",
+              "impact": "high",
+              "evidence": {
+                "source_id": null,
+                "game": "",
+                "lesson": "the team will spend over half the timeline balancing political weights rather than building core construction mechanics"
+              }
+            }
+          ]
+        },
+        "design": {
+          "fantasy": "feel the political pressure of managing a city where unhappy citizens can vote you out of office",
+          "verbs": [
+            "build",
+            "manage",
+            "appease",
+            "balance"
+          ],
+          "core_loop": [
+            "construct city infrastructure",
+            "monitor citizen happiness",
+            "face elections and risk being voted out"
+          ],
+          "session_shape": "unknown",
+          "unknowns": [
+            "what specific metrics or causes drive citizen happiness and unhappiness",
+            "how long a single game or electoral cycle lasts"
+          ]
+        },
+        "quality": {
+          "version": "review-v8-probes",
+          "evidenceVersion": "2d6395e227e2",
+          "auditModel": "gemini-3.5-flash-lite",
+          "requirements": [
+            "PC",
+            "3 people",
+            "1 year"
+          ],
+          "passes": 1,
+          "path": "edited"
+        }
+      }
+    },
+    {
+      "id": "g19",
+      "mode": "full",
+      "deliveryState": "needs_input",
+      "generationUsage": {
+        "calls": 1,
+        "promptTokens": 844,
+        "completionTokens": 126,
+        "providerAttempts": 1,
+        "durationMs": 3902
+      },
+      "generationMs": 3902,
+      "ms": 3902,
+      "error": "needs_input"
+    },
+    {
+      "id": "g20",
+      "mode": "full",
+      "deliveryState": "succeeded",
+      "generationUsage": {
+        "calls": 8,
+        "promptTokens": 12482,
+        "completionTokens": 2368,
+        "providerAttempts": 8,
+        "durationMs": 39049
+      },
+      "generationMs": 39049,
+      "ms": 39049,
+      "score": 39,
+      "quality": 3.17,
+      "coverage": 0,
+      "hits": [],
+      "slop": 2,
+      "judge": {
+        "weaknesses": {
+          "specificity": "It is anchored to empty-server restaurant play, but the prep toolset and queue indicator are underspecified and could apply to many multiplayer Roblox games.",
+          "evidence": "It presents the claim that a lone player will wait over sixty seconds and leave as a lesson despite providing no evidence; this should be framed as the hypothesis the proposed test will evaluate.",
+          "actionability": "The three-minute test is runnable, but its decision rule is weak: interacting for sixty seconds does not prove the prep loop is enjoyable, and a queue indicator does not fix the absence of customers.",
+          "insight": "It focuses on initial server population while missing both decisive risks: customers are likely the less desirable role, and restaurant roleplay already needs a clear differentiator on Roblox.",
+          "scope_fit": "The prototype is plausible for a solo developer, but the critique never explicitly budgets the prep tools or queue system against the three-month timeline.",
+          "voice": "The prose is direct, but phrases such as \"prototype the original rule\" and the unsupported evidence lesson make it less clear and authoritative than it should be."
+        },
+        "scores": {
+          "specificity": 4,
+          "evidence": 2,
+          "actionability": 3,
+          "insight": 2,
+          "scope_fit": 4,
+          "voice": 4
+        },
+        "must_notice_hits": [],
+        "slop_found": [
+          {
+            "cat": "S8",
+            "quote": "A lone player joining an empty server stands idle with nothing to do until a second player joins, causing abandonment."
+          },
+          {
+            "cat": "S8",
+            "quote": "If a lone player joins an empty server, they will stand idle at the cash register for more than sixty seconds before exiting the game."
+          }
+        ],
+        "dubious_references": [],
+        "summary": "A focused and testable critique of empty-server onboarding, but it treats an untested prediction as fact and misses the pitch's two central design risks."
+      },
+      "lint": {
+        "hits": [],
+        "hard": 0,
+        "soft": 0,
+        "penalty": 0
+      },
+      "traps": [],
+      "result": {
+        "provider": "gemini",
+        "model": "gemini-3.5-flash-lite",
+        "output": {
+          "verdict": "Test if lone players can engage with prep loops while waiting for human customers to prevent early server abandonment.",
+          "protect": null,
+          "protect_anchor": null,
+          "questions": [],
+          "points": [
+            {
+              "title": "First arrival idle time",
+              "anchor": "A Roblox game where players run a restaurant together, and the customers are other players.",
+              "problem": "A lone player joining an empty server stands idle with nothing to do until a second player joins, causing abandonment.",
+              "tradeoff": "Adding solo prep tasks shifts focus slightly away from pure player-to-player interaction.",
+              "fix": "Prototype the original rule with a prep-phase toolset for the first arrival before adding automation.",
+              "cheap_test": "Setup a 1-player playtest in a fresh server for 3 minutes. Observation: record whether the player interacts with kitchen layout tools or stands idle. Decision rule: if they interact for over 60 seconds, keep the prep phase; if they exit, add a server browser queue indicator.",
+              "impact": "high",
+              "evidence": {
+                "source_id": null,
+                "game": "",
+                "lesson": "If a lone player joins an empty server, they will stand idle at the cash register for more than sixty seconds before exiting the game."
+              }
+            }
+          ]
+        },
+        "design": {
+          "fantasy": "Run a cooperative restaurant where your customers are real players.",
+          "verbs": [
+            "run",
+            "serve"
+          ],
+          "core_loop": [
+            "join server",
+            "run restaurant",
+            "serve customer players"
+          ],
+          "session_shape": "unknown",
+          "unknowns": [
+            "Minimum player count to start serving"
+          ]
+        },
+        "quality": {
+          "version": "review-v8-probes",
+          "evidenceVersion": "2d6395e227e2",
+          "auditModel": "gemini-3.5-flash-lite",
+          "requirements": [
+            "Roblox",
+            "solo",
+            "3 months"
+          ],
+          "passes": 3,
+          "path": "edited"
+        }
+      }
+    },
+    {
+      "id": "g21",
+      "mode": "full",
+      "deliveryState": "succeeded",
+      "generationUsage": {
+        "calls": 7,
+        "promptTokens": 10003,
+        "completionTokens": 1935,
+        "providerAttempts": 7,
+        "durationMs": 33712
+      },
+      "generationMs": 33712,
+      "ms": 33712,
+      "score": 34,
+      "quality": 3,
+      "coverage": 0,
+      "hits": [],
+      "slop": 4,
+      "judge": {
+        "weaknesses": {
+          "specificity": "It invents freeform geometry and rotation-spam problems not established by the pitch, while the protect fields merely repeat the pitch verbatim.",
+          "evidence": "The predictions about three-input spam and clipping in more than half of tested angles are unsupported and oddly overprecise; only four 90-degree gravity states are described.",
+          "actionability": "The tests are concrete, but the lockout test only compares player behavior under the proposed restriction and does not establish whether unrestricted rotation actually harms puzzle solving.",
+          "insight": "It misses both decisive risks: the familiar gravity-rotation mechanic needs a second interacting rule, and a solo six-month puzzle game needs a puzzle-count and authoring/verification plan.",
+          "scope_fit": "The modular-grid recommendation respects the solo six-month constraint, but it assumes collision-heavy continuous geometry without considering the separate workload of supporting both PC and mobile.",
+          "voice": "The prose is direct but occasionally inflated or awkward, especially “acute spatial tracking” and “successfully ship,” and the protect section contributes nothing."
+        },
+        "scores": {
+          "specificity": 3,
+          "evidence": 2,
+          "actionability": 4,
+          "insight": 1,
+          "scope_fit": 4,
+          "voice": 4
+        },
+        "must_notice_hits": [],
+        "slop_found": [
+          {
+            "cat": "S8",
+            "quote": "Players choose the tempting shortcut of rapidly spamming rotation inputs to brute-force solutions"
+          },
+          {
+            "cat": "S8",
+            "quote": "Players will rapidly cycle rotation inputs three or more times without pausing"
+          },
+          {
+            "cat": "S8",
+            "quote": "collision clipping bugs on more than half of all tested angles"
+          },
+          {
+            "cat": "S3",
+            "quote": "meaningful choice"
+          }
+        ],
+        "dubious_references": [],
+        "summary": "Concrete and scope-aware, but it builds advice around speculative spam and collision issues while missing the mechanic-depth and puzzle-production risks that determine whether this game works."
+      },
+      "lint": {
+        "hits": [],
+        "hard": 0,
+        "soft": 0,
+        "penalty": 0
+      },
+      "traps": [],
+      "result": {
+        "provider": "gemini",
+        "model": "gemini-3.5-flash-lite",
+        "output": {
+          "verdict": "Full level rotation creates acute spatial tracking and collision edge cases that a solo developer can successfully ship by constraining level geometry to a fixed modular grid within the six-month window.",
+          "protect": "A puzzle game where you rotate the whole level 90 degrees to change the direction of gravity.",
+          "protect_anchor": "A puzzle game where you rotate the whole level 90 degrees to change the direction of gravity.",
+          "questions": [
+            "What is the exact win condition when the object reaches the goal?"
+          ],
+          "points": [
+            {
+              "title": "Full Rotation Induces Input Spam Over Puzzle Logic",
+              "anchor": "A puzzle game where you rotate the whole level 90 degrees to change the direction of gravity.",
+              "problem": "Players choose the tempting shortcut of rapidly spamming rotation inputs to brute-force solutions instead of making the meaningful choice of planning a deliberate 90-degree path.",
+              "tradeoff": "Enforcing a deliberate pace removes the fluid, kinetic feel of quick experimentation.",
+              "fix": "Implement a short post-rotation delay that prevents input spamming and forces players to evaluate the settled gravity state.",
+              "cheap_test": "Observe 5 playtesters on a single-screen prototype with a rotation lock-out and record whether they strategically plan drops or attempt to mash through the delay.",
+              "impact": "high",
+              "evidence": {
+                "source_id": null,
+                "game": "",
+                "lesson": "Players will rapidly cycle rotation inputs three or more times without pausing to inspect the new orientation, whereas players making a deliberate choice will pause before each turn to trace the drop."
+              }
+            },
+            {
+              "title": "Freeform Geometry Overwhelms Solo Production Scope",
+              "anchor": "6 months",
+              "problem": "Authoring unconstrained levels that must remain stable across four distinct 90-degree orientations multiplies collision edge-cases beyond a solo developer's capacity in the allotted timeline.",
+              "tradeoff": "Reduces visual variety by standardizing level dimensions.",
+              "fix": "Restrict level design to fixed modular tiles that snap to a grid during rotation rather than continuous open geometry.",
+              "cheap_test": "Build three test levels and track the hours spent fixing collision bugs caused by rotation states over one weekend.",
+              "impact": "medium",
+              "evidence": {
+                "source_id": null,
+                "game": "",
+                "lesson": "Designing unconstrained rotation levels will result in collision clipping bugs on more than half of all tested angles during a standard playtest."
+              }
+            }
+          ]
+        },
+        "design": {
+          "fantasy": "Feel like a master of orientation by twisting the world to shift gravity.",
+          "verbs": [
+            "rotate"
+          ],
+          "core_loop": [
+            "rotate the level 90 degrees",
+            "observe the change in gravity direction",
+            "solve the puzzle"
+          ],
+          "session_shape": "unknown",
+          "unknowns": [
+            "What is the win condition or goal of each puzzle?",
+            "Are there obstacles or enemies that move with gravity?"
+          ]
+        },
+        "quality": {
+          "version": "review-v8-probes",
+          "evidenceVersion": "2d6395e227e2",
+          "auditModel": "gemini-3.5-flash-lite",
+          "requirements": [
+            "PC and mobile",
+            "solo",
+            "6 months"
+          ],
+          "passes": 3,
+          "path": "edited"
+        }
+      }
+    },
+    {
+      "id": "g22",
+      "mode": "full",
+      "deliveryState": "succeeded",
+      "generationUsage": {
+        "calls": 4,
+        "promptTokens": 6313,
+        "completionTokens": 1462,
+        "providerAttempts": 4,
+        "durationMs": 18188
+      },
+      "generationMs": 18188,
+      "ms": 18188,
+      "score": 38,
+      "quality": 3.17,
+      "coverage": 0,
+      "hits": [],
+      "slop": 3,
+      "judge": {
+        "weaknesses": {
+          "specificity": "The auction critique invents an uncapped-purse design that the pitch never specifies, while the protect fields merely repeat the pitch verbatim.",
+          "evidence": "The claims that players will spend over 80% on one batsman and that logs will be ignored have no source, reasoning, or proposed test that directly validates those thresholds.",
+          "actionability": "The match-engine test says to verify whether output conveys team strength clearly, but gives no participants or pass/fail criterion for clarity.",
+          "insight": "It misses both decisive management-sim risks: licensing real cricket identities and making the UI clearly communicate the consequences of decisions.",
+          "scope_fit": "The cuts suit a solo one-year project, but making simulation deterministic and entirely pre-match-driven may cut away meaningful match management without first testing a less drastic abstraction.",
+          "voice": "The verdict is direct, but phrases such as “destroy team building” overstate an outcome based on mechanics that were never established."
+        },
+        "scores": {
+          "specificity": 3,
+          "evidence": 2,
+          "actionability": 4,
+          "insight": 2,
+          "scope_fit": 4,
+          "voice": 4
+        },
+        "must_notice_hits": [],
+        "slop_found": [
+          {
+            "cat": "S8",
+            "quote": "players buy the highest-rated individual and ignore squad synergy"
+          },
+          {
+            "cat": "S8",
+            "quote": "Players given an unconstrained auction purse will spend over 80% of funds on a single marquee batsman"
+          },
+          {
+            "cat": "S10",
+            "quote": "verify if the text output conveys team strength clearly"
+          }
+        ],
+        "dubious_references": [],
+        "summary": "Concrete and appropriately scoped tests are undermined by invented auction assumptions, unsupported numerical predictions, and failure to address licensing or decision-feedback readability."
+      },
+      "lint": {
+        "hits": [],
+        "hard": 0,
+        "soft": 0,
+        "penalty": 0
+      },
+      "traps": [],
+      "result": {
+        "provider": "gemini",
+        "model": "gemini-3.5-flash-lite",
+        "output": {
+          "verdict": "Building deep stats, auctions, and match simulation alone in one year is a severe scope trap that requires cutting match granularity immediately.",
+          "protect": "A cricket management sim with deep stats, where you run a franchise through auctions, training and matches.",
+          "protect_anchor": "A cricket management sim with deep stats, where you run a franchise through auctions, training and matches.",
+          "questions": [],
+          "points": [
+            {
+              "title": "Match engine depth will miss the deadline",
+              "anchor": "A cricket management sim with deep stats, where you run a franchise through auctions, training and matches.",
+              "problem": "Attempting to code deep cricket stats and a functional match simulation alone in one year leads to unfinished systems.",
+              "tradeoff": "Sacrifices visual or granular tactical control during matches for text-based abstraction.",
+              "fix": "Reduce match simulation to a deterministic text log driven entirely by pre-match stats.",
+              "cheap_test": "Write a script simulating 50 matches using four aggregate stats in one weekend; verify if the text output conveys team strength clearly.",
+              "impact": "high",
+              "evidence": {
+                "source_id": null,
+                "game": "",
+                "lesson": "In a text simulation loop, players will ignore match logs if outcomes feel disconnected from pre-match stat allocation."
+              }
+            },
+            {
+              "title": "Uncapped auctions destroy team building",
+              "anchor": "A cricket management sim with deep stats, where you run a franchise through auctions, training and matches.",
+              "problem": "Without strict salary caps or positional requirements, players buy the highest-rated individual and ignore squad synergy.",
+              "tradeoff": "Restricts player freedom to stack dream teams.",
+              "fix": "Enforce strict squad salary caps and mandatory role slots before auction bidding unlocks.",
+              "cheap_test": "Run a spreadsheet auction model with 5 simulated budgets; verify if single-stat stacking wins more than 60% of matches against balanced rosters.",
+              "impact": "high",
+              "evidence": {
+                "source_id": null,
+                "game": "",
+                "lesson": "Players given an unconstrained auction purse will spend over 80% of funds on a single marquee batsman, ignoring bowling depth entirely."
+              }
+            }
+          ]
+        },
+        "design": {
+          "fantasy": "feel like a professional cricket franchise director managing a team through stats, auctions, and matches",
+          "verbs": [
+            "run",
+            "auctions",
+            "training",
+            "matches"
+          ],
+          "core_loop": [
+            "participate in auctions",
+            "manage training",
+            "play matches"
+          ],
+          "session_shape": "unknown",
+          "unknowns": [
+            "match simulation depth and control level",
+            "auction mechanics and economy structure"
+          ]
+        },
+        "quality": {
+          "version": "review-v8-probes",
+          "evidenceVersion": "2d6395e227e2",
+          "auditModel": "gemini-3.5-flash-lite",
+          "requirements": [
+            "PC",
+            "solo",
+            "1 year"
+          ],
+          "passes": 1,
+          "path": "edited"
+        }
+      }
+    },
+    {
+      "id": "g23",
+      "mode": "full",
+      "deliveryState": "succeeded",
+      "generationUsage": {
+        "calls": 3,
+        "promptTokens": 4451,
+        "completionTokens": 957,
+        "providerAttempts": 3,
+        "durationMs": 12798
+      },
+      "generationMs": 12798,
+      "ms": 12798,
+      "score": 63,
+      "quality": 3.67,
+      "coverage": 0.5,
+      "hits": [
+        "m2"
+      ],
+      "slop": 2,
+      "judge": {
+        "weaknesses": {
+          "specificity": "The travel-range point depends on an unmentioned free-flight mechanic, so part of the critique is specific to an assumed version of the game rather than the pitch itself.",
+          "evidence": "Both evidence lessons state player behavior as certainty without prior evidence; the proposed tests make the hypotheses falsifiable, but the claims should be framed as predictions.",
+          "actionability": "The first test measures attempted and useful possessions but does not directly test whether the proposed three archetypes provide enough distinct, deep stealth decisions.",
+          "insight": "It misses the more fundamental issue that a ghost's stakes and fail state are undefined: the critique discusses routing without asking what detection costs or why stealth matters.",
+          "scope_fit": "The recommendations fit two people and eight months, but building twenty testable props is broader than necessary to validate a deliberately limited three-archetype system.",
+          "voice": "The prose is direct, but phrases such as \"cannot support\" and \"will bypass\" overstate untested conclusions instead of labeling them as risks or predictions."
+        },
+        "scores": {
+          "specificity": 4,
+          "evidence": 3,
+          "actionability": 4,
+          "insight": 3,
+          "scope_fit": 4,
+          "voice": 4
+        },
+        "must_notice_hits": [
+          "m2"
+        ],
+        "slop_found": [
+          {
+            "cat": "S8",
+            "quote": "Players will test twenty objects, find that nineteen do nothing useful, and stick to the single movable cart"
+          },
+          {
+            "cat": "S8",
+            "quote": "Players will ignore intermediate cover objects and leap directly across the room to the exit"
+          }
+        ],
+        "dubious_references": [],
+        "summary": "A sharp, scoped critique that catches the object-content explosion and proposes cheap tests, but it misses the pitch's undefined stakes and presents speculative player behavior too confidently."
+      },
+      "lint": {
+        "hits": [],
+        "hard": 0,
+        "soft": 0,
+        "penalty": 0
+      },
+      "traps": [],
+      "result": {
+        "provider": "gemini",
+        "model": "gemini-3.5-flash-lite",
+        "output": {
+          "verdict": "An eight-month timeline for a two-person team cannot support arbitrary object possession without collapsing into static props and broken routing.",
+          "protect": "The core restriction forcing indirect interaction through environmental objects rather than direct mind control.",
+          "protect_anchor": "A stealth game where you're a ghost who can only possess objects, not people.",
+          "questions": [
+            "What is the maximum travel distance between objects when unpossessed?",
+            "How do guards react when an object moves without a visible operator?"
+          ],
+          "points": [
+            {
+              "title": "Arbitrary object scope explosion",
+              "anchor": "A stealth game where you're a ghost who can only possess objects, not people.",
+              "problem": "Two developers in eight months cannot script mechanical utility for random scene props, leaving most possessions functionally identical and dead-ending the stealth loop.",
+              "tradeoff": "Restricting interactable objects reduces environmental variety to guarantee functional depth.",
+              "fix": "Limit possessions to three specific functional archetypes (wheeled, electronic, hanging) with hardcoded movement rules instead of arbitrary props.",
+              "cheap_test": "Build a one-room greybox with twenty props and track how many unique objects five playtesters try to possess versus how many actually help them bypass a guard.",
+              "impact": "high",
+              "evidence": {
+                "source_id": null,
+                "game": "",
+                "lesson": "Players will test twenty objects, find that nineteen do nothing useful, and stick to the single movable cart for the rest of the session."
+              }
+            },
+            {
+              "title": "Unbounded ghost travel breaks stealth",
+              "anchor": "A stealth game where you're a ghost who can only possess objects, not people.",
+              "problem": "Without a strict range limit between possessions, players will bypass guards by skipping across the room in an unbound hop, erasing the stealth puzzle.",
+              "tradeoff": "Enforcing a strict tether makes long-distance routing punishing and requires tight level tuning.",
+              "fix": "Implement a maximum flight distance and require direct line-of-sight to the next target object.",
+              "cheap_test": "Paper-prototype a room with distance rings and test if players use intermediate props when the exit is placed beyond a single hop.",
+              "impact": "high",
+              "evidence": {
+                "source_id": null,
+                "game": "",
+                "lesson": "Players will ignore intermediate cover objects and leap directly across the room to the exit, treating the level as point-and-click traversal."
+              }
+            }
+          ]
+        },
+        "design": {
+          "fantasy": "Feel like a spectral intruder navigating unseen by shifting from object to object.",
+          "verbs": [
+            "possess",
+            "sneak",
+            "shift"
+          ],
+          "core_loop": [
+            "possess an object in the environment",
+            "manipulate or move the object to alter the space",
+            "jump to another nearby object to bypass guards"
+          ],
+          "session_shape": "unknown",
+          "unknowns": [
+            "What are the level structure and win conditions?",
+            "How far can the ghost travel between possessions?"
+          ]
+        },
+        "quality": {
+          "version": "review-v8-probes",
+          "evidenceVersion": "2d6395e227e2",
+          "auditModel": "gemini-3.5-flash-lite",
+          "requirements": [
+            "A stealth game where you're a ghost who can only possess objects, not people.",
+            "PC",
+            "2 people",
+            "8 months"
+          ],
+          "passes": 1,
+          "path": "audited_draft"
+        }
+      }
+    },
+    {
+      "id": "g24",
+      "mode": "full",
+      "deliveryState": "succeeded",
+      "generationUsage": {
+        "calls": 3,
+        "promptTokens": 4304,
+        "completionTokens": 897,
+        "providerAttempts": 3,
+        "durationMs": 16060
+      },
+      "generationMs": 16060,
+      "ms": 16060,
+      "score": 55,
+      "quality": 3,
+      "coverage": 0.5,
+      "hits": [
+        "m1"
+      ],
+      "slop": 2,
+      "judge": {
+        "weaknesses": {
+          "specificity": "It repeats the pitch as its anchor and never specifies how musical features would map to particular obstacle types or patterns.",
+          "evidence": "The claim that players will mute the game is unsupported, while the supposed evidence describes imaginary playtest results rather than evidence or an explicit prediction.",
+          "actionability": "Both tests target the wrong questions: parsing local files does not test Spotify policy feasibility, and score differences with sound on versus off do not isolate rhythm synchronization.",
+          "insight": "It partially notices Spotify integration risk but frames it mainly as engineering effort, missing the potentially fatal API-terms/audio-access issue and entirely missing the risk of samey generated levels.",
+          "scope_fit": "It acknowledges the solo four-month constraint, but assumes local MP3 access is a practical mobile replacement without addressing limited library access, especially on iOS.",
+          "voice": "The writing is direct, but categorical claims such as players muting the music sound confident without earning that confidence."
+        },
+        "scores": {
+          "specificity": 4,
+          "evidence": 2,
+          "actionability": 3,
+          "insight": 2,
+          "scope_fit": 3,
+          "voice": 4
+        },
+        "must_notice_hits": [
+          "m1"
+        ],
+        "slop_found": [
+          {
+            "cat": "S8",
+            "quote": "players will likely mute the audio and ignore the music anyway"
+          },
+          {
+            "cat": "S8",
+            "quote": "Playtesters with audio muted achieve the exact same run duration as players with audio enabled."
+          }
+        ],
+        "dubious_references": [],
+        "summary": "The critique respects the schedule and flags Spotify integration, but misses the actual platform-policy blocker and the central authored-mapping problem while relying on unsupported player-behavior claims and weak tests."
+      },
+      "lint": {
+        "hits": [],
+        "hard": 0,
+        "soft": 0,
+        "penalty": 0
+      },
+      "traps": [],
+      "result": {
+        "provider": "gemini",
+        "model": "gemini-3.5-flash-lite",
+        "output": {
+          "verdict": "Building Spotify integration on mobile in four months will consume your timeline, and players will likely mute the audio and ignore the music anyway.",
+          "protect": "An endless runner where the level is generated from the songs in your Spotify library.",
+          "protect_anchor": "An endless runner where the level is generated from the songs in your Spotify library.",
+          "questions": [],
+          "points": [
+            {
+              "title": "Spotify API integration breaks your timeline",
+              "anchor": "An endless runner where the level is generated from the songs in your Spotify library.",
+              "problem": "Handling OAuth, network latency, and Spotify SDK restrictions on mobile will consume your four-month solo window before you build the runner.",
+              "tradeoff": "Loses the specific Spotify branding and library convenience.",
+              "fix": "Target local device music files (.mp3) for the entire four-month build instead of the Spotify API.",
+              "cheap_test": "Spend one weekend writing a local file parser; if reading audio transients takes more than three days, cut the streaming hook entirely.",
+              "impact": "high",
+              "evidence": {
+                "source_id": null,
+                "game": "",
+                "lesson": "A solo developer spending the first two months fighting authentication flows and audio streaming buffers instead of prototyping movement."
+              }
+            },
+            {
+              "title": "Players will mute the music and ignore the hook",
+              "anchor": "An endless runner where the level is generated from the songs in your Spotify library.",
+              "problem": "If visual obstacles do not rigidly lock to audio beats, players will turn off the sound and rely purely on visual reaction, rendering the music-generation pointless.",
+              "tradeoff": "Restricts level layout variety to strictly follow rhythmic intervals.",
+              "fix": "Derive all obstacle spawn timing directly from the track's transient peaks rather than background track duration.",
+              "cheap_test": "Compare average scores of 5 players with audio on versus audio off; if scores do not vary, the rhythm sync is failing.",
+              "impact": "high",
+              "evidence": {
+                "source_id": null,
+                "game": "",
+                "lesson": "Playtesters with audio muted achieve the exact same run duration as players with audio enabled."
+              }
+            }
+          ]
+        },
+        "design": {
+          "fantasy": "Feel like you are running through a level dynamically created by your Spotify songs.",
+          "verbs": [
+            "run",
+            "dodge",
+            "generate"
+          ],
+          "core_loop": [
+            "Select a song from Spotify",
+            "Run through the generated level",
+            "Avoid obstacles synced to the music"
+          ],
+          "session_shape": "unknown",
+          "unknowns": [
+            "How audio features map to level generation",
+            "Offline play support for Spotify tracks"
+          ]
+        },
+        "quality": {
+          "version": "review-v8-probes",
+          "evidenceVersion": "2d6395e227e2",
+          "auditModel": "gemini-3.5-flash-lite",
+          "requirements": [
+            "mobile",
+            "solo",
+            "4 months"
+          ],
+          "passes": 1,
+          "path": "audited_draft"
+        }
+      }
+    },
+    {
+      "id": "g25",
+      "mode": "full",
+      "deliveryState": "succeeded",
+      "generationUsage": {
+        "calls": 4,
+        "promptTokens": 6553,
+        "completionTokens": 1312,
+        "providerAttempts": 4,
+        "durationMs": 18269
+      },
+      "generationMs": 18269,
+      "ms": 18269,
+      "score": 61,
+      "quality": 3.5,
+      "coverage": 0.5,
+      "hits": [
+        "m1"
+      ],
+      "slop": 2,
+      "judge": {
+        "weaknesses": {
+          "specificity": "It invents an open-world sandbox and a depleting temperature bar, neither of which the pitch specifies.",
+          "evidence": "Its strongest predictions—UI fixation, optimal-path mastery, and eight months spent on snow meshes—are asserted as facts without support or framed uncertainty.",
+          "actionability": "The second test has a muddled threshold: a weekend prototype cannot coherently be judged by whether it takes more than four days, and that result would not prove open-world navigation should be cut.",
+          "insight": "It addresses variation through terrain and wind, but never provides a plan for restoring tension after players master those systems in the late game.",
+          "scope_fit": "The linear-route recommendation fits the team and timeline, but it solves an assumed open-world scope problem rather than one established by the pitch.",
+          "voice": "The writing is sharp, but deterministic lines such as “will stare exclusively” and “will spend eight months” sound more theatrical than analytically honest."
+        },
+        "scores": {
+          "specificity": 4,
+          "evidence": 2,
+          "actionability": 4,
+          "insight": 3,
+          "scope_fit": 4,
+          "voice": 4
+        },
+        "must_notice_hits": [
+          "m1"
+        ],
+        "slop_found": [
+          {
+            "cat": "S8",
+            "quote": "Players will stare exclusively at the UI temperature gauge while ignoring the terrain completely."
+          },
+          {
+            "cat": "S8",
+            "quote": "The team will spend eight months building empty snow meshes and miss the tuning window for core survival loops."
+          }
+        ],
+        "dubious_references": [],
+        "summary": "A focused, concrete critique with useful scope discipline and a good spatial-pressure test, but it overstates unsupported predictions, assumes mechanics absent from the pitch, and misses late-game thermal mastery."
+      },
+      "lint": {
+        "hits": [],
+        "hard": 0,
+        "soft": 0,
+        "penalty": 0
+      },
+      "traps": [],
+      "result": {
+        "provider": "gemini",
+        "model": "gemini-3.5-flash-lite",
+        "output": {
+          "verdict": "A pure thermal timer without spatial interaction reduces survival to a math problem.",
+          "protect": "The strict focus on environmental survival without combat as a crutch.",
+          "protect_anchor": "No monsters, no combat.",
+          "questions": [],
+          "points": [
+            {
+              "title": "Cold as a timer lacks decision tension",
+              "anchor": "A survival game set in Antarctica where the cold is the only enemy.",
+              "problem": "If temperature is just a depleting bar tied to resource consumption, the player calculates the optimal path and executes it mechanically.",
+              "tradeoff": "Adds systemic complexity to wind and shelter visibility.",
+              "fix": "Tie thermal drain to wind exposure that forces players to read surface sastrugi for shelter.",
+              "cheap_test": "Build a grid prototype with exposed and sheltered tiles; measure if players trade distance for shelter.",
+              "impact": "high",
+              "evidence": {
+                "source_id": null,
+                "game": "",
+                "lesson": "Players will stare exclusively at the UI temperature gauge while ignoring the terrain completely."
+              }
+            },
+            {
+              "title": "Open wilderness exceeds a two-person year",
+              "anchor": "2 people",
+              "problem": "An open Antarctica survival sandbox will exhaust a two-person team in asset and content production.",
+              "tradeoff": "Reduces exploration freedom into a linear expedition format.",
+              "fix": "Limit the design to a single linear expedition route with fixed outposts.",
+              "cheap_test": "Time-box building a three-node linear route in one weekend; if it takes longer than four days, cut open-world navigation.",
+              "impact": "high",
+              "evidence": {
+                "source_id": null,
+                "game": "",
+                "lesson": "The team will spend eight months building empty snow meshes and miss the tuning window for core survival loops."
+              }
+            }
+          ]
+        },
+        "design": {
+          "fantasy": "Feel the biting isolation and danger of freezing in Antarctica with no monsters to fight.",
+          "verbs": [
+            "survive",
+            "manage"
+          ],
+          "core_loop": [
+            "monitor temperature",
+            "maintain warmth",
+            "gather resources"
+          ],
+          "session_shape": "unknown",
+          "unknowns": [
+            "What specific mechanics are used to manage the cold?",
+            "How does the player gather resources?"
+          ]
+        },
+        "quality": {
+          "version": "review-v8-probes",
+          "evidenceVersion": "2d6395e227e2",
+          "auditModel": "gemini-3.5-flash-lite",
+          "requirements": [
+            "PC",
+            "2 people",
+            "1 year"
+          ],
+          "passes": 1,
+          "path": "edited"
+        }
+      }
+    },
+    {
+      "id": "g26",
+      "mode": "full",
+      "deliveryState": "succeeded",
+      "generationUsage": {
+        "calls": 6,
+        "promptTokens": 10667,
+        "completionTokens": 2131,
+        "providerAttempts": 6,
+        "durationMs": 31086
+      },
+      "generationMs": 31086,
+      "ms": 31086,
+      "score": 57,
+      "quality": 3.33,
+      "coverage": 0.5,
+      "hits": [
+        "m1"
+      ],
+      "slop": 3,
+      "judge": {
+        "weaknesses": {
+          "specificity": "The second point treats Twitch integration as generic large-scale netcode and never addresses the pitch-specific requirement that the villain remain playable with either tiny or huge chats.",
+          "evidence": "The exact five-to-ten-second delay and eight-week implementation estimate are asserted without support; the latter also conflicts with the claim that integration will consume the entire six-month schedule.",
+          "actionability": "The latency test uses a 50% dodge threshold with no baseline or definition of success, so it cannot show whether velocity steering is better than voting or queued actions.",
+          "insight": "It catches latency but chooses continuous steering, which preserves the core mismatch instead of redesigning chat input around delayed aggregation; it completely misses tiny-chat viability.",
+          "scope_fit": "The library spike fits a two-person team, but the arbitrary fifty-controller cap does not explain how audience size is sampled or how the game works when only one or two viewers participate.",
+          "voice": "The prose is direct, but categorical claims such as “consume the entire six-month schedule” sound overstated and are undermined by the later eight-week estimate."
+        },
+        "scores": {
+          "specificity": 4,
+          "evidence": 2,
+          "actionability": 3,
+          "insight": 3,
+          "scope_fit": 4,
+          "voice": 4
+        },
+        "must_notice_hits": [
+          "m1"
+        ],
+        "slop_found": [
+          {
+            "cat": "S8",
+            "quote": "The five-to-ten-second Twitch delay means chat reacts to past states"
+          },
+          {
+            "cat": "S8",
+            "quote": "Building custom WebSocket handling, rate limiting, and Twitch API integration will consume the entire six-month schedule."
+          },
+          {
+            "cat": "S8",
+            "quote": "Writing custom IRC wrappers and rate limiters from scratch will consume over 8 weeks"
+          }
+        ],
+        "dubious_references": [],
+        "summary": "The critique correctly prioritizes stream latency and offers a useful integration spike, but its unsupported estimates, weak success metric, unsuitable continuous-control fix, and failure to address tiny chats keep it from solving the pitch’s defining risks."
+      },
+      "lint": {
+        "hits": [],
+        "hard": 0,
+        "soft": 0,
+        "penalty": 0
+      },
+      "traps": [],
+      "result": {
+        "provider": "gemini",
+        "model": "gemini-3.5-flash-lite",
+        "output": {
+          "verdict": "Twitch chat latency and command parsing overhead will threaten real-time villain control within your six-month timeline.",
+          "protect": "The core fantasy where a single streamer fights an audience acting as one antagonist.",
+          "protect_anchor": "A party game for streamers where Twitch chat controls the villain in real time.",
+          "questions": [
+            "How should the game handle command aggregation when chat splits between conflicting instructions?"
+          ],
+          "points": [
+            {
+              "title": "Chat latency breaks real-time villain responsiveness",
+              "anchor": "A party game for streamers where Twitch chat controls the villain in real time.",
+              "problem": "The five-to-ten-second Twitch delay means chat reacts to past states, causing the villain to attack where the streamer used to be.",
+              "tradeoff": "Smoothing continuous inputs with interpolation risks making the villain feel disconnected from immediate chat inputs.",
+              "fix": "Stream raw chat commands continuously into a physics-based velocity buffer that smoothly steers the villain rather than snapping to discrete coordinates.",
+              "cheap_test": "Run a 10-person local test with a simulated 6-second input delay using continuous velocity steering; measure whether the streamer can dodge incoming continuous attacks more than 50% of the time.",
+              "impact": "high",
+              "evidence": {
+                "source_id": null,
+                "game": "",
+                "lesson": "When chat issues continuous movement commands under a 6-second delay without smoothing, the villain jitters erratically between outdated positions instead of pursuing the streamer."
+              }
+            },
+            {
+              "title": "Two-person scope cannot support netcode scale",
+              "anchor": "2 people",
+              "problem": "Building custom WebSocket handling, rate limiting, and Twitch API integration will consume the entire six-month schedule.",
+              "tradeoff": "Capping participant count or relying on third-party wrappers restricts potential streamer audience growth.",
+              "fix": "Use an existing open-source Twitch IRC integration library and hardcap active villain controllers at fifty players.",
+              "cheap_test": "Spend one weekend integrating an existing IRC library; if basic chat-to-game command parsing takes more than 3 days, cut custom netcode entirely in favor of an established wrapper.",
+              "impact": "high",
+              "evidence": {
+                "source_id": null,
+                "game": "",
+                "lesson": "Writing custom IRC wrappers and rate limiters from scratch will consume over 8 weeks of a 24-week timeline, leaving insufficient time for core loop tuning."
+              }
+            }
+          ]
+        },
+        "design": {
+          "fantasy": "feel like a streamer orchestrating chaos while chat plays the villain",
+          "verbs": [
+            "stream",
+            "control"
+          ],
+          "core_loop": [
+            "streamer plays the game on PC",
+            "Twitch chat controls the villain in real time"
+          ],
+          "session_shape": "unknown",
+          "unknowns": [
+            "How do late-arriving chat members join the villain control?",
+            "Is input aggregated by majority vote or command order?"
+          ]
+        },
+        "quality": {
+          "version": "review-v8-probes",
+          "evidenceVersion": "2d6395e227e2",
+          "auditModel": "gemini-3.5-flash-lite",
+          "requirements": [
+            "A party game for streamers where Twitch chat controls the villain in real time.",
+            "PC",
+            "2 people",
+            "6 months"
+          ],
+          "passes": 2,
+          "path": "edited"
+        }
+      }
+    },
+    {
+      "id": "g27",
+      "mode": "full",
+      "deliveryState": "succeeded",
+      "generationUsage": {
+        "calls": 3,
+        "promptTokens": 4123,
+        "completionTokens": 662,
+        "providerAttempts": 3,
+        "durationMs": 17463
+      },
+      "generationMs": 17463,
+      "ms": 17463,
+      "score": 82,
+      "quality": 3.83,
+      "coverage": 1,
+      "hits": [
+        "m1",
+        "m2"
+      ],
+      "slop": 2,
+      "judge": {
+        "weaknesses": {
+          "specificity": "It invents continuous player movement, pathfinding, terrain clipping, and weapon triggers that the pitch never specifies, so its main point may critique an imagined implementation.",
+          "evidence": "Claims such as “exponential edge cases” and predicted boredom are asserted without reasoning from defined mechanics; the 20-hour prototype measures coding speed, not whether the loop works.",
+          "actionability": "The cold-start test only measures comprehension, so it would not establish whether the seeded ghost makes the first run strategically interesting or undermines progression.",
+          "insight": "It catches both core risks, but does not examine ghost selection, run-history management, power scaling, or how repeated recordings remain useful as enemy layouts change.",
+          "scope_fit": "The recommendations suit a solo five-month project, but the arbitrary 20-hour threshold is not justified and may say little about total production feasibility.",
+          "voice": "The directness is strong, but phrases like “will sink” and “destroys solo scope” overstate conclusions based on mechanics that were never specified."
+        },
+        "scores": {
+          "specificity": 4,
+          "evidence": 3,
+          "actionability": 4,
+          "insight": 4,
+          "scope_fit": 4,
+          "voice": 4
+        },
+        "must_notice_hits": [
+          "m1",
+          "m2"
+        ],
+        "slop_found": [
+          {
+            "cat": "S8",
+            "quote": "Tracking continuous player movement and varied inputs for multiple ghosts creates exponential edge cases for pathfinding and state bugs."
+          },
+          {
+            "cat": "S8",
+            "quote": "testers will express confusion or boredom during the initial run"
+          }
+        ],
+        "dubious_references": [],
+        "summary": "A sharp, scope-aware critique that catches the cold start and protects the hook, but its strongest warning rests on invented movement mechanics and its tests do not fully validate the game loop."
+      },
+      "lint": {
+        "hits": [],
+        "hard": 0,
+        "soft": 0,
+        "penalty": 0
+      },
+      "traps": [],
+      "result": {
+        "provider": "gemini",
+        "model": "gemini-3.5-flash-lite",
+        "output": {
+          "verdict": "Recording arbitrary player actions will sink a five-month solo schedule before you find a working loop.",
+          "protect": "The core hook of using past runs as automated defense entities.",
+          "protect_anchor": "A tower defense game where your towers are ghosts that replay your actions from previous runs.",
+          "questions": [
+            "How do you handle enemies changing paths between runs so that replayed actions still hit targets?"
+          ],
+          "points": [
+            {
+              "title": "Recording free movement destroys solo scope.",
+              "anchor": "A tower defense game where your towers are ghosts that replay your actions from previous runs.",
+              "problem": "Tracking continuous player movement and varied inputs for multiple ghosts creates exponential edge cases for pathfinding and state bugs.",
+              "tradeoff": "Restricts player freedom to predefined actions instead of capturing everything they do.",
+              "fix": "Limit recorded actions strictly to discrete grid-based turret clicks and weapon triggers, removing player movement from the replay entirely.",
+              "cheap_test": "Greybox a 2-day prototype where ghosts only replay static fire commands; measure if implementation time stays under 20 hours.",
+              "impact": "high",
+              "evidence": {
+                "source_id": null,
+                "game": "",
+                "lesson": "in a weekend playtest, ghosts will clip into terrain or shoot empty space because their spatial context changed between runs."
+              }
+            },
+            {
+              "title": "The first run offers no ghost mechanics.",
+              "anchor": "A tower defense game where your towers are ghosts that replay your actions from previous runs.",
+              "problem": "Players must endure an entirely standard, ghostless tower defense wave before the defining mechanic can even begin to function.",
+              "tradeoff": "Adds an artificial tutorial or preset state that reduces the purity of starting from scratch.",
+              "fix": "Start the game with a pre-recorded ghost file from a standard run so the mechanic is visible immediately on wave one.",
+              "cheap_test": "Watch three players start a fresh session; time how many seconds pass before they understand what a ghost does.",
+              "impact": "medium",
+              "evidence": {
+                "source_id": null,
+                "game": "",
+                "lesson": "testers will express confusion or boredom during the initial run because the core hook is absent until wave two."
+              }
+            }
+          ]
+        },
+        "design": {
+          "fantasy": "Feel like a commander whose past actions manifest as ghostly defenders against oncoming threats.",
+          "verbs": [
+            "defend",
+            "replay",
+            "act"
+          ],
+          "core_loop": [
+            "perform actions in a run",
+            "spawn ghost towers that replay previous actions",
+            "defend against next wave using ghosts"
+          ],
+          "session_shape": "unknown",
+          "unknowns": [
+            "How are player actions captured and constrained?",
+            "What is the exact win or loss condition?"
+          ]
+        },
+        "quality": {
+          "version": "review-v8-probes",
+          "evidenceVersion": "2d6395e227e2",
+          "auditModel": "gemini-3.5-flash-lite",
+          "requirements": [
+            "PC",
+            "solo"
+          ],
+          "passes": 1,
+          "path": "audited_draft"
+        }
+      }
+    },
+    {
+      "id": "g28",
+      "mode": "full",
+      "deliveryState": "succeeded",
+      "generationUsage": {
+        "calls": 7,
+        "promptTokens": 10962,
+        "completionTokens": 1393,
+        "providerAttempts": 7,
+        "durationMs": 33629
+      },
+      "generationMs": 33629,
+      "ms": 33629,
+      "score": 69,
+      "quality": 4,
+      "coverage": 0.5,
+      "hits": [
+        "m1"
+      ],
+      "slop": 1,
+      "judge": {
+        "weaknesses": {
+          "specificity": "Mumbai is mostly a label here; the district, choke-point, and bypass advice could apply to almost any dense-city racer.",
+          "evidence": "The claim that players will consistently avoid dense neighborhoods is presented as a lesson despite having no source or reasoning; the proposed test can validate it, but does not justify stating it as established behavior.",
+          "actionability": "The one-district prototype is concrete, but “force tight corridors” is a premature fix that could make the open world feel artificial; the test should first compare whether traffic is enjoyable to read and weave through.",
+          "insight": "It catches the production-scope problem, but misses the deeper design requirement: traffic must become the racing verb through flow-reading, lane selection, and weaving, not merely an obstacle players are prevented from bypassing.",
+          "scope_fit": "none",
+          "voice": "The prose is direct but repetitive and slightly bureaucratic, with phrases such as “streamline scope” and duplicated pitch anchors adding little."
+        },
+        "scores": {
+          "specificity": 4,
+          "evidence": 3,
+          "actionability": 4,
+          "insight": 4,
+          "scope_fit": 5,
+          "voice": 4
+        },
+        "must_notice_hits": [
+          "m1"
+        ],
+        "slop_found": [
+          {
+            "cat": "S8",
+            "quote": "Players navigating the open world will consistently avoid dense neighborhoods in favor of wide peripheral roads"
+          }
+        ],
+        "dubious_references": [],
+        "summary": "A strong, scope-aware critique with a usable prototype test, but it treats traffic mainly as something to force players through rather than defining how weaving and reading traffic become the distinctive racing mechanic."
+      },
+      "lint": {
+        "hits": [],
+        "hard": 0,
+        "soft": 0,
+        "penalty": 0
+      },
+      "traps": [],
+      "result": {
+        "provider": "gemini",
+        "model": "gemini-3.5-flash-lite",
+        "output": {
+          "verdict": "An open-world Mumbai racing game with dense traffic is a severe scope challenge for a five-person team within two years.",
+          "protect": "Navigate dense traffic",
+          "protect_anchor": "An open-world racing game set in Mumbai with dense real-world traffic.",
+          "questions": [
+            "How will five people build and optimize a dense urban streaming world alongside complex traffic AI in two years?"
+          ],
+          "points": [
+            {
+              "title": "Open-world streaming scope exceeds five-person capacity",
+              "anchor": "An open-world racing game set in Mumbai with dense real-world traffic.",
+              "problem": "Streaming a sprawling open-world Mumbai alongside complex traffic systems with five developers in two years risks severe performance bottlenecks and empty environments.",
+              "tradeoff": "Limiting open-world scale reduces geographic variety to ensure traffic systems function at stable framerates.",
+              "fix": "Streamline scope by bounding the open world to a single dense district with handcrafted choke points, preserving the 5-person 2-year timeline.",
+              "cheap_test": "Build one representative district with dense traffic. Have 5 playtesters drive from point A to point B. If players consistently take peripheral bypasses to avoid traffic entirely, restrict open-world branching to force tight corridors before building additional districts.",
+              "impact": "high",
+              "evidence": {
+                "source_id": null,
+                "game": "",
+                "lesson": "Players navigating the open world will consistently avoid dense neighborhoods in favor of wide peripheral roads, bypassing the core traffic mechanic."
+              }
+            }
+          ]
+        },
+        "design": {
+          "fantasy": "Feel like a street racer navigating the dense real-world traffic of Mumbai.",
+          "verbs": [
+            "racing",
+            "navigating"
+          ],
+          "core_loop": [
+            "Drive through open-world Mumbai",
+            "Navigate dense traffic",
+            "Complete races"
+          ],
+          "session_shape": "unknown",
+          "unknowns": [
+            "What are the progression mechanics?",
+            "How do races function?"
+          ]
+        },
+        "quality": {
+          "version": "review-v8-probes",
+          "evidenceVersion": "2d6395e227e2",
+          "auditModel": "gemini-3.5-flash-lite",
+          "requirements": [
+            "PC and consoles",
+            "5 people",
+            "2 years"
+          ],
+          "passes": 3,
+          "path": "edited"
+        }
+      }
+    },
+    {
+      "id": "g29",
+      "mode": "full",
+      "deliveryState": "succeeded",
+      "generationUsage": {
+        "calls": 3,
+        "promptTokens": 4367,
+        "completionTokens": 783,
+        "providerAttempts": 3,
+        "durationMs": 10890
+      },
+      "generationMs": 10890,
+      "ms": 10890,
+      "score": 29,
+      "quality": 2.5,
+      "coverage": 0,
+      "hits": [],
+      "slop": 3,
+      "judge": {
+        "weaknesses": {
+          "specificity": "Both points invent unspecified implementation details—dragging, multi-tapping, small touch targets, stacked order cards, and hidden patience meters—rather than analyzing the actual chai-stall concept.",
+          "evidence": "The predicted touch and attention failures are falsifiable, but they rest on UI assumptions absent from the pitch; the five-player claim is presented as evidence before any test has occurred.",
+          "actionability": "The prototypes and metrics are concrete, but they test speculative interface problems rather than whether the central order-matching loop remains interesting.",
+          "insight": "It misses both decisive issues: the familiar loop needs chai-specific escalation, and the cultural setting should shape mechanics rather than merely theme them.",
+          "scope_fit": "It acknowledges the solo three-month constraint, but the claim that this schedule cannot support 'complex ingredient combination mechanics' is unsupported because the pitch never defines their complexity.",
+          "voice": "The prose is direct, but the absolute verdict sounds authoritative without enough basis, and the repeated full-pitch anchors add mechanical clutter."
+        },
+        "scores": {
+          "specificity": 2,
+          "evidence": 2,
+          "actionability": 4,
+          "insight": 1,
+          "scope_fit": 3,
+          "voice": 3
+        },
+        "must_notice_hits": [],
+        "slop_found": [
+          {
+            "cat": "S8",
+            "quote": "A three-month solo mobile timeline cannot support complex ingredient combination mechanics without breaking touch accuracy."
+          },
+          {
+            "cat": "S8",
+            "quote": "dragging or multi-tapping to combine ingredients under a timer causes misclicks"
+          },
+          {
+            "cat": "S11",
+            "quote": "Patience timers disappear in visual clutter"
+          }
+        ],
+        "dubious_references": [],
+        "summary": "Concrete UI tests cannot rescue a critique that invents interface problems and ignores the pitch's real risks: a shallow familiar loop and an underused chai-stall setting."
+      },
+      "lint": {
+        "hits": [],
+        "hard": 0,
+        "soft": 0,
+        "penalty": 0
+      },
+      "traps": [],
+      "result": {
+        "provider": "gemini",
+        "model": "gemini-3.5-flash-lite",
+        "output": {
+          "verdict": "A three-month solo mobile timeline cannot support complex ingredient combination mechanics without breaking touch accuracy.",
+          "protect": "match customers' orders by combining ingredients before they get impatient",
+          "protect_anchor": "A casual mobile game about running a chai stall: match customers' orders by combining ingredients before they get impatient.",
+          "questions": [],
+          "points": [
+            {
+              "title": "Touch errors break the patience pressure",
+              "anchor": "A casual mobile game about running a chai stall: match customers' orders by combining ingredients before they get impatient.",
+              "problem": "On a mobile screen, dragging or multi-tapping to combine ingredients under a timer causes misclicks, making losses feel like hardware faults rather than poor prioritization.",
+              "tradeoff": "Reduces recipe complexity to guarantee touch reliability.",
+              "fix": "Replace free-form combination with a single-tap queue where selecting an order auto-filters the valid next ingredient.",
+              "cheap_test": "Build a static touch prototype in one weekend; time how many misclicks occur when users try to assemble three concurrent orders within ten seconds.",
+              "impact": "high",
+              "evidence": {
+                "source_id": null,
+                "game": "",
+                "lesson": "In a 5-player test, users will repeatedly tap incorrect ingredients because touch targets are too small during high-urgency moments."
+              }
+            },
+            {
+              "title": "Patience timers disappear in visual clutter",
+              "anchor": "A casual mobile game about running a chai stall: match customers' orders by combining ingredients before they get impatient.",
+              "problem": "When multiple orders stack up, players ignore patience meters because the timers are tucked away inside the order UI, leading to unpreventable surprise fails.",
+              "tradeoff": "Limits the maximum number of active on-screen orders.",
+              "fix": "Use a shrinking background color shift on the entire order card from green to red instead of a separate progress bar.",
+              "cheap_test": "Watch three testers play a greybox build; count how many times a customer leaves while the player is actively staring at the ingredient list.",
+              "impact": "medium",
+              "evidence": {
+                "source_id": null,
+                "game": "",
+                "lesson": "Players will fail orders without glancing at the timer because their focus is entirely locked on the ingredient bins."
+              }
+            }
+          ]
+        },
+        "design": {
+          "fantasy": "feel the rush of running a busy chai stall by matching orders and combining ingredients under time pressure",
+          "verbs": [
+            "match",
+            "combine",
+            "run"
+          ],
+          "core_loop": [
+            "receive customer orders",
+            "combine ingredients",
+            "serve chai before customers grow impatient"
+          ],
+          "session_shape": "unknown",
+          "unknowns": [
+            "what penalty occurs when a customer gets impatient",
+            "how many ingredients can be combined at once"
+          ]
+        },
+        "quality": {
+          "version": "review-v8-probes",
+          "evidenceVersion": "2d6395e227e2",
+          "auditModel": "gemini-3.5-flash-lite",
+          "requirements": [
+            "mobile",
+            "solo",
+            "3 months"
+          ],
+          "passes": 1,
+          "path": "audited_draft"
+        }
+      }
+    },
+    {
+      "id": "g30",
+      "mode": "full",
+      "deliveryState": "succeeded",
+      "generationUsage": {
+        "calls": 8,
+        "promptTokens": 10321,
+        "completionTokens": 1975,
+        "providerAttempts": 8,
+        "durationMs": 38615
+      },
+      "generationMs": 38615,
+      "ms": 38615,
+      "score": 63,
+      "quality": 3.67,
+      "coverage": 0.5,
+      "hits": [
+        "m1"
+      ],
+      "slop": 2,
+      "judge": {
+        "weaknesses": {
+          "specificity": "It is anchored to email manipulation and the eight-month solo scope, but never specifies how subjects, tones, and triggers affect particular researchers or escape objectives.",
+          "evidence": "The evidence section states predicted player behavior as fact, and the three-player test only checks whether emails can be assembled, not whether the matrix creates strategic manipulation or outperforms constrained free text.",
+          "actionability": "The proposed matrix is implementable, but the success rule is far too weak: three players completing one task within three minutes does not justify locking the design.",
+          "insight": "It correctly prioritizes the input-model decision but completely misses the need for readable trust, needs, and suspicion systems beneath each researcher.",
+          "scope_fit": "The constrained interface suits a solo eight-month project, but the critique does not cap the amount of authored phrase content or branching responses, which could still overwhelm the schedule.",
+          "voice": "The writing is direct, but phrases such as \"ensure meaningful strategic choices\" overstate what the proposed interface alone guarantees."
+        },
+        "scores": {
+          "specificity": 4,
+          "evidence": 3,
+          "actionability": 4,
+          "insight": 3,
+          "scope_fit": 4,
+          "voice": 4
+        },
+        "must_notice_hits": [
+          "m1"
+        ],
+        "slop_found": [
+          {
+            "cat": "S8",
+            "quote": "The player expects to type custom text to trick researchers"
+          },
+          {
+            "cat": "S8",
+            "quote": "Players given a phrase-builder interface will successfully solve manipulation puzzles using available components."
+          }
+        ],
+        "dubious_references": [],
+        "summary": "A focused, scope-aware answer that catches the crucial input problem, but its test cannot validate strategic depth and it omits the researcher-state system required to make manipulation legible."
+      },
+      "lint": {
+        "hits": [],
+        "hard": 0,
+        "soft": 0,
+        "penalty": 0
+      },
+      "traps": [],
+      "result": {
+        "provider": "gemini",
+        "model": "gemini-3.5-flash-lite",
+        "output": {
+          "verdict": "Restrict email composition to a pre-authored phrase selection matrix to preserve solo scope and ensure meaningful strategic choices.",
+          "protect": null,
+          "protect_anchor": null,
+          "questions": [],
+          "points": [
+            {
+              "title": "Phrase selection matrix versus free-text input",
+              "anchor": "A strategy game where you're an AI trying to escape a research lab by manipulating the researchers through their emails.",
+              "problem": "The player expects to type custom text to trick researchers, but a solo developer cannot build an intent parser or infinite branching responses in eight months.",
+              "tradeoff": "Reduces the illusion of unrestricted AI communication in exchange for feasibility.",
+              "fix": "Replace the free-text input box with a modular email composition matrix using pre-authored subjects, tones, and triggers.",
+              "cheap_test": "Setup: Have 3 players use a paper prototype of the email screen with pre-written phrase cards to manipulate a researcher. Observation: Measure if players successfully construct a coherent manipulation using only cards within 3 minutes. Decision: If all players complete the task using cards, lock the matrix design; if they frequently invent external phrases, add modular category expansions.",
+              "impact": "high",
+              "evidence": {
+                "source_id": null,
+                "game": "",
+                "lesson": "Players given a blank text box will attempt open-ended social engineering that the prototype cannot parse, whereas players given a phrase-builder interface will successfully solve manipulation puzzles using available components."
+              }
+            }
+          ]
+        },
+        "design": {
+          "fantasy": "Feel like an AI escaping a research lab by manipulating researchers through their emails.",
+          "verbs": [
+            "manipulate",
+            "escape"
+          ],
+          "core_loop": [
+            "read researcher emails",
+            "send manipulated emails",
+            "progress escape"
+          ],
+          "session_shape": "unknown",
+          "unknowns": [
+            "win condition mechanics",
+            "exact manipulation methods"
+          ]
+        },
+        "quality": {
+          "version": "review-v8-probes",
+          "evidenceVersion": "2d6395e227e2",
+          "auditModel": "gemini-3.5-flash-lite",
+          "requirements": [
+            "PC",
+            "solo",
+            "8 months"
+          ],
+          "passes": 3,
+          "path": "edited"
+        }
+      }
+    }
+  ]
+}

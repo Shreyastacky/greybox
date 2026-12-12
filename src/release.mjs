@@ -12,7 +12,7 @@ export const digest = value => createHash('sha256').update(JSON.stringify(value)
 export function engineDigest() {
   const names = ['src/pipeline.mjs','src/prompts.mjs','src/llm.mjs','src/contracts.mjs','src/quality.mjs','src/lint.mjs','src/taxonomy.mjs',
     'src/eval.mjs','src/inference.mjs','src/commitments.mjs','src/balance.mjs','src/strategy.mjs','src/timing.mjs','src/matchmaking.mjs','src/cue-analysis.mjs','src/playtest-methods.mjs','src/worksheet-checks.mjs','knowledge/mechanics.json', ...readdirSync(join(ROOT,'prompts')).sort().map(f => 'prompts/' + f)];
-  names.push('src/decision-probes.mjs');
+  names.push('src/decision-probes.mjs','src/probe-writer.mjs');
   return digest(names.map(n => [n, readFileSync(join(ROOT,n),'utf8').replace(/\r\n/g,'\n')]));
 }
 

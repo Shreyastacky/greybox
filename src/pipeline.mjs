@@ -12,6 +12,8 @@ import { analyzeTiming } from './timing.mjs';
 import { analyzeCues,groundCueTest } from './cue-analysis.mjs';
 import { matchmakingContext, queueFinding, queueForecastIssues, groundQueueClaims } from './matchmaking.mjs';
 import { playtestMethods } from './playtest-methods.mjs';
+import { decisionProbes,probeInstructions } from './decision-probes.mjs';
+import { writeProbes } from './probe-writer.mjs';
 import { worksheetIssues } from './worksheet-checks.mjs';
 import { candidateSchema, designSchema, pointRepairSchema, isDesign, isCritique, isReview } from './contracts.mjs';
 import { inspectCandidate, attachSources, auditAnswer, relevantEvidence, evidenceVersion, qualityVersion, QualityError, NeedsInputError, indexBrief, resolveAnchors } from './quality.mjs';
@@ -41,7 +43,8 @@ export async function runRoast(client, { pitch, context = {}, intensity = 'hones
   const pitchText = formatPitch({ pitch, context }, { worksheet, strategy, timing, matchmaking, cues });
   const briefFields = [pitch, context.platform, context.team, context.timeline, ...(context.references ?? []), ...(context.requirements ?? [])].filter(v => typeof v === 'string');
   const spans = indexBrief(briefFields);
-  const methods = playtestMethods(pitch,context,{ supplyCovered: Boolean(matchmaking),compact:true });
+  const probes = cues ? [] : decisionProbes(pitch,context,{supplyCovered:Boolean(matchmaking)});
+  const methods = probes.length ? [probeInstructions(probes)] : playtestMethods(pitch,context,{ supplyCovered: Boolean(matchmaking),compact:true });
   const cards = relevantEvidence(pitch, context.references);
   const materials = '\nSource anchors (use the ID as the anchor):\n' + JSON.stringify(spans) +
     (methods.length ? '\nPossible playtest methods. Adapt only those that test this brief:\n' + methods.join('\n') : '') +
@@ -55,7 +58,8 @@ export async function runRoast(client, { pitch, context = {}, intensity = 'hones
   const sourceText = value => Object.hasOwn(spans, value) ? spans[value] : value;
   const inBrief = value => typeof value === 'string' && value.trim() && briefFields.some(text => text.toLowerCase().includes(sourceText(value).toLowerCase()));
   const design = await chatJson(client, { stage: 'extract', system: loadPrompt('extract'), responseSchema: designSchema,
-    user: pitchText + '\nSource anchors:\n' + JSON.stringify(spans), temperature: 0.2 },
+    user: pitchText + '\nSource anchors:\n' + JSON.stringify(spans) +
+      (probes.length ? '\nConsider one decision_tests entry per relevant question. '+probes.map(p=>p.title).join(' ') : ''), temperature: 0.2 },
     value => isDesign(value) && value.commitments.every(inBrief) && value.decision_tests.every(p => inBrief(p.anchor)) && (value.decision_anchor === null
       ? value.clarification_questions.length > 0
       : inBrief(value.decision_anchor)));
@@ -75,7 +79,9 @@ export async function runRoast(client, { pitch, context = {}, intensity = 'hones
     const resolved = groundCueTest(resolveAnchors(raw,spans),cueAnalysis?.playtest);
     return prerequisite ? groundQueueClaims(resolved) : resolved;
   };
-  const draft = prepare(await chatJson(client, {
+  const planned = probes.length + Number(Boolean(prerequisite)) >= 2
+    ? await writeProbes(client,{pitchText,probes,spans,prerequisite,intensity}) : null;
+  const draft = prepare(planned ?? await chatJson(client, {
     stage: 'draft',
     responseSchema: candidateSchema(cards),
     system: roastPrompt(intensity),

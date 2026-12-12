@@ -32,7 +32,7 @@ function jsonAfter(label, user) {
   try { return JSON.parse(rest.slice(start, end + 1)); } catch { return null; }
 }
 
-export async function mockChat({ stage, user }) {
+export async function mockChat({ stage, user, responseSchema }) {
   const pitch = pitchFrom(user);
   const terms = keyTerms(pitch);
   const term = terms[0] ?? pitch;
@@ -70,6 +70,11 @@ export async function mockChat({ stage, user }) {
       });
 
     case 'draft':
+      if (responseSchema?.properties?.experiments) {
+        const ids=Object.keys(responseSchema.properties.experiments.properties);
+        return JSON.stringify({priority:'Mock test',protect_anchor:'B1',
+          experiments:Object.fromEntries(ids.map(id=>[id,{applies:false,anchor:'',risk:'',observation:'',prediction:''}]))});
+      }
       return JSON.stringify({
         verdict: `Everything hinges on whether the ${term} is a decision or a chore.`,
         protect: null,

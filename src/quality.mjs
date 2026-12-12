@@ -19,7 +19,7 @@ export function relevantEvidence(pitch, references = []) {
     return { card, score: (named ? 100 : 0) + [...source].filter(w => terms.has(w)).length };
   }).filter(hit => hit.score >= 2).sort((a,b) => b.score - a.score).slice(0,2).map(hit => hit.card);
 }
-export const qualityVersion = 'review-v7-guides';
+export const qualityVersion = 'review-v8-probes';
 export const evidenceVersion = createHash('sha256').update(JSON.stringify(catalog)).digest('hex').slice(0, 12);
 
 export class QualityError extends Error {

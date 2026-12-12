@@ -1,5 +1,7 @@
 # Greybox
 
+**Experimental writer.** This branch is the evaluated design experiment. It missed the wider release gate. See the [trial results](docs/quality-pilot.md#decision-probes) and use [main](https://github.com/Shreyastacky/greybox) for the supervised pilot.
+
 **A game-design workbench for small teams deciding what to prototype next.** Bring a pitch, the constraints you have to ship under, and the numbers behind a mechanic. Greybox can compare two balance settings, review the player decision, record what happened in a playtest, and export a brief your team can build from.
 
 **Supervised pilot.** Try the local calculations and compare recorded answers from direct GPT and Gemini in the [pilot guide](docs/launch.md). The [structured review trials](docs/quality-pilot.md#december-12-structured-review-preview) missed the quality threshold. A designer should check the generated advice before using it.

@@ -273,7 +273,7 @@ Run `npm run demo:matchmaking` or supply a trace with `npm run demo:matchmaking 
 
 The model receives a summary. The studio can retrieve individual results at `GET /v1/reviews/:id/worksheets`. “Show me the queue replay”, “What if we merge the queues?” and “What if the queue timeout is 30 seconds?” run locally. Each change starts from the current policy and is included in the exported decision brief. For a brief that explicitly anticipates low public matchmaking participation and supplies no trace, Greybox provides a collection plan.
 
-When upgrading, drain existing workers before switching the API and workers together to `review-v7-guides`. Jobs retain the worker profile they were submitted under. An explicit `LLM_REASONING_EFFORT` forms part of that profile. For service pilots, `--reasoning-effort medium` overrides the local setting. The release gate checks that the two suites used the same generation effort.
+When upgrading, drain existing workers before switching the API and workers together to `review-v8-probes`. Jobs retain the worker profile they were submitted under. An explicit `LLM_REASONING_EFFORT` forms part of that profile. For service pilots, `--reasoning-effort medium` overrides the local setting. The release gate checks that the two suites used the same generation effort.
 
 Use `node src/cli/backend.mjs diagnose JOB_ID` locally. Provider failures record the stage and a cause such as HTTP status 503 or a timeout, without storing the upstream error body. This detail stays out of the studio's job response.
 

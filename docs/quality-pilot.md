@@ -2,6 +2,38 @@
 
 The December 10 [pilot data](../examples/review-pilot.json) and [workbench comparison](../examples/workbench-comparison.json) are included with the project. Earlier report filenames in this history refer to the local evaluation archive under `reports/`.
 
+## Decision probes
+
+The experimental writer failed the release gate. This branch preserves the tested engine and the full independent grades. Both suites ran through the authenticated service with Gemini 3.5 Flash-Lite, medium reasoning effort and the GPT-5.6 Sol development judge. Cases, grading rubric and release thresholds were unchanged.
+
+| Suite | Delivered | Answered generation calls | Mean on deliveries | Mean key risk coverage | Lowest | P95 generation |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| [Development](../examples/probe-pilot.json) | 6/6 | 19 | 86.0 | 100% | 82 | 20.1 s |
+| [Wider corpus](../examples/probe-pitches.json) | 28/30 | 134 | 52.2 | 41.6% | 16 | 38.6 s |
+
+The wider mean falls to 48.7 counting both non-deliveries as zero. The blink-tracking review was withheld after the acceptance reader questioned its coverage of missed inputs. The vague RPG brief elicited clarifying questions. The gate counts both as missing reviews. One analogy was flagged because a real co-op mechanic did not justify the claimed network development timeline.
+
+### What changed
+
+For matched briefs the experimental writer combines locally supplied methods with observations about the player's actual decision. When two questions are available, the model can decline either. Every accepted draft and repair still passes the same checks. Other briefs go through the regular drafting route with suggested methods when available. The wider run measures the whole routing system.
+
+| Development iteration | Delivered | Mean on deliveries | Key risks covered on deliveries |
+| --- | ---: | ---: | ---: |
+| Method suggestions only | 5/6 | 71.0 | 70% |
+| Structured examples and model-authored fixes | 6/6 | 79.8 | 91.7% |
+| Model-authored pairs with local fixes | 6/6 | 84.0 | 100% |
+| Model-authored observations with local methods | 6/6 | 86.0 | 100% |
+
+[Earlier cases and judge comments](../examples/probe-iterations.json) show why an improved score alone was insufficient. One proposed a state hash for a screen-reader user. Another described two different command sequences as identical. The final run limited the writer to describing what to record and predict. It still confused the development team with players on a shared-device brief and speculated about a closing time for a lost-and-found booth.
+
+These are single runs on synthetic pitches. The methods were developed while inspecting the six cases. Matching a phrase can hide the more important problem. A memory-themed map triggered a history test, and a one-jump prototype needed a decision between jumps before any recovery tuning. Future routing should test whether the mechanism actually exists, preserve production constraints as a separate question and compare against the default writer on unseen cases. No customer demand or general competitive lead follows from the development scores.
+
+### Recheck this decision
+
+Run the following from this branch. A nonzero exit is expected because the wider corpus missed the thresholds.
+
+    node src/cli/release.mjs examples/probe-pilot.json examples/probe-pitches.json
+
 ## December 12 co-op workflow check
 
 The first two live Beacon Ferry drafts correctly identified the shortcut. Their experiments measured how often the helm repeated or requested a call. A silent player can still use the call. A later run forecast 90 percent compliance with no supporting trials and described the cost of adding the arrow while recommending its removal.
